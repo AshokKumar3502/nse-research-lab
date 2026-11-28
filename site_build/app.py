@@ -182,7 +182,7 @@ def build():
     with open(os.path.join(DOCS, "sw.js"), "w", encoding="utf-8") as fh:
         fh.write(SW)
     manifest = {"name": "NIFTY Option Lab", "short_name": "Option Lab", "start_url": "./", "scope": "./", "display": "standalone",
-                "orientation": "portrait", "background_color": "#070b16", "theme_color": "#0a0f1d",
+                "orientation": "portrait", "background_color": "#f4f1ea", "theme_color": "#f4f1ea",
                 "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
                           {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
                           {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
@@ -241,8 +241,8 @@ def _icons():
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>NIFTY Option Lab</title><meta name="description" content="Paper-trading dashboard: live option trades, results and backtests.">
-<meta name="theme-color" content="#0a0f1d"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#151412" media="(prefers-color-scheme: dark)"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet"><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Option Lab">
 <script>try{var t=localStorage.getItem("theme");if(t&&t!=="system")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
@@ -485,6 +485,64 @@ background:var(--grad);color:#fff;border-radius:18px;box-shadow:0 10px 30px var(
  .bnav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:5px 1px;border-radius:12px;margin:0 2px}
  .bnav button svg{width:21px;height:21px}.bnav button[aria-current=page]{color:var(--brand);background:color-mix(in srgb,var(--brand) 13%,transparent)}
  .cols{grid-template-columns:1fr}.brand small{display:none}.kpi .v{font-size:21px}}
+/* ===== "desk" theme: flat, warm paper, one ink accent, serif section heads (overrides everything above) ===== */
+:root{--bg:#f4f1ea;--surface:#fffdf8;--surface2:#f0ece3;--surface3:#e6e0d4;--text:#1c1b18;--muted:#6e695f;--line:#ddd6c8;
+--brand:#1f3a5f;--brand2:#1f3a5f;--brandtx:#fff;--up:#1a7f4b;--upbg:#e3f1e8;--dn:#b3261e;--dnbg:#f8e5e2;--warn:#9a5b00;--warnbg:#f7ecd6;
+--info:#1f3a5f;--infobg:#e4e9f0;--grad:var(--brand);--glow:transparent;--shadow:none;--shadow2:0 10px 30px rgba(28,27,24,.14);
+--sans:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--r:6px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#151412;--surface:#1c1b18;--surface2:#24221e;--surface3:#2d2a25;
+--text:#ece7dc;--muted:#9d968a;--line:#34312b;--brand:#9dbbe3;--brand2:#9dbbe3;--brandtx:#151412;--up:#5fbf86;--upbg:rgba(95,191,134,.12);
+--dn:#ee7b70;--dnbg:rgba(238,123,112,.12);--warn:#e0a84a;--warnbg:rgba(224,168,74,.12);--info:#9dbbe3;--infobg:rgba(157,187,227,.12);
+--grad:var(--brand);--glow:transparent;--shadow:none;--shadow2:0 12px 36px rgba(0,0,0,.5)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151412;--surface:#1c1b18;--surface2:#24221e;--surface3:#2d2a25;
+--text:#ece7dc;--muted:#9d968a;--line:#34312b;--brand:#9dbbe3;--brand2:#9dbbe3;--brandtx:#151412;--up:#5fbf86;--upbg:rgba(95,191,134,.12);
+--dn:#ee7b70;--dnbg:rgba(238,123,112,.12);--warn:#e0a84a;--warnbg:rgba(224,168,74,.12);--info:#9dbbe3;--infobg:rgba(157,187,227,.12);
+--grad:var(--brand);--glow:transparent;--shadow:none;--shadow2:0 12px 36px rgba(0,0,0,.5)}
+body{background:var(--bg)!important;font-feature-settings:normal;letter-spacing:0}
+header.top{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--text)}
+.brand{font-family:var(--serif);font-weight:700;font-size:20px;letter-spacing:-.01em}
+.brand>span{background:none;color:var(--text);-webkit-text-fill-color:var(--text)}
+.brand small{font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.brand img{border-radius:4px;box-shadow:none}
+nav.tabs{background:none;border:0;border-radius:0;padding:0;gap:4px}
+nav.tabs button{border-radius:0;padding:8px 10px;font-weight:500;color:var(--muted)}
+nav.tabs button:hover{background:none;color:var(--text)}
+nav.tabs button[aria-current=page]{background:none;color:var(--text);box-shadow:inset 0 -2px 0 var(--text);font-weight:600}
+.iconbtn{border-radius:var(--r)}.iconbtn:hover{transform:none;background:var(--surface2)}
+h2{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:-.01em;border-top:2px solid var(--text);padding-top:10px;margin-top:30px}
+h2 .sub{font-family:var(--sans);font-size:12.5px;font-weight:400}
+.view.on{animation:none}
+.card,.list,.chart,.empty,details.acc,.blist,.upd,.kpi,.chtip,.more-btn,input.search,.ixpick,.ixchip,.reel video{border-radius:var(--r)!important;box-shadow:none!important}
+.card{transition:none}.tile:hover,.card:hover{transform:none!important;box-shadow:none!important;border-color:var(--muted)}
+.tile::before,.card.pick::before{height:2px!important;background:var(--ix,var(--text))!important}
+.card.pick.win::before{background:var(--up)!important}.card.pick.loss::before{background:var(--dn)!important}
+.kpi::after{display:none}
+.kpi .l,th,.kv div{letter-spacing:.06em;font-weight:600}
+.pill{border-radius:3px;font-weight:600;letter-spacing:.06em;padding:3px 7px}
+.p-gold{background:#e8b923;color:#1c1b18}
+.chip{border-radius:3px}
+.seg{border-radius:var(--r);padding:3px}.seg button{border-radius:4px;font-weight:500}
+.seg button[aria-pressed=true],.chipgrid button[aria-pressed=true]{background:var(--text)!important;color:var(--bg)!important;box-shadow:none!important}
+.chipgrid button{border-radius:var(--r)}.chipgrid button[aria-pressed=true] .n{color:var(--bg)!important}
+.prog,.prog i{border-radius:1px}
+.pnl,.kpi .v{font-weight:600;letter-spacing:-.01em}
+th{background:var(--surface)!important;border-bottom:1px solid var(--text)}
+tbody tr:hover td{background:var(--surface2)}
+details.acc>summary .t{font-family:var(--serif);font-weight:600}
+dialog#tradedlg{border-radius:8px}
+.tdh{background:var(--surface)!important;color:var(--text)!important;border-bottom:1px solid var(--text)}
+.tdh h3{font-family:var(--serif);font-weight:700}
+.tdh .x,.tdnav button{background:var(--surface2)!important;color:var(--text)!important;border-radius:4px!important}
+.dot.up,.dot.dn{box-shadow:none}
+.banner{border-radius:var(--r)}
+@media (max-width:640px){dialog#tradedlg{border-radius:10px 10px 0 0}}
+.sumbar{border-radius:var(--r)!important;box-shadow:none!important;background:#1f3a5f!important;color:#fff!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sumbar{background:#24221e!important;color:var(--text)!important;border:1px solid var(--line)}}
+:root[data-theme=dark] .sumbar{background:#24221e!important;color:var(--text)!important;border:1px solid var(--line)}
+select.sel,.btd,.tdkv div,.kv div,.calm{border-radius:4px!important}.calg span{border-radius:2px}
+.bnav{background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-top:1px solid var(--text)!important}
+.bnav button{border-radius:4px!important;font-weight:500!important}.bnav button[aria-current=page]{color:var(--text)!important;background:none!important;box-shadow:inset 0 2px 0 var(--text)}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="bar">
