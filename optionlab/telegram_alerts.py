@@ -49,6 +49,19 @@ def send_video(path, caption):
              for k, v in (("chat_id", chat), ("caption", caption), ("supports_streaming", "true"), ("width", "1080"), ("height", "1920"))]
     parts.append(("--%s\r\nContent-Disposition: form-data; name=\"video\"; filename=\"%s\"\r\nContent-Type: video/mp4\r\n\r\n"
                   % (bnd, os.path.basename(path))).encode() + blob + b"\r\n")
+    cov = path[:-4] + "-cover.jpg"                 # the reel's cover as the video thumbnail (Telegram: at most 320 px)
+    if os.path.exists(cov):
+        try:
+            import io
+            from PIL import Image
+            im = Image.open(cov).convert("RGB")
+            im.thumbnail((320, 320))
+            b = io.BytesIO()
+            im.save(b, "JPEG", quality=85)
+            parts.append(("--%s\r\nContent-Disposition: form-data; name=\"thumbnail\"; filename=\"thumb.jpg\"\r\n"
+                          "Content-Type: image/jpeg\r\n\r\n" % bnd).encode() + b.getvalue() + b"\r\n")
+        except Exception:      # noqa: BLE001
+            pass
     parts.append(("--%s--\r\n" % bnd).encode())
     req = urllib.request.Request("https://api.telegram.org/bot%s/sendVideo" % tok, b"".join(parts),
                                  {"Content-Type": "multipart/form-data; boundary=%s" % bnd})

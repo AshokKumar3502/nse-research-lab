@@ -418,6 +418,122 @@ def scene_timeline(rows, page, pages):
     return draw
 
 
+# ---------------------------------------------------------------- cover / thumbnail
+def _fit(d, s, size, maxw, bold=True):
+    """Largest font size <= size that keeps s within maxw pixels."""
+    while size > 40 and text_w(d, s, F(size, bold)) > maxw:
+        size -= 6
+    return F(size, bold)
+
+
+def _glow(im, cx, cy, r, colour, a=120):
+    from PIL import ImageFilter
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(layer).ellipse([cx - r, cy - r, cx + r, cy + r], fill=colour + (a,))
+    layer = layer.filter(ImageFilter.GaussianBlur(r * 0.45))
+    im.paste(layer, (0, 0), layer)
+
+
+def _pill(im, cx, y, s, f, fill, fg, pad=34, h=None):
+    d = ImageDraw.Draw(im)
+    w = text_w(d, s, f) + pad * 2
+    h = h or int(f.size * 1.75)
+    d.rounded_rectangle([cx - w / 2, y, cx + w / 2, y + h], h // 2, fill=fill)
+    d.text((cx, y + h / 2), s, font=f, fill=fg, anchor="mm")
+    return h
+
+
+def cover(day, docs):
+    """The reel's cover (1080x1920): date, the day's total P&L, won/lost and the top movers. Key content sits in the
+    middle 1080x1350 so Instagram's grid crop keeps it. Returns a PIL image."""
+    docs = [x for x in docs if x.get("status") not in (None, "not started", "no market")]
+    items = []
+    for x in docs:
+        if x.get("status") in ("open", "closed"):
+            items.append((x.get("index", "NIFTY"), x["net"] if x.get("status") == "closed" else (x.get("gross") or 0), x.get("entry_at", "")))
+    total = sum(p for _i, p, _t in items)
+    won = sum(1 for _i, p, _t in items if p > 0)
+    lost = len(items) - won
+    good = total > 0
+    col = UP if good else DN if total < 0 else TEXT
+
+    im = background(0)
+    _glow(im, W // 2, 860, 430, col, 70)
+    _glow(im, 160, 300, 260, GRAD[1], 60)
+    _glow(im, W - 140, 1560, 300, GRAD[2], 50)
+    d = ImageDraw.Draw(im)
+
+    # brand + date
+    _pill(im, W // 2, 300, "OPTION LAB · DAILY RECAP", F(32), GRAD[0], (255, 255, 255))
+    d.text((W // 2, 400), day.strftime("%A").upper(), font=F(44), fill=MUTED, anchor="ma")
+    gradient_text(im, (W // 2, 456), day.strftime("%d %b %Y").upper(), F(104), "ma")
+
+    # hero: the day's P&L, with the day's cumulative curve behind it
+    pts, c = [0.0], 0.0
+    for _i, p, _t in sorted(items, key=lambda z: z[2]):
+        c += p
+        pts.append(c)
+    if len(pts) > 2:
+        lo, hi = min(pts), max(pts)
+        span = (hi - lo) or 1
+        xs = [140 + i * (W - 280) / (len(pts) - 1) for i in range(len(pts))]
+        ys = [1124 - (v - lo) / span * 84 for v in pts]
+        layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ld = ImageDraw.Draw(layer)
+        ld.polygon(list(zip(xs, ys)) + [(xs[-1], 1120), (xs[0], 1120)], fill=col + (40,))
+        ld.line(list(zip(xs, ys)), fill=col + (210,), width=7, joint="curve")
+        ld.ellipse([xs[-1] - 12, ys[-1] - 12, xs[-1] + 12, ys[-1] + 12], fill=col + (255,))
+        im.paste(layer, (0, 0), layer)
+        d = ImageDraw.Draw(im)
+    d.text((W // 2, 650), "TODAY'S P&L", font=F(40), fill=MUTED, anchor="ma")
+    s = rs(total) if items else "No trades"
+    f = _fit(d, s, 200, W - 120)
+    for o, a in ((10, 60), (5, 90)):                  # soft shadow
+        layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(layer).text((W // 2, 700 + o), s, font=f, fill=(0, 0, 0, a), anchor="ma")
+        im.paste(layer, (0, 0), layer)
+    d.text((W // 2, 700), s, font=f, fill=col, anchor="ma")
+    d.text((W // 2, 978), "1 lot each · after charges", font=F(34, False), fill=MUTED, anchor="ma")
+
+    # won / lost chips
+    y = 1168
+    for i, (lab, n, cc) in enumerate((("WON", won, UP), ("LOST", lost, DN))):
+        x0 = W // 2 - 330 + i * 350
+        d.rounded_rectangle([x0, y, x0 + 310, y + 120], 30, fill=PANEL, outline=cc, width=4)
+        d.text((x0 + 40, y + 60), str(n), font=F(72), fill=cc, anchor="lm")
+        d.text((x0 + 130, y + 60), lab, font=F(40), fill=TEXT, anchor="lm")
+
+    # top movers (best first), up to three
+    y = 1326
+    for ix, p, _t in sorted(items, key=lambda z: -abs(z[1]))[:3]:
+        d.rounded_rectangle([140, y, W - 140, y + 84], 26, fill=PANEL, outline=LINE, width=2)
+        d.ellipse([172, y + 28, 200, y + 56], fill=IXC.get(ix, GRAD[0]))
+        d.text((222, y + 42), NAMES.get(ix, ix), font=F(38), fill=TEXT, anchor="lm")
+        d.text((W - 172, y + 42), rs(p), font=F(40), fill=UP if p > 0 else DN, anchor="rm")
+        y += 100
+
+    # call to action
+    cy = 1660
+    w = 520
+    d.rounded_rectangle([W // 2 - w / 2, cy, W // 2 + w / 2, cy + 96], 48, fill=(255, 255, 255))
+    tx = W // 2 - w / 2 + 52
+    d.polygon([(tx, cy + 30), (tx, cy + 66), (tx + 32, cy + 48)], fill=GRAD[0])
+    d.text((tx + 56, cy + 48), "WATCH THE FULL DAY", font=F(36), fill=(10, 14, 24), anchor="lm")
+    d.text((W // 2, H - 90), "Paper trade · not investment advice", font=F(28, False), fill=MUTED, anchor="ma")
+    return im
+
+
+def cover_path(video_path):
+    return video_path[:-4] + "-cover.jpg"
+
+
+def scene_cover(still):
+    """Hold the cover for the first frames (Instagram and Telegram show the first frame as the cover)."""
+    def draw(im, frame, t):
+        im.paste(still)
+    return draw
+
+
 # ---------------------------------------------------------------- render
 def make(day, docs, out_path, watch_rows=None, target=60.0):
     exe = _ffmpeg()
@@ -447,16 +563,19 @@ def make(day, docs, out_path, watch_rows=None, target=60.0):
                (scene_outro(day), 2.2)]
     k = min(1.8, max(1.0, target / sum(sec for _d, sec in scenes)))   # slow every scene evenly to about a minute
     scenes = [(draw, sec * k) for draw, sec in scenes]
+    still = cover(day, docs)                       # the cover: first frames of the video + a JPEG for Telegram / the app
+    still.save(cover_path(out_path), "JPEG", quality=90)
+    scenes = [(scene_cover(still), 0.7)] + scenes
     p = subprocess.Popen([exe, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H), "-r", str(FPS),
                           "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
                           "-movflags", "+faststart", out_path], stdin=subprocess.PIPE)
     frame = 0
-    for draw, sec in scenes:
+    for si, (draw, sec) in enumerate(scenes):
         n = int(sec * FPS)
         for i in range(n):
             im = background(frame)
             draw(im, frame, i / max(1, n - 1))
-            fade = min(1.0, i / 6, (n - 1 - i) / 6)     # quick fade between scenes
+            fade = min(1.0, i / 6 if si else 1.0, (n - 1 - i) / 6)     # quick fade between scenes (the cover starts sharp)
             if fade < 1:
                 im = Image.blend(Image.new("RGB", (W, H), BG0), im, max(0.0, fade))
             p.stdin.write(im.tobytes())

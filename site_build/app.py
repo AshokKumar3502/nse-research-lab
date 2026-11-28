@@ -1106,10 +1106,10 @@ async function loadReels() {
   catch (e) { box.innerHTML = `<h2>Reels</h2><div class="empty">The first reel appears here after the next close.</div>`; return; }
   const it = doc.items || [];
   box.innerHTML = `<h2>Reels<span class="sub">${it.length} daily recap video${it.length === 1 ? "" : "s"} · tap to play · use "Open" to save</span></h2>` + (it.length ? `<div class="reels">` + it.map(x =>
-    `<div class="card reel"><video preload="none" controls playsinline src="${esc(reelUrl(x.file))}"></video>
+    `<div class="card reel"><video preload="none" controls playsinline${x.cover ? ` poster="${esc(reelUrl(x.cover))}"` : ""} src="${esc(reelUrl(x.file))}"></video>
       <div class="row" style="margin-top:10px"><b>${esc(fdl(x.date))}</b><span class="pnl ${cl(x.total)}" style="font-size:16px">${sgn(x.total)}</span></div>
       <div class="row" style="margin-top:4px"><span class="ind">${x.trades} trade${x.trades === 1 ? "" : "s"} · ${x.won} won · ${x.lost} lost</span>
-      <a class="linkbtn" href="${esc(reelUrl(x.file))}" target="_blank" rel="noopener">Open ↗</a></div></div>`).join("") + `</div>` : `<div class="empty">No reels yet.</div>`);
+      <span style="display:flex;gap:12px">${x.cover ? `<a class="linkbtn" href="${esc(reelUrl(x.cover))}" target="_blank" rel="noopener">Cover ↗</a>` : ""}<a class="linkbtn" href="${esc(reelUrl(x.file))}" target="_blank" rel="noopener">Open ↗</a></span></div></div>`).join("") + `</div>` : `<div class="empty">No reels yet.</div>`);
 }
 document.addEventListener("keydown", e => { const t = e.target.closest && e.target.closest(".tile, .brow"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); t.click(); } });
 

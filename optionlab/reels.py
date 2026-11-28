@@ -30,7 +30,14 @@ def publish(day, path, total, trades, won, lost, log=print):
         if r.returncode != 0:
             log("reels: could not create the release: %s" % r.stderr.strip()[:200])
             return False
-    r = _gh("release", "upload", TAG, tmp, "--clobber")
+    cov, cname = path[:-4] + "-cover.jpg", "reel-%s-cover.jpg" % day
+    files = [tmp]
+    if os.path.exists(cov):
+        ctmp = os.path.join(os.path.dirname(path), cname)
+        if ctmp != cov:
+            shutil.copyfile(cov, ctmp)
+        files.append(ctmp)
+    r = _gh("release", "upload", TAG, *files, "--clobber")
     if r.returncode != 0:
         log("reels: upload failed: %s" % r.stderr.strip()[:200])
         return False
@@ -39,7 +46,8 @@ def publish(day, path, total, trades, won, lost, log=print):
         with open(INDEX, encoding="utf-8") as fh:
             doc = json.load(fh)
     items = [x for x in doc.get("items", []) if x.get("date") != str(day)]
-    items.append({"date": str(day), "file": name, "total": round(total), "trades": trades, "won": won, "lost": lost,
+    items.append({"date": str(day), "file": name, "cover": cname if len(files) > 1 else None,
+                  "total": round(total), "trades": trades, "won": won, "lost": lost,
                   "kb": os.path.getsize(tmp) // 1024})
     doc["items"] = sorted(items, key=lambda x: x["date"], reverse=True)
     os.makedirs(os.path.dirname(INDEX), exist_ok=True)
