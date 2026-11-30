@@ -51,9 +51,7 @@ IX = {"NIFTY": {"lot": LOT, "step": STEP, "out": OUT, "file": "nifty", "first": 
       "DLF": {"lot": 950, "step": 10, "out": os.path.join(config.ROOT, "docs", "data", "backtest-dlf.json"),
               "file": "dlf", "first": dt.date(2022, 1, 3), "symbol": "DLF", "name": "DLF"},
       "ABB": {"lot": 125, "step": 100, "out": os.path.join(config.ROOT, "docs", "data", "backtest-abb.json"),
-              "file": "abb", "first": dt.date(2022, 1, 3), "symbol": "ABB", "name": "ABB"},
-      "POLYCAB": {"lot": 75, "step": 100, "out": os.path.join(config.ROOT, "docs", "data", "backtest-polycab.json"),
-              "file": "polycab", "first": dt.date(2022, 1, 3), "symbol": "POLYCAB", "name": "Polycab"}}
+              "file": "abb", "first": dt.date(2022, 1, 3), "symbol": "ABB", "name": "ABB"}}
 SNAP = [1, 1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 10]
 
 
