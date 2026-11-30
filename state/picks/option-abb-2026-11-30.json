@@ -1,8 +1,8 @@
 {
  "day": "2026-11-30",
  "index": "ABB",
- "status": "waiting",
- "updated": "09:50",
+ "status": "open",
+ "updated": "09:57",
  "rule": "ABB 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.2257,
  "wide_ratio": 0.853,
@@ -10,8 +10,45 @@
  "range_high": 7165.0,
  "range_low": 7078.0,
  "step": 100,
- "index_last": 7090.0,
- "index_last_at": "09:50",
- "near": [],
- "note": "Watching for a breakout until 13:00"
+ "index_last": 7079.0,
+ "index_last_at": "09:57",
+ "near": [
+  {
+   "side": "PE",
+   "at": "09:52",
+   "price": 7083.5,
+   "edge": 7078.0,
+   "strike": 7100
+  }
+ ],
+ "side": "PE",
+ "strike": 7100,
+ "expiry": "2026-12-29",
+ "symbol": "ABB 7100 PE",
+ "lot": 125,
+ "key": "NSE_FO|67734",
+ "signal_at": "2026-11-30 09:55",
+ "entry_at": "2026-11-30 09:56",
+ "entry": 233.0,
+ "sl_index": 7165.0,
+ "sl_option": 211.0,
+ "last": 233.0,
+ "last_at": "2026-11-30 09:57",
+ "targets": [
+  249.5,
+  266.0,
+  282.5
+ ],
+ "target_hits": [],
+ "opt_high": 233.0,
+ "opt_high_at": "09:56",
+ "path": [
+  [
+   "09:56",
+   233.0
+  ]
+ ],
+ "gross": 0.0,
+ "charges": 0.0,
+ "net": 0.0
 }
