@@ -38,6 +38,8 @@ OUT = os.path.join(config.ROOT, "docs", "data", "backtest.json")
 IX = {"NIFTY": {"lot": LOT, "step": STEP, "out": OUT, "file": "nifty", "first": dt.date(2022, 1, 3)},
       "SENSEX": {"lot": 20, "step": 100, "out": os.path.join(config.ROOT, "docs", "data", "backtest-sensex.json"),
                  "file": "sensex", "first": dt.date(2023, 6, 1)},
+      "BANKNIFTY": {"lot": 30, "step": 100, "out": os.path.join(config.ROOT, "docs", "data", "backtest-banknifty.json"),
+                    "file": "banknifty", "first": dt.date(2022, 1, 3)},
       "BSE": {"lot": 200, "step": 50, "out": os.path.join(config.ROOT, "docs", "data", "backtest-bse.json"),
               "file": "bse", "first": dt.date(2024, 12, 2), "symbol": "BSE", "name": "BSE Ltd"},
       "ADANIENT": {"lot": 309, "step": 50, "out": os.path.join(config.ROOT, "docs", "data", "backtest-adanient.json"),
@@ -46,8 +48,6 @@ IX = {"NIFTY": {"lot": LOT, "step": STEP, "out": OUT, "file": "nifty", "first": 
                 "file": "dixon", "first": dt.date(2022, 1, 3), "symbol": "DIXON", "name": "Dixon Technologies"},
       "LAURUSLABS": {"lot": 425, "step": 20, "out": os.path.join(config.ROOT, "docs", "data", "backtest-lauruslabs.json"),
                      "file": "lauruslabs", "first": dt.date(2022, 1, 3), "symbol": "LAURUSLABS", "name": "Laurus Labs"},
-      "BAJFINANCE": {"lot": 750, "step": 10, "out": os.path.join(config.ROOT, "docs", "data", "backtest-bajfinance.json"),
-                     "file": "bajfinance", "first": dt.date(2022, 1, 3), "symbol": "BAJFINANCE", "name": "Bajaj Finance"},
       "DLF": {"lot": 950, "step": 10, "out": os.path.join(config.ROOT, "docs", "data", "backtest-dlf.json"),
               "file": "dlf", "first": dt.date(2022, 1, 3), "symbol": "DLF", "name": "DLF"},
       "ABB": {"lot": 125, "step": 100, "out": os.path.join(config.ROOT, "docs", "data", "backtest-abb.json"),
@@ -213,21 +213,22 @@ def _fut_cost(a, b):
 
 def replay(con, start, end, index="NIFTY"):
     lot_, step_ = IX[index]["lot"], IX[index]["step"]
+    bank = index == "BANKNIFTY"
     if index == "SENSEX":
         m = sensex_bars(start, end)
     else:
-        m = con.execute("SELECT date, ts, open, high, low, close FROM minute_bars WHERE symbol = 'NIFTY 50' "
-                        "AND date >= ? AND date <= ? ORDER BY ts", [start, end]).df()
+        m = con.execute("SELECT date, ts, open, high, low, close FROM minute_bars WHERE symbol = ? "
+                        "AND date >= ? AND date <= ? ORDER BY ts", ["NIFTY BANK" if bank else "NIFTY 50", start, end]).df()
     m["ts"] = pd.to_datetime(m.ts)
     m["date"] = m.ts.dt.date
-    idx = con.execute("SELECT date, close FROM idx_daily WHERE index_key = 'nifty 50' AND date >= ? AND date <= ? ORDER BY date",
-                      [start - dt.timedelta(days=10), end]).df()
+    idx = con.execute("SELECT date, close FROM idx_daily WHERE index_key = ? AND date >= ? AND date <= ? ORDER BY date",
+                      ["nifty bank" if bank else "nifty 50", start - dt.timedelta(days=10), end]).df()
     idx["date"] = pd.to_datetime(idx.date).dt.date
     close, days = dict(zip(idx.date, idx.close)), list(idx.date)
     trading = set(days)
-    opts = con.execute("SELECT date, expiry, strike, option_type, close FROM fo_options WHERE symbol = 'NIFTY' "
+    opts = con.execute("SELECT date, expiry, strike, option_type, close FROM fo_options WHERE symbol = ? "
                        "AND instrument = 'OPTIDX' AND date >= ? AND date <= ? AND close > 0",
-                       [start - dt.timedelta(days=10), end]).df()
+                       ["BANKNIFTY" if bank else "NIFTY", start - dt.timedelta(days=10), end]).df()
     opts["date"] = pd.to_datetime(opts.date).dt.date
     opts["expiry"] = pd.to_datetime(opts.expiry).dt.date
     og = {d: g for d, g in opts.groupby("date")}
@@ -261,7 +262,7 @@ def replay(con, start, end, index="NIFTY"):
         if not exps:
             continue
         exp = exps[0]
-        K0 = round(close[prev] / STEP) * STEP
+        K0 = round(close[prev] / (100 if bank else STEP)) * (100 if bank else STEP)
         p_ = po[(po.expiry == exp) & (po.strike == K0)]
         ivs = [x for x in (_iv(r.close, close[prev], K0, _years(dt.datetime.combine(prev, dt.time(15, 30)), exp),
                                r.option_type == "CE") for r in p_.itertuples()) if x]
@@ -428,8 +429,8 @@ def build(months=6, log=print, index="NIFTY", rows=None):
                               "Stop-loss: the bought option's own 9:15-9:45 low (live from 26 Nov 2026; earlier real NIFTY "
                               "days used NIFTY crossing back through the range).",
                       "prices": ("Times and levels: real %s 1-minute prices. Option prices: a model set each day from "
-                                 "NSE's real NIFTY option prices%s; 'real' days are the app's own paper trades on real option "
-                                 "prices." % (index, " (no BSE option history, so SENSEX uses NIFTY's volatility and the "
+                                 "NSE's real %s option prices%s; 'real' days are the app's own paper trades on real option "
+                                 "prices." % (index, "BANKNIFTY" if index == "BANKNIFTY" else "NIFTY", " (no BSE option history, so SENSEX uses NIFTY's volatility and the "
                                               "published weekly expiry day)" if index == "SENSEX" else "")) if "symbol" not in IX[index] else
                                 ("Times and levels: real %s 1-minute share prices (adjusted back to the traded price "
                                  "around any bonus or split). Option prices: a model set each day from the stock's own real "
@@ -465,7 +466,7 @@ def build(months=6, log=print, index="NIFTY", rows=None):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--months", type=int, default=6)
-    ap.add_argument("--index", default="nifty", choices=["nifty", "sensex", "bse", "adanient", "dixon", "lauruslabs", "bajfinance", "dlf", "abb", "polycab", "all"])
+    ap.add_argument("--index", default="nifty", choices=["nifty", "sensex", "bse", "adanient", "banknifty", "dixon", "lauruslabs", "dlf", "abb", "all"])
     ap.add_argument("--extend", action="store_true", help="add only the new days to the existing files")
     a = ap.parse_args()
     for ix in (list(IX) if a.index == "all" else [a.index.upper()]):

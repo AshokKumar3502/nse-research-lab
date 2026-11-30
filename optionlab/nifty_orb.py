@@ -68,6 +68,8 @@ INDEXES = {
               "list": minute.INSTRUMENTS_URL, "id": "O"},
     "SENSEX": {"key": "BSE_INDEX|SENSEX", "step": 100, "segment": "BSE_FO", "name": "SENSEX", "sl_from": dt.date(2026, 11, 26),
                "file": "sensex", "list": "https://assets.upstox.com/market-quote/instruments/exchange/BSE.json.gz", "id": "OX"},
+    "BANKNIFTY": {"key": "NSE_INDEX|Nifty Bank", "step": 100, "segment": "NSE_FO", "name": "BANKNIFTY", "sl_from": dt.date(2026, 12, 1),
+                  "start": dt.date(2026, 12, 1), "file": "banknifty", "list": minute.INSTRUMENTS_URL, "id": "OK"},
     # BSE Ltd stock options (monthly expiry): the only F&O stock whose 2024-2026 backtest beat a random side
     "BSE": {"key": "NSE_EQ|INE118H01025", "step": 50, "segment": "NSE_FO", "name": "BSE LIMITED", "sl_from": dt.date(2026, 11, 27),
             "start": dt.date(2026, 11, 27), "file": "bse", "list": minute.INSTRUMENTS_URL, "id": "OB"},
@@ -82,9 +84,6 @@ INDEXES = {
     "LAURUSLABS": {"key": "NSE_EQ|INE947Q01028", "step": 20, "segment": "NSE_FO", "name": "LAURUS LABS LIMITED",
                    "sl_from": dt.date(2026, 11, 30), "start": dt.date(2026, 11, 30), "file": "lauruslabs",
                    "list": minute.INSTRUMENTS_URL, "id": "OL"},
-    "BAJFINANCE": {"key": "NSE_EQ|INE296A01032", "step": 10, "segment": "NSE_FO", "name": "BAJAJ FINANCE LIMITED",
-                   "sl_from": dt.date(2026, 11, 30), "start": dt.date(2026, 11, 30), "file": "bajfinance",
-                   "list": minute.INSTRUMENTS_URL, "id": "OF"},
     # high-profit F&O stocks (2022-2026), added 28 Nov 2026
     "DLF": {"key": "NSE_EQ|INE271C01023", "step": 10, "segment": "NSE_FO", "name": "DLF LIMITED",
             "sl_from": dt.date(2026, 11, 30), "start": dt.date(2026, 11, 30), "file": "dlf",
@@ -92,9 +91,6 @@ INDEXES = {
     "ABB": {"key": "NSE_EQ|INE117A01022", "step": 100, "segment": "NSE_FO", "name": "ABB INDIA LIMITED",
             "sl_from": dt.date(2026, 11, 30), "start": dt.date(2026, 11, 30), "file": "abb",
             "list": minute.INSTRUMENTS_URL, "id": "OW"},
-    "POLYCAB": {"key": "NSE_EQ|INE455K01017", "step": 100, "segment": "NSE_FO", "name": "POLYCAB INDIA LIMITED",
-            "sl_from": dt.date(2026, 11, 30), "start": dt.date(2026, 11, 30), "file": "polycab",
-            "list": minute.INSTRUMENTS_URL, "id": "OY"},
 }
 
 

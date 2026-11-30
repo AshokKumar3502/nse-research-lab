@@ -17,8 +17,8 @@ from .telegram_cards import (AMBER, BG, BLUE, GREEN, LGREEN, LRED, LINE, MUTED, 
                              watchlist_card)
 
 RW, RH = 1080, 1920
-NAMES = {"NIFTY": "NIFTY 50", "SENSEX": "SENSEX", "BSE": "BSE Ltd", "ADANIENT": "Adani Ent", "DIXON": "Dixon",
-         "LAURUSLABS": "Laurus Labs", "BAJFINANCE": "Bajaj Finance", "DLF": "DLF", "ABB": "ABB", "POLYCAB": "Polycab"}
+NAMES = {"NIFTY": "NIFTY 50", "SENSEX": "SENSEX", "BANKNIFTY": "BANKNIFTY", "BSE": "BSE Ltd", "ADANIENT": "Adani Ent", "DIXON": "Dixon",
+         "LAURUSLABS": "Laurus Labs", "DLF": "DLF", "ABB": "ABB"}
 
 
 def _ffmpeg():
