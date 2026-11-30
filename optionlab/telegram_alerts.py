@@ -241,8 +241,8 @@ def _messages(doc, sent):
     return out
 
 
-NAMES = {"NIFTY": "NIFTY 50", "SENSEX": "SENSEX", "BSE": "BSE Ltd", "ADANIENT": "Adani Ent", "DIXON": "Dixon", "PNB": "PNB",
-         "LAURUSLABS": "Laurus Labs", "BAJFINANCE": "Bajaj Finance", "RBLBANK": "RBL Bank", "DLF": "DLF", "ABB": "ABB", "POLYCAB": "Polycab"}
+NAMES = {"NIFTY": "NIFTY 50", "SENSEX": "SENSEX", "BSE": "BSE Ltd", "ADANIENT": "Adani Ent", "DIXON": "Dixon",
+         "LAURUSLABS": "Laurus Labs", "BAJFINANCE": "Bajaj Finance", "DLF": "DLF", "ABB": "ABB", "POLYCAB": "Polycab"}
 
 
 def board_rows(docs):
@@ -401,7 +401,7 @@ if __name__ == "__main__":       # python -m optionlab.telegram_alerts --test  (
         ok = deliver("range", msgs.get("range", ""), w) + deliver("near_high", msgs.get("near_high", ""), w) +             deliver("entry", dict(messages(e, set())).get("entry", ""), e)
         from .telegram_cards import board_card
         rows, lines, total = board_rows([e, dict(w, index="SENSEX", priority=False, range_high=85420.0, range_low=85105.0, index_last=85250.0),
-                                         dict(w, index="PNB", priority=True, range_high=118.4, range_low=116.9, index_last=118.1, step=1)])
+                                         dict(w, index="DLF", priority=True, range_high=815.4, range_low=796.0, index_last=814.1, step=10)])
         ok += send_photo(board_card(rows, "SAMPLE · 10:30", total), "📊 SAMPLE live board" + chr(10) + chr(10).join(lines) + chr(10) + FOOT)
         print("sent %d of 4 priority samples" % ok)
         sys.exit(0 if ok == 4 else 1)

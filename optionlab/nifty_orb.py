@@ -78,10 +78,6 @@ INDEXES = {
     "DIXON": {"key": "NSE_EQ|INE935N01020", "step": 100, "segment": "NSE_FO", "name": "DIXON TECHNO (INDIA) LTD",
               "sl_from": dt.date(2026, 11, 27), "start": dt.date(2026, 11, 27), "file": "dixon",
               "list": minute.INSTRUMENTS_URL, "id": "OD"},
-    # the one stock whose rule beat a random side in both 2022-24 and 2025-26 (and random lost money in both)
-    "PNB": {"key": "NSE_EQ|INE160A01022", "step": 1, "segment": "NSE_FO", "name": "PUNJAB NATIONAL BANK",
-            "sl_from": dt.date(2026, 11, 27), "start": dt.date(2026, 11, 27), "file": "pnb",
-            "list": minute.INSTRUMENTS_URL, "id": "OP"},
     # liquid, volatile F&O stocks where the rule beat a random side in both 2022-24 and 2025-26
     "LAURUSLABS": {"key": "NSE_EQ|INE947Q01028", "step": 20, "segment": "NSE_FO", "name": "LAURUS LABS LIMITED",
                    "sl_from": dt.date(2026, 11, 30), "start": dt.date(2026, 11, 30), "file": "lauruslabs",
@@ -90,9 +86,6 @@ INDEXES = {
                    "sl_from": dt.date(2026, 11, 30), "start": dt.date(2026, 11, 30), "file": "bajfinance",
                    "list": minute.INSTRUMENTS_URL, "id": "OF"},
     # high-profit F&O stocks (2022-2026), added 28 Nov 2026
-    "RBLBANK": {"key": "NSE_EQ|INE976G01028", "step": 5, "segment": "NSE_FO", "name": "RBL BANK LIMITED",
-            "sl_from": dt.date(2026, 11, 30), "start": dt.date(2026, 11, 30), "file": "rblbank",
-            "list": minute.INSTRUMENTS_URL, "id": "OR"},
     "DLF": {"key": "NSE_EQ|INE271C01023", "step": 10, "segment": "NSE_FO", "name": "DLF LIMITED",
             "sl_from": dt.date(2026, 11, 30), "start": dt.date(2026, 11, 30), "file": "dlf",
             "list": minute.INSTRUMENTS_URL, "id": "OQ"},
