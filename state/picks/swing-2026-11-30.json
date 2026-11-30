@@ -1,0 +1,181 @@
+{
+ "session": "2026-11-30",
+ "made_at": "2026-11-30 18:47 IST",
+ "status": "VALIDATED",
+ "review": {
+  "verdict": "KEEP",
+  "problems": [],
+  "mean_pct": 0.907,
+  "t_offset0": 2.3
+ },
+ "regime": {
+  "nifty_above_ma200": true,
+  "breadth_ma50_pct": 62.6,
+  "exposure": 1.0
+ },
+ "model_backtest": {
+  "mean_pct": 1.0307,
+  "t": 2.3,
+  "win_days_pct": 57.4,
+  "verdict": "EDGE",
+  "years": {
+   "2019": 0.051,
+   "2020": 2.203,
+   "2021": 2.208,
+   "2022": -0.254,
+   "2023": 1.75,
+   "2024": 1.409,
+   "2025": -0.385,
+   "2026": 1.342
+  }
+ },
+ "tested_rule": "Buy at the next open, sell at the close of the 10th session. The 2-ATR stop is shown for reference only: in the test it lowered results (+0.66% vs +1.03% a period).",
+ "per_capital": 100000.0,
+ "picks": [
+  {
+   "symbol": "SYMBIOTEC",
+   "industry": "UNKNOWN",
+   "score_pct": 1.46,
+   "ref_close": 1535.7,
+   "stop": 1389.31,
+   "stop_pct": -9.53,
+   "use_stop": false,
+   "shares_per_lakh": 6,
+   "value_per_lakh": 9214,
+   "hold_sessions": 10,
+   "ret_20_pct": 23.2,
+   "rs_industry_20_pct": null
+  },
+  {
+   "symbol": "RAYMOND",
+   "industry": "Realty",
+   "score_pct": 1.39,
+   "ref_close": 1279.5,
+   "stop": 1160.33,
+   "stop_pct": -9.31,
+   "use_stop": false,
+   "shares_per_lakh": 7,
+   "value_per_lakh": 8956,
+   "hold_sessions": 10,
+   "ret_20_pct": 16.3,
+   "rs_industry_20_pct": -3.6
+  },
+  {
+   "symbol": "CUPID",
+   "industry": "Financial Services",
+   "score_pct": 1.21,
+   "ref_close": 419.95,
+   "stop": 384.9,
+   "stop_pct": -8.35,
+   "use_stop": false,
+   "shares_per_lakh": 23,
+   "value_per_lakh": 9659,
+   "hold_sessions": 10,
+   "ret_20_pct": 29.4,
+   "rs_industry_20_pct": 16.4
+  },
+  {
+   "symbol": "PIIND",
+   "industry": "Chemicals",
+   "score_pct": 1.16,
+   "ref_close": 1629.0,
+   "stop": 1542.07,
+   "stop_pct": -5.34,
+   "use_stop": false,
+   "shares_per_lakh": 6,
+   "value_per_lakh": 9774,
+   "hold_sessions": 10,
+   "ret_20_pct": -22.4,
+   "rs_industry_20_pct": -32.7
+  },
+  {
+   "symbol": "INOXWIND",
+   "industry": "Construction",
+   "score_pct": 0.99,
+   "ref_close": 53.75,
+   "stop": 48.67,
+   "stop_pct": -9.46,
+   "use_stop": false,
+   "shares_per_lakh": 186,
+   "value_per_lakh": 9998,
+   "hold_sessions": 10,
+   "ret_20_pct": -2.6,
+   "rs_industry_20_pct": -10.8
+  },
+  {
+   "symbol": "KEC",
+   "industry": "Construction",
+   "score_pct": 0.94,
+   "ref_close": 295.6,
+   "stop": 274.66,
+   "stop_pct": -7.08,
+   "use_stop": false,
+   "shares_per_lakh": 33,
+   "value_per_lakh": 9755,
+   "hold_sessions": 10,
+   "ret_20_pct": -10.3,
+   "rs_industry_20_pct": -18.5
+  },
+  {
+   "symbol": "FEDERALBNK",
+   "industry": "Financial Services",
+   "score_pct": 0.9,
+   "ref_close": 377.6,
+   "stop": 357.31,
+   "stop_pct": -5.37,
+   "use_stop": false,
+   "shares_per_lakh": 26,
+   "value_per_lakh": 9818,
+   "hold_sessions": 10,
+   "ret_20_pct": 11.2,
+   "rs_industry_20_pct": -1.8
+  },
+  {
+   "symbol": "PARAGMILK",
+   "industry": "Chemicals",
+   "score_pct": 0.82,
+   "ref_close": 319.93,
+   "stop": 287.97,
+   "stop_pct": -9.99,
+   "use_stop": false,
+   "shares_per_lakh": 31,
+   "value_per_lakh": 9918,
+   "hold_sessions": 10,
+   "ret_20_pct": 37.2,
+   "rs_industry_20_pct": 26.9
+  },
+  {
+   "symbol": "PRESTIGE",
+   "industry": "Realty",
+   "score_pct": 0.8,
+   "ref_close": 1891.9,
+   "stop": 1762.61,
+   "stop_pct": -6.83,
+   "use_stop": false,
+   "shares_per_lakh": 5,
+   "value_per_lakh": 9460,
+   "hold_sessions": 10,
+   "ret_20_pct": 30.2,
+   "rs_industry_20_pct": 10.3
+  },
+  {
+   "symbol": "PAYTM",
+   "industry": "Financial Services",
+   "score_pct": 0.77,
+   "ref_close": 1838.7,
+   "stop": 1687.47,
+   "stop_pct": -8.22,
+   "use_stop": false,
+   "shares_per_lakh": 5,
+   "value_per_lakh": 9194,
+   "hold_sessions": 10,
+   "ret_20_pct": 12.5,
+   "rs_industry_20_pct": -0.5
+  }
+ ],
+ "rules_today": {
+  "sector_leaders": [],
+  "results_jump": []
+ },
+ "universe": 494
+}
