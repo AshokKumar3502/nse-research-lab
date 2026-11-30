@@ -1,0 +1,163 @@
+{
+ "day": "2026-11-30",
+ "decision_time": "09:30",
+ "made_at": "09:30:58 IST",
+ "status": "PAPER ONLY: the walk-forward test has not shown an edge",
+ "model_report": {
+  "from": "2022-01-03",
+  "to": "2026-11-19",
+  "best": {
+   "strategy": "model_short_close",
+   "verdict": "NO EDGE"
+  }
+ },
+ "universe": 218,
+ "missing_keys": [],
+ "long": [
+  {
+   "symbol": "SYRMA",
+   "side": "long",
+   "score": 0.37,
+   "ref_price": 1571.9,
+   "stop": 1513.8,
+   "flat_by": "15:10",
+   "shares_per_lakh": 63,
+   "exposure_per_lakh": 99030,
+   "risk_to_stop_rs_per_lakh": 3660,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "GODFRYPHLP",
+   "side": "long",
+   "score": 0.292,
+   "ref_price": 1914.0,
+   "stop": 1830.5,
+   "flat_by": "15:10",
+   "shares_per_lakh": 52,
+   "exposure_per_lakh": 99528,
+   "risk_to_stop_rs_per_lakh": 4342,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "FORCEMOT",
+   "side": "long",
+   "score": 0.195,
+   "ref_price": 21093.0,
+   "stop": 20385.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 4,
+   "exposure_per_lakh": 84372,
+   "risk_to_stop_rs_per_lakh": 2832,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "LODHA",
+   "side": "long",
+   "score": 0.141,
+   "ref_price": 1290.8,
+   "stop": 1259.7,
+   "flat_by": "15:10",
+   "shares_per_lakh": 77,
+   "exposure_per_lakh": 99392,
+   "risk_to_stop_rs_per_lakh": 2395,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "COFORGE",
+   "side": "long",
+   "score": 0.097,
+   "ref_price": 2030.7,
+   "stop": 2022.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 49,
+   "exposure_per_lakh": 99504,
+   "risk_to_stop_rs_per_lakh": 426,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  }
+ ],
+ "short": [
+  {
+   "symbol": "ANGELONE",
+   "side": "short",
+   "score": -0.319,
+   "ref_price": 386.7,
+   "stop": 388.3,
+   "flat_by": "15:10",
+   "shares_per_lakh": 258,
+   "exposure_per_lakh": 99769,
+   "risk_to_stop_rs_per_lakh": 413,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "KALYANKJIL",
+   "side": "short",
+   "score": -0.305,
+   "ref_price": 661.4,
+   "stop": 664.8,
+   "flat_by": "15:10",
+   "shares_per_lakh": 151,
+   "exposure_per_lakh": 99871,
+   "risk_to_stop_rs_per_lakh": 513,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "GODREJPROP",
+   "side": "short",
+   "score": -0.276,
+   "ref_price": 1991.4,
+   "stop": 1992.9,
+   "flat_by": "15:10",
+   "shares_per_lakh": 50,
+   "exposure_per_lakh": 99570,
+   "risk_to_stop_rs_per_lakh": 75,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "DATAPATTNS",
+   "side": "short",
+   "score": -0.195,
+   "ref_price": 4365.1,
+   "stop": 4385.8,
+   "flat_by": "15:10",
+   "shares_per_lakh": 22,
+   "exposure_per_lakh": 96032,
+   "risk_to_stop_rs_per_lakh": 455,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "ENRIN",
+   "side": "short",
+   "score": -0.192,
+   "ref_price": 3348.0,
+   "stop": 3354.8,
+   "flat_by": "15:10",
+   "shares_per_lakh": 29,
+   "exposure_per_lakh": 97092,
+   "risk_to_stop_rs_per_lakh": 197,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  }
+ ],
+ "blocked": {},
+ "per_capital": 100000.0,
+ "leverage": 5.0,
+ "leverage_effect": {
+  "long": {
+   "backtest_pct_per_day_on_exposure": -0.1823,
+   "pct_per_day_on_capital": -0.911
+  },
+  "short": {
+   "backtest_pct_per_day_on_exposure": -0.0584,
+   "pct_per_day_on_capital": -0.292
+  }
+ }
+}
