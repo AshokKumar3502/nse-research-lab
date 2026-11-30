@@ -1,8 +1,46 @@
 {
  "day": "2026-11-30",
  "index": "DIXON",
- "status": "waiting",
- "updated": "09:40",
+ "status": "open",
+ "updated": "09:47",
  "rule": "DIXON 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
- "note": "The range builds from 9:15 to 9:45"
+ "range_width": 1.0596,
+ "wide_ratio": 0.787,
+ "priority": false,
+ "range_high": 13340.0,
+ "range_low": 13200.0,
+ "step": 100,
+ "index_last": 13194.0,
+ "index_last_at": "09:47",
+ "near": [],
+ "side": "PE",
+ "strike": 13250.0,
+ "expiry": "2026-12-29",
+ "symbol": "DIXON 13250 PE",
+ "lot": 50,
+ "key": "NSE_FO|88014",
+ "signal_at": "2026-11-30 09:45",
+ "entry_at": "2026-11-30 09:46",
+ "entry": 578.9,
+ "sl_index": 13340.0,
+ "sl_option": 510.0,
+ "last": 576.75,
+ "last_at": "2026-11-30 09:47",
+ "targets": [
+  630.57,
+  682.25,
+  733.92
+ ],
+ "target_hits": [],
+ "opt_high": 580.15,
+ "opt_high_at": "09:46",
+ "path": [
+  [
+   "09:46",
+   576.75
+  ]
+ ],
+ "gross": -107.5,
+ "charges": 0.0,
+ "net": -107.5
 }
