@@ -40,6 +40,14 @@ IX = {"NIFTY": {"lot": LOT, "step": STEP, "out": OUT, "file": "nifty", "first": 
                  "file": "sensex", "first": dt.date(2023, 6, 1)},
       "BANKNIFTY": {"lot": 30, "step": 100, "out": os.path.join(config.ROOT, "docs", "data", "backtest-banknifty.json"),
                     "file": "banknifty", "first": dt.date(2022, 1, 3)},
+      "RECLTD": {"lot": 1675, "step": 5, "out": os.path.join(config.ROOT, "docs", "data", "backtest-recltd.json"),
+              "file": "recltd", "first": dt.date(2022, 1, 3), "symbol": "RECLTD", "name": "REC Ltd"},
+      "GODREJPROP": {"lot": 325, "step": 20, "out": os.path.join(config.ROOT, "docs", "data", "backtest-godrejprop.json"),
+              "file": "godrejprop", "first": dt.date(2022, 1, 3), "symbol": "GODREJPROP", "name": "Godrej Properties"},
+      "INDHOTEL": {"lot": 1000, "step": 10, "out": os.path.join(config.ROOT, "docs", "data", "backtest-indhotel.json"),
+              "file": "indhotel", "first": dt.date(2022, 1, 3), "symbol": "INDHOTEL", "name": "Indian Hotels"},
+      "JINDALSTEL": {"lot": 625, "step": 20, "out": os.path.join(config.ROOT, "docs", "data", "backtest-jindalstel.json"),
+              "file": "jindalstel", "first": dt.date(2022, 1, 3), "symbol": "JINDALSTEL", "name": "Jindal Steel"},
       "BSE": {"lot": 200, "step": 50, "out": os.path.join(config.ROOT, "docs", "data", "backtest-bse.json"),
               "file": "bse", "first": dt.date(2024, 12, 2), "symbol": "BSE", "name": "BSE Ltd"},
       "ADANIENT": {"lot": 309, "step": 50, "out": os.path.join(config.ROOT, "docs", "data", "backtest-adanient.json"),
@@ -464,7 +472,7 @@ def build(months=6, log=print, index="NIFTY", rows=None):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--months", type=int, default=6)
-    ap.add_argument("--index", default="nifty", choices=["nifty", "sensex", "bse", "adanient", "banknifty", "dixon", "lauruslabs", "dlf", "abb", "all"])
+    ap.add_argument("--index", default="nifty", choices=["nifty", "sensex", "bse", "adanient", "banknifty", "dixon", "lauruslabs", "dlf", "abb", "recltd", "godrejprop", "indhotel", "jindalstel", "all"])
     ap.add_argument("--extend", action="store_true", help="add only the new days to the existing files")
     a = ap.parse_args()
     for ix in (list(IX) if a.index == "all" else [a.index.upper()]):

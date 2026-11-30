@@ -241,7 +241,7 @@ def _messages(doc, sent):
     return out
 
 
-NAMES = {"NIFTY": "NIFTY 50", "SENSEX": "SENSEX", "BANKNIFTY": "BANKNIFTY", "BSE": "BSE Ltd", "ADANIENT": "Adani Ent", "DIXON": "Dixon",
+NAMES = {"NIFTY": "NIFTY 50", "SENSEX": "SENSEX", "BANKNIFTY": "BANKNIFTY", "RECLTD": "REC Ltd", "GODREJPROP": "Godrej Prop", "INDHOTEL": "Indian Hotels", "JINDALSTEL": "Jindal Steel", "BSE": "BSE Ltd", "ADANIENT": "Adani Ent", "DIXON": "Dixon",
          "LAURUSLABS": "Laurus Labs", "DLF": "DLF", "ABB": "ABB"}
 
 

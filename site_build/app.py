@@ -163,7 +163,7 @@ def build():
         msgs.append({"id": "intraday-%s" % it.get("day"), "ts": now, "title": "Intraday picks (paper only)",
                      "text": "Buy: %s" % names_i})
     msgs = []                     # option-only app: no stock-pick messages
-    for ixn in ("NIFTY", "SENSEX", "BANKNIFTY", "BSE", "ADANIENT", "DIXON", "LAURUSLABS", "DLF", "ABB"):
+    for ixn in ("NIFTY", "SENSEX", "BANKNIFTY", "BSE", "ADANIENT", "DIXON", "LAURUSLABS", "DLF", "ABB", "RECLTD", "GODREJPROP", "INDHOTEL", "JINDALSTEL"):
         ops = sorted((t for t in data.get("trades", []) if t.get("kind") == "option"
                       and (t.get("index") or ("SENSEX" if str(t.get("symbol", "")).startswith("SENSEX") else "NIFTY")) == ixn),
                      key=lambda t: t["signal_date"])
@@ -694,8 +694,8 @@ function drawHighs(tr) {
 let BT = null, BTI = "NIFTY";
 const BTS = {};
 const BTF = {month: "all", kind: "all", limit: PG};
-const IXN = {NIFTY: "NIFTY", SENSEX: "SENSEX", BANKNIFTY: "BANKNIFTY", BSE: "BSE Ltd", ADANIENT: "Adani Ent", DIXON: "Dixon", PNB: "PNB", LAURUSLABS: "Laurus Labs", BAJFINANCE: "Bajaj Finance", RBLBANK: "RBL Bank", DLF: "DLF", ABB: "ABB", POLYCAB: "Polycab"};
-const ALLIX = ["NIFTY", "SENSEX", "BANKNIFTY", "BSE", "ADANIENT", "DIXON", "LAURUSLABS", "DLF", "ABB"];
+const IXN = {NIFTY: "NIFTY", SENSEX: "SENSEX", BANKNIFTY: "BANKNIFTY", RECLTD: "REC Ltd", GODREJPROP: "Godrej Prop", INDHOTEL: "Indian Hotels", JINDALSTEL: "Jindal Steel", BSE: "BSE Ltd", ADANIENT: "Adani Ent", DIXON: "Dixon", PNB: "PNB", LAURUSLABS: "Laurus Labs", BAJFINANCE: "Bajaj Finance", RBLBANK: "RBL Bank", DLF: "DLF", ABB: "ABB", POLYCAB: "Polycab"};
+const ALLIX = ["NIFTY", "SENSEX", "BANKNIFTY", "BSE", "ADANIENT", "DIXON", "LAURUSLABS", "DLF", "ABB", "RECLTD", "GODREJPROP", "INDHOTEL", "JINDALSTEL"];
 const ixSeg = () => `<div class="tools"><button type="button" class="ixpick" data-ixpick aria-haspopup="dialog" style="--ix:${IXC[BTI] || "var(--brand)"}">
   <span class="ixd" style="--ix:${IXC[BTI] || "var(--brand)"}"></span><span>${esc(IXN[BTI] || BTI)}</span><span class="chev2" aria-hidden="true">▾</span></button>
   <span class="muted" style="font-size:12.5px">${ALLIX.length} instruments · tap to switch</span></div>`;
@@ -717,7 +717,7 @@ document.addEventListener("click", e => {
 });
 async function fetchBT(i) {
   if (BTS[i]) return BTS[i];
-  const r = await fetch(({SENSEX: "data/backtest-sensex.json", BANKNIFTY: "data/backtest-banknifty.json", BSE: "data/backtest-bse.json", ADANIENT: "data/backtest-adanient.json",
+  const r = await fetch(({SENSEX: "data/backtest-sensex.json", BANKNIFTY: "data/backtest-banknifty.json", RECLTD: "data/backtest-recltd.json", GODREJPROP: "data/backtest-godrejprop.json", INDHOTEL: "data/backtest-indhotel.json", JINDALSTEL: "data/backtest-jindalstel.json", BSE: "data/backtest-bse.json", ADANIENT: "data/backtest-adanient.json",
     DIXON: "data/backtest-dixon.json", PNB: "data/backtest-pnb.json", LAURUSLABS: "data/backtest-lauruslabs.json",
     BAJFINANCE: "data/backtest-bajfinance.json", RBLBANK: "data/backtest-rblbank.json", DLF: "data/backtest-dlf.json", ABB: "data/backtest-abb.json", POLYCAB: "data/backtest-polycab.json"}[i] || "data/backtest.json") + "?t=" + Date.now(), {cache: "no-store"});
   if (!r.ok) throw new Error("HTTP " + r.status);
@@ -1010,10 +1010,10 @@ function glance(ops, lastDay) {
 }
 
 // ---------- LIVE BOARD (Today): one tile per instrument from the paper-trade data already in the app
-const IXC = {NIFTY: "#818cf8", SENSEX: "#22d3ee", BANKNIFTY: "#a3e635", BSE: "#f472b6", ADANIENT: "#fbbf24", DIXON: "#34d399", PNB: "#f97316", LAURUSLABS: "#60a5fa", BAJFINANCE: "#e879f9", RBLBANK: "#2dd4bf", DLF: "#fde047", ABB: "#94a3b8", POLYCAB: "#c2410c"};
+const IXC = {NIFTY: "#818cf8", SENSEX: "#22d3ee", BANKNIFTY: "#a3e635", RECLTD: "#fb923c", GODREJPROP: "#c084fc", INDHOTEL: "#38bdf8", JINDALSTEL: "#a8a29e", BSE: "#f472b6", ADANIENT: "#fbbf24", DIXON: "#34d399", PNB: "#f97316", LAURUSLABS: "#60a5fa", BAJFINANCE: "#e879f9", RBLBANK: "#2dd4bf", DLF: "#fde047", ABB: "#94a3b8", POLYCAB: "#c2410c"};
 const ixDot = ix => `<span class="ixd" style="--ix:${IXC[ix] || "var(--brand)"}" aria-hidden="true"></span>`;
-const BOARD = [["NIFTY", "NIFTY 50", "option"], ["SENSEX", "SENSEX", "sensex"], ["BANKNIFTY", "BANKNIFTY", "banknifty"], ["BSE", "BSE Ltd", "bse"], ["ADANIENT", "Adani Ent", "adanient"], ["DIXON", "Dixon", "dixon"], ["LAURUSLABS", "Laurus Labs", "lauruslabs"], ["DLF", "DLF", "dlf"], ["ABB", "ABB", "abb"]];
-const STARTS = {BANKNIFTY: "2026-12-01", BSE: "2026-11-27", ADANIENT: "2026-11-27", DIXON: "2026-11-27", PNB: "2026-11-27", LAURUSLABS: "2026-11-30", BAJFINANCE: "2026-11-30", RBLBANK: "2026-11-30", DLF: "2026-11-30", ABB: "2026-11-30", POLYCAB: "2026-11-30"};
+const BOARD = [["NIFTY", "NIFTY 50", "option"], ["SENSEX", "SENSEX", "sensex"], ["BANKNIFTY", "BANKNIFTY", "banknifty"], ["BSE", "BSE Ltd", "bse"], ["ADANIENT", "Adani Ent", "adanient"], ["DIXON", "Dixon", "dixon"], ["LAURUSLABS", "Laurus Labs", "lauruslabs"], ["DLF", "DLF", "dlf"], ["ABB", "ABB", "abb"], ["RECLTD", "REC Ltd", "recltd"], ["GODREJPROP", "Godrej Prop", "godrejprop"], ["INDHOTEL", "Indian Hotels", "indhotel"], ["JINDALSTEL", "Jindal Steel", "jindalstel"]];
+const STARTS = {RECLTD: "2026-12-01", GODREJPROP: "2026-12-01", INDHOTEL: "2026-12-01", JINDALSTEL: "2026-12-01", BANKNIFTY: "2026-12-01", BSE: "2026-11-27", ADANIENT: "2026-11-27", DIXON: "2026-11-27", PNB: "2026-11-27", LAURUSLABS: "2026-11-30", BAJFINANCE: "2026-11-30", RBLBANK: "2026-11-30", DLF: "2026-11-30", ABB: "2026-11-30", POLYCAB: "2026-11-30"};
 function spark(vals, color) {
   if (vals.length < 2) return `<svg viewBox="0 0 100 34" aria-hidden="true"><line x1="0" x2="100" y1="17" y2="17" stroke="var(--line)" stroke-dasharray="3 3"/></svg>`;
   const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), sp = (hi - lo) || 1;
@@ -1208,7 +1208,7 @@ function weekdayTable() {
 }
 
 // ---------- COMPARE: all backtests side by side (same files as the Backtest tab)
-const CMP = [["NIFTY", "#818cf8"], ["SENSEX", "#22d3ee"], ["BANKNIFTY", "#a3e635"], ["BSE", "#f472b6"], ["ADANIENT", "#fbbf24"], ["DIXON", "#34d399"], ["LAURUSLABS", "#60a5fa"], ["DLF", "#fde047"], ["ABB", "#94a3b8"]];
+const CMP = [["NIFTY", "#818cf8"], ["SENSEX", "#22d3ee"], ["BANKNIFTY", "#a3e635"], ["BSE", "#f472b6"], ["ADANIENT", "#fbbf24"], ["DIXON", "#34d399"], ["LAURUSLABS", "#60a5fa"], ["DLF", "#fde047"], ["ABB", "#94a3b8"], ["RECLTD", "#fb923c"], ["GODREJPROP", "#c084fc"], ["INDHOTEL", "#38bdf8"], ["JINDALSTEL", "#a8a29e"]];
 async function loadCompare() {
   const box = $("#v-compare");
   box.innerHTML = `<h2>Compare<span class="sub">All backtests side by side</span></h2><div class="empty" role="status">Loading the backtests…</div>`;
@@ -1266,7 +1266,7 @@ let ODAILY = [];
 const kindPill = t => t.kind === "momentum" ? `<span class="pill p-info">Momentum</span>` : t.kind === "results" ? `<span class="pill p-info">Results</span>`
   : t.kind === "option" ? `<span class="pill p-warn">Option</span>` : t.kind === "swing" ? `<span class="pill p-info">Swing</span>`
   : `<span class="pill ${t.side === "long" ? "p-up" : "p-dn"}">${t.side === "long" ? "Buy" : "Sell"}</span>`;
-const IXT = {BSE: "BSE Ltd", ADANIENT: "Adani Ent", DIXON: "Dixon", PNB: "PNB", LAURUSLABS: "Laurus Labs", BAJFINANCE: "Bajaj Finance", RBLBANK: "RBL Bank", DLF: "DLF", ABB: "ABB", POLYCAB: "Polycab"};
+const IXT = {RECLTD: "REC Ltd", GODREJPROP: "Godrej Prop", INDHOTEL: "Indian Hotels", JINDALSTEL: "Jindal Steel", BSE: "BSE Ltd", ADANIENT: "Adani Ent", DIXON: "Dixon", PNB: "PNB", LAURUSLABS: "Laurus Labs", BAJFINANCE: "Bajaj Finance", RBLBANK: "RBL Bank", DLF: "DLF", ABB: "ABB", POLYCAB: "Polycab"};
 const ixOf = t => t.index || (/^SENSEX/.test(t.symbol || "") ? "SENSEX" : "NIFTY");
 const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.addEventListener("click", e => {
@@ -1426,10 +1426,10 @@ ODAILY = (() => {
     ["Latest day", last ? sgn(last.net) : "–", last ? cl(last.net) : "", last ? fdl(last.date) : "no trades yet"],
     ["Trades", T.filter(t => t.status !== "pending").length + "", "", closed.length ? "avg " + sgn(closed.reduce((a, t) => a + t.net, 0) / closed.length) + " a trade" : "none closed yet"],
     ["Win rate", closed.length ? Math.round(wins.length / closed.length * 100) + "%" : "–", "", closed.length + " closed trades"]];
-  let h = `<h2>Option paper trading<span class="sub">NIFTY, SENSEX, BANKNIFTY and 6 F&O stocks · 1 lot each a day on real option prices, after charges</span></h2><div class="kpis">` +
+  let h = `<h2>Option paper trading<span class="sub">NIFTY, SENSEX, BANKNIFTY and 10 F&O stocks · 1 lot each a day on real option prices, after charges</span></h2><div class="kpis">` +
     k.map(([l, v, c, s]) => `<div class="card kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div><div class="s">${esc(s)}</div></div>`).join("") + `</div>`;
   h += `<h2>By index<span class="sub">Closed trades plus any open one</span></h2><div class="list"><table><caption class="sr">P&L by index</caption><thead><tr><th scope="col">Index</th><th scope="col" class="r">Trades</th><th scope="col" class="r">Won</th><th scope="col" class="r">Net</th></tr></thead><tbody>${
-    ["NIFTY", "SENSEX", "BANKNIFTY", "BSE", "ADANIENT", "DIXON", "LAURUSLABS", "DLF", "ABB"].map(ix => { const ts = T.filter(t => ixOf(t) === ix && t.status !== "pending"), c = ts.filter(t => t.status === "closed"),
+    ["NIFTY", "SENSEX", "BANKNIFTY", "BSE", "ADANIENT", "DIXON", "LAURUSLABS", "DLF", "ABB", "RECLTD", "GODREJPROP", "INDHOTEL", "JINDALSTEL"].map(ix => { const ts = T.filter(t => ixOf(t) === ix && t.status !== "pending"), c = ts.filter(t => t.status === "closed"),
       n = ts.reduce((a, t) => a + (t.status === "closed" ? t.net : (t.gross || 0)), 0);
       return `<tr data-ix="${ix}" style="cursor:pointer"><td>${ixDot(ix)}${IXT[ix] || ix}</td><td class="r">${ts.length}</td><td class="r">${c.length ? Math.round(c.filter(t => t.net > 0).length / c.length * 100) + "%" : "–"}</td><td class="r ${cl(n)}"><b>${ts.length ? sgn(n) : "–"}</b></td></tr>`; }).join("")}</tbody></table></div>`;
   if (!MULTI.length) {
@@ -1554,7 +1554,7 @@ ODAILY = (() => {
   const closed = T.filter(t => t.status === "closed");
   const grp = (name, f) => { const ts = closed.filter(f), w = ts.filter(t => t.net > 0).length, tot = ts.reduce((a, t) => a + t.net, 0);
     return [name, ts.length, ts.length ? Math.round(w / ts.length * 100) + "%" : "–", ts.length ? sgn(tot / ts.length) : "–", tot, ts.length]; };
-  const g = [grp("NIFTY", t => ixOf(t) === "NIFTY"), grp("SENSEX", t => ixOf(t) === "SENSEX"), grp("BANKNIFTY", t => ixOf(t) === "BANKNIFTY"), grp("BSE Ltd", t => ixOf(t) === "BSE"), grp("Adani Ent", t => ixOf(t) === "ADANIENT"), grp("Dixon", t => ixOf(t) === "DIXON"), grp("Laurus Labs", t => ixOf(t) === "LAURUSLABS"), grp("DLF", t => ixOf(t) === "DLF"), grp("ABB", t => ixOf(t) === "ABB"), grp("Calls (CE)", t => / CE$/.test(t.symbol)),
+  const g = [grp("NIFTY", t => ixOf(t) === "NIFTY"), grp("SENSEX", t => ixOf(t) === "SENSEX"), grp("BANKNIFTY", t => ixOf(t) === "BANKNIFTY"), grp("BSE Ltd", t => ixOf(t) === "BSE"), grp("Adani Ent", t => ixOf(t) === "ADANIENT"), grp("Dixon", t => ixOf(t) === "DIXON"), grp("Laurus Labs", t => ixOf(t) === "LAURUSLABS"), grp("DLF", t => ixOf(t) === "DLF"), grp("ABB", t => ixOf(t) === "ABB"), grp("REC Ltd", t => ixOf(t) === "RECLTD"), grp("Godrej Prop", t => ixOf(t) === "GODREJPROP"), grp("Indian Hotels", t => ixOf(t) === "INDHOTEL"), grp("Jindal Steel", t => ixOf(t) === "JINDALSTEL"), grp("Calls (CE)", t => / CE$/.test(t.symbol)),
     grp("Puts (PE)", t => / PE$/.test(t.symbol)), grp("All option trades", t => true)];
   h += `<h2>NIFTY vs SENSEX · calls vs puts</h2><div class="list"><table><thead><tr><th>Strategy</th><th class="r">Trades</th><th class="r">Won</th><th class="r">Avg</th><th class="r">Total</th></tr></thead><tbody>${
     g.map(r => `<tr><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td><td class="r">${r[3]}</td><td class="r ${cl(r[4])}"><b>${r[5] ? sgn(r[4]) : "–"}</b></td></tr>`).join("")}</tbody></table></div>`;
