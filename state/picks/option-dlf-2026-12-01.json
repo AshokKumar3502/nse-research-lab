@@ -1,8 +1,8 @@
 {
  "day": "2026-12-01",
  "index": "DLF",
- "status": "waiting",
- "updated": "11:50",
+ "status": "open",
+ "updated": "11:51",
  "rule": "DLF 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.3052,
  "wide_ratio": 1.004,
@@ -10,8 +10,8 @@
  "range_high": 812.6,
  "range_low": 802.1,
  "step": 10,
- "index_last": 801.9,
- "index_last_at": "11:50",
+ "index_last": 802.0,
+ "index_last_at": "11:51",
  "near": [
   {
    "side": "PE",
@@ -21,5 +21,34 @@
    "strike": 800
   }
  ],
- "note": "Watching for a breakout until 13:00"
+ "side": "PE",
+ "strike": 800,
+ "expiry": "2026-12-29",
+ "symbol": "DLF 800 PE",
+ "lot": 950,
+ "key": "NSE_FO|104200",
+ "signal_at": "2026-12-01 11:49",
+ "entry_at": "2026-12-01 11:50",
+ "entry": 21.45,
+ "sl_index": 812.6,
+ "sl_option": 17.45,
+ "last": 21.4,
+ "last_at": "2026-12-01 11:51",
+ "targets": [
+  24.45,
+  27.45,
+  30.45
+ ],
+ "target_hits": [],
+ "opt_high": 21.45,
+ "opt_high_at": "11:50",
+ "path": [
+  [
+   "11:50",
+   21.4
+  ]
+ ],
+ "gross": -47.5,
+ "charges": 0.0,
+ "net": -47.5
 }
