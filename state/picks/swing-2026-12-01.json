@@ -1,0 +1,183 @@
+{
+ "session": "2026-12-01",
+ "made_at": "2026-12-01 18:48 IST",
+ "status": "VALIDATED",
+ "review": {
+  "verdict": "KEEP",
+  "problems": [],
+  "mean_pct": 0.907,
+  "t_offset0": 2.3
+ },
+ "regime": {
+  "nifty_above_ma200": true,
+  "breadth_ma50_pct": 65.4,
+  "exposure": 1.0
+ },
+ "model_backtest": {
+  "mean_pct": 1.0307,
+  "t": 2.3,
+  "win_days_pct": 57.4,
+  "verdict": "EDGE",
+  "years": {
+   "2019": 0.051,
+   "2020": 2.203,
+   "2021": 2.208,
+   "2022": -0.254,
+   "2023": 1.75,
+   "2024": 1.409,
+   "2025": -0.385,
+   "2026": 1.342
+  }
+ },
+ "tested_rule": "Buy at the next open, sell at the close of the 10th session. The 2-ATR stop is shown for reference only: in the test it lowered results (+0.66% vs +1.03% a period).",
+ "per_capital": 100000.0,
+ "picks": [
+  {
+   "symbol": "KEC",
+   "industry": "Construction",
+   "score_pct": 1.73,
+   "ref_close": 294.05,
+   "stop": 273.71,
+   "stop_pct": -6.92,
+   "use_stop": false,
+   "shares_per_lakh": 34,
+   "value_per_lakh": 9998,
+   "hold_sessions": 10,
+   "ret_20_pct": -15.7,
+   "rs_industry_20_pct": -19.5
+  },
+  {
+   "symbol": "THERMAX",
+   "industry": "Construction",
+   "score_pct": 1.21,
+   "ref_close": 2715.9,
+   "stop": 2587.81,
+   "stop_pct": -4.72,
+   "use_stop": false,
+   "shares_per_lakh": 3,
+   "value_per_lakh": 8148,
+   "hold_sessions": 10,
+   "ret_20_pct": -13.4,
+   "rs_industry_20_pct": -17.1
+  },
+  {
+   "symbol": "SSWL",
+   "industry": "Services",
+   "score_pct": 1.2,
+   "ref_close": 448.6,
+   "stop": 386.29,
+   "stop_pct": -13.89,
+   "use_stop": false,
+   "shares_per_lakh": 22,
+   "value_per_lakh": 9869,
+   "hold_sessions": 10,
+   "ret_20_pct": -7.9,
+   "rs_industry_20_pct": -13.7
+  },
+  {
+   "symbol": "INOXWIND",
+   "industry": "Construction",
+   "score_pct": 1.1,
+   "ref_close": 53.98,
+   "stop": 49.17,
+   "stop_pct": -8.91,
+   "use_stop": false,
+   "shares_per_lakh": 185,
+   "value_per_lakh": 9986,
+   "hold_sessions": 10,
+   "ret_20_pct": -9.7,
+   "rs_industry_20_pct": -13.5
+  },
+  {
+   "symbol": "SYMBIOTEC",
+   "industry": "UNKNOWN",
+   "score_pct": 1.03,
+   "ref_close": 1570.0,
+   "stop": 1430.57,
+   "stop_pct": -8.88,
+   "use_stop": false,
+   "shares_per_lakh": 6,
+   "value_per_lakh": 9420,
+   "hold_sessions": 10,
+   "ret_20_pct": 28.2,
+   "rs_industry_20_pct": null
+  },
+  {
+   "symbol": "RAYMOND",
+   "industry": "Realty",
+   "score_pct": 1.01,
+   "ref_close": 1324.0,
+   "stop": 1204.83,
+   "stop_pct": -9.0,
+   "use_stop": false,
+   "shares_per_lakh": 7,
+   "value_per_lakh": 9268,
+   "hold_sessions": 10,
+   "ret_20_pct": 17.7,
+   "rs_industry_20_pct": -0.3
+  },
+  {
+   "symbol": "WELSPUNLIV",
+   "industry": "Textiles",
+   "score_pct": 0.89,
+   "ref_close": 283.0,
+   "stop": 257.38,
+   "stop_pct": -9.05,
+   "use_stop": false,
+   "shares_per_lakh": 35,
+   "value_per_lakh": 9905,
+   "hold_sessions": 10,
+   "ret_20_pct": 16.8,
+   "rs_industry_20_pct": 0.0
+  },
+  {
+   "symbol": "PIIND",
+   "industry": "Chemicals",
+   "score_pct": 0.86,
+   "ref_close": 1670.0,
+   "stop": 1580.97,
+   "stop_pct": -5.33,
+   "use_stop": false,
+   "shares_per_lakh": 5,
+   "value_per_lakh": 8350,
+   "hold_sessions": 10,
+   "ret_20_pct": -22.9,
+   "rs_industry_20_pct": -32.0
+  },
+  {
+   "symbol": "CUPID",
+   "industry": "Financial Services",
+   "score_pct": 0.85,
+   "ref_close": 431.55,
+   "stop": 395.41,
+   "stop_pct": -8.38,
+   "use_stop": false,
+   "shares_per_lakh": 23,
+   "value_per_lakh": 9926,
+   "hold_sessions": 10,
+   "ret_20_pct": 26.7,
+   "rs_industry_20_pct": 15.8
+  },
+  {
+   "symbol": "KPITTECH",
+   "industry": "Information Technology",
+   "score_pct": 0.8,
+   "ref_close": 528.95,
+   "stop": 496.96,
+   "stop_pct": -6.05,
+   "use_stop": false,
+   "shares_per_lakh": 18,
+   "value_per_lakh": 9521,
+   "hold_sessions": 10,
+   "ret_20_pct": -0.6,
+   "rs_industry_20_pct": -2.7
+  }
+ ],
+ "rules_today": {
+  "sector_leaders": [
+   "ICIL"
+  ],
+  "results_jump": []
+ },
+ "universe": 494
+}
