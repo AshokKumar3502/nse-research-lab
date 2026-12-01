@@ -1,8 +1,8 @@
 {
  "day": "2026-12-01",
  "index": "JINDALSTEL",
- "status": "waiting",
- "updated": "10:00",
+ "status": "open",
+ "updated": "10:01",
  "rule": "JINDALSTEL 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.0267,
  "wide_ratio": 0.786,
@@ -10,8 +10,8 @@
  "range_high": 1152.8,
  "range_low": 1141.0,
  "step": 20,
- "index_last": 1151.5,
- "index_last_at": "09:59",
+ "index_last": 1154.0,
+ "index_last_at": "10:01",
  "near": [
   {
    "side": "CE",
@@ -21,5 +21,34 @@
    "strike": 1160
   }
  ],
- "note": "Watching for a breakout until 13:00"
+ "side": "CE",
+ "strike": 1160,
+ "expiry": "2026-12-29",
+ "symbol": "JINDALSTEL 1160 CE",
+ "lot": 625,
+ "key": "NSE_FO|133681",
+ "signal_at": "2026-12-01 09:59",
+ "entry_at": "2026-12-01 10:00",
+ "entry": 32.45,
+ "sl_index": 1141.0,
+ "sl_option": 28.25,
+ "last": 33.0,
+ "last_at": "2026-12-01 10:01",
+ "targets": [
+  35.6,
+  38.75,
+  41.9
+ ],
+ "target_hits": [],
+ "opt_high": 35.0,
+ "opt_high_at": "10:00",
+ "path": [
+  [
+   "10:00",
+   33.0
+  ]
+ ],
+ "gross": 343.75,
+ "charges": 0.0,
+ "net": 343.75
 }
