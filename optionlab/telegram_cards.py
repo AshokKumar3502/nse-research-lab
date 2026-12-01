@@ -152,7 +152,8 @@ def _card(event, doc, foot):
     call = doc["side"] == "CE"
     lot = doc.get("lot") or 0
     if event == "entry":
-        c = Card(GREEN if call else RED, "ENTRY TAKEN · %s · %s" % (day, doc["entry_at"][11:]),
+        skip = doc.get("take") is False
+        c = Card(GREY if skip else GREEN if call else RED, "%s · %s · %s" % ("SKIP · 3 TRADES DONE" if skip else "ENTRY TAKEN", day, doc["entry_at"][11:]),
                  "BUY %s %s" % ("▲" if call else "▼", doc["symbol"]),
                  ("%s option · expiry %s · 1 lot = %d qty" % ("Call" if call else "Put", doc["expiry"], lot)) if doc.get("public") else
                  "%s breakout · expiry %s · 1 lot = %d qty" % ("Upside" if call else "Downside", doc["expiry"], lot))

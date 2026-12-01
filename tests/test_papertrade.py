@@ -60,3 +60,15 @@ def test_intraday_short_stopped_at_sl(tmp_path, monkeypatch):
     assert t["entry"] == 200.0 and t["qty"] == 250
     assert t["exit"] == 202.0 and t["exit_reason"] == "SL hit" and t["exit_time"] == "10:00"
     assert t["gross"] == pytest.approx(-500.0)
+
+
+def test_option_take_first_three_entries(tmp_path, monkeypatch):
+    from optionlab import nifty_orb as n
+    monkeypatch.setattr(n, "PICKS", str(tmp_path))
+    day = "2026-12-01"
+    for ix, at, pri in (("NIFTY", "10:29", True), ("SENSEX", "10:23", True), ("DIXON", "09:52", True), ("BSE", "10:23", False)):
+        json.dump({"entry_at": "%s %s" % (day, at), "priority": pri}, open(n._path(day, ix), "w"))
+    assert n.take_rank(day, "DIXON", day + " 09:52", True) == 0
+    assert n.take_rank(day, "SENSEX", day + " 10:23", True) == 1     # same minute as BSE: PRIORITY goes first
+    assert n.take_rank(day, "BSE", day + " 10:23", False) == 2
+    assert n.take_rank(day, "NIFTY", day + " 10:29", True) == 3     # 4th entry -> SKIP

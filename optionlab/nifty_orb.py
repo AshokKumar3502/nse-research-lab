@@ -107,6 +107,25 @@ INDEXES = {
 }
 
 
+MAX_TAKE = 3   # only the day's first 3 entries are taken (backtest Dec 2024-Nov 2026: worst day -Rs 68k -> -Rs 20k)
+
+
+def take_rank(day, index, entry_at, priority):
+    """How many of today's other entries came first (same minute: PRIORITY first, then INDEXES order)."""
+    order = list(INDEXES)
+    me = (entry_at, not priority, order.index(index))
+    n = 0
+    for ix in order:
+        try:
+            with open(_path(day, ix), encoding="utf-8") as fh:
+                d = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        if ix != index and d.get("entry_at") and (d["entry_at"], not d.get("priority"), order.index(ix)) < me:
+            n += 1
+    return n
+
+
 def _path(day, index="NIFTY"):
     return os.path.join(PICKS, "option-%s-%s.json" % (INDEXES[index]["file"], day))
 
@@ -164,6 +183,7 @@ def run(day=None, log=print, index="NIFTY"):
     day = day or config.today_ist()
     now = dt.datetime.now(config.IST).replace(tzinfo=None)
     p = _path(day, index)
+    old = {}
     if os.path.exists(p):
         with open(p, encoding="utf-8") as fh:
             old = json.load(fh)
@@ -244,6 +264,7 @@ def run(day=None, log=print, index="NIFTY"):
                key=c["key"], signal_at="%s %s" % (day, sig_ts.strftime("%H:%M")),
                entry_at="%s %s" % (day, ob[0].strftime("%H:%M")), entry=entry, sl_index=round(sl_level, 2), sl_option=opt_low,
                status="open")
+    doc["take"] = old["take"] if "take" in old else take_rank(day, index, doc["entry_at"], doc.get("priority")) < MAX_TAKE
     for b in (idx[j:] if opt_low is None else [opt[t] for t in sorted(opt) if t >= ob[0]]):
         if opt_low is None:
             hit = (side == "CE" and b[3] <= sl_level) or (side == "PE" and b[2] >= sl_level)
@@ -305,7 +326,7 @@ def trades():
         out.append({"id": "%s-%s" % (ix["id"], d["day"]), "kind": "option", "index": index, "side": "long", "symbol": d["symbol"],
                     "industry": "%s option · expiry %s" % (index, d["expiry"]), "signal_date": d["day"], "expiry": d["expiry"],
                     "sl_price": d.get("sl_option"), "path": d.get("path") or [], "near": d.get("near") or [],
-                    "priority": bool(d.get("priority")),
+                    "priority": bool(d.get("priority")), "take": d.get("take"),
                     "entry_date": d["day"], "entry_at": d["entry_at"], "entry": d["entry"], "qty": d["lot"],
                     "sl": None, "sl_note": ("Rs %s" % d["sl_option"]) if d.get("sl_option") else "Index %s %s" % ("below" if d["side"] == "CE" else "above",
                                                             format(d["sl_index"], ",.2f")),

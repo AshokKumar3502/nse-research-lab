@@ -148,6 +148,8 @@ def deliver(event, text, doc):
         cap = CAPTION[event].format(ix=doc.get("index", "NIFTY"), dot=dot, sym=doc.get("symbol", ""), res="PROFIT" if (doc.get("net") or 0) > 0 else "LOSS")
         if doc.get("priority") and event in ("range", "near_high", "near_low", "entry"):
             cap = "⭐ PRIORITY · " + cap
+        if event == "entry" and "take" in doc:
+            cap = ("✅ TAKE · " if doc["take"] else "⛔ SKIP (3 trades already taken today) · ") + cap
         if event == "status":
             cap = "%s %s · P&L %s" % (cap, doc["symbol"], _rs(doc["gross"]))
         if send_photo(card(event, doc), cap + "\n" + FOOT):
@@ -191,6 +193,9 @@ def _rs(x):
 def messages(doc, sent):
     """The messages due for this trade document, given the event names already sent. Returns [(event, text)]."""
     out = _messages(doc, sent)
+    if "take" in doc:
+        out = [(e, ("✅ TAKE (one of today's first 3)\n" if doc["take"] else "⛔ SKIP: 3 trades already taken today\n") + t)
+               if e == "entry" else (e, t) for e, t in out]
     if doc.get("priority"):
         out = [(e, "⭐ PRIORITY today\n" + t) if e in ("range", "near_high", "near_low", "entry") else (e, t) for e, t in out]
     return out
@@ -285,6 +290,8 @@ def board_rows(docs):
         else:
             r.update(tag=str(st).upper(), tag_colour=GREY, line=doc.get("note") or "")
         rows.append(r)
+        if doc.get("take") is False and st in ("open", "closed"):
+            r["line"] = "SKIP · " + r["line"]
         lines.append("%s%s: %s%s" % ("⭐ " if r["priority"] else "", name, r["tag"], (" " + _rs(r["pnl"])) if r["pnl"] is not None else ""))
     return rows, lines, total
 

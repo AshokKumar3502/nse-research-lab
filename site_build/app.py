@@ -930,7 +930,7 @@ function openTrade(id, keepOpen) {
   $("#tdbody").innerHTML = `<div class="tdh" style="background:linear-gradient(135deg,${ic},color-mix(in srgb,${ic} 55%,#0a0f1d))"><span class="grab"></span><div><h3 id="tdh">${esc(t.symbol)}</h3><div style="font-size:12.5px;opacity:.9">${esc(fdl(t.signal_date))}${t.expiry ? " · expiry " + esc(fd(t.expiry)) : ""} · ${t.qty} qty (1 lot)</div>${pos >= 0 ? `<div class="tdpos">Trade ${pos + 1} of ${LST.length} · swipe sideways for others</div>` : ""}</div>
       <div class="tdnav"><button type="button" aria-label="Newer trade" data-step="-1" ${pos <= 0 ? "disabled" : ""}>‹</button><button type="button" aria-label="Older trade" data-step="1" ${pos < 0 || pos >= LST.length - 1 ? "disabled" : ""}>›</button>
       <button class="x" type="button" aria-label="Close" data-close>×</button></div></div>
-    <div class="tdb"><div class="row"><span style="display:flex;gap:6px"><span class="pill ${t.status === "open" ? "p-warn" : v > 0 ? "p-up" : "p-dn"}">${t.status === "open" ? "Open" : v > 0 ? "Won" : "Lost"}</span>${t.priority ? `<span class="pill p-gold">★ Priority</span>` : ""}</span>
+    <div class="tdb"><div class="row"><span style="display:flex;gap:6px"><span class="pill ${t.status === "open" ? "p-warn" : v > 0 ? "p-up" : "p-dn"}">${t.status === "open" ? "Open" : v > 0 ? "Won" : "Lost"}</span>${t.priority ? `<span class="pill p-gold">★ Priority</span>` : ""}${tk(t)}</span>
       <span><span class="pnl ${cl(v)}">${sgn(v)}</span> <span class="${cl(v)}" style="font-size:13px">${pct(v, cap)}</span></span></div>
     <div class="tdkv" style="margin-top:12px"><div>Entry · ${esc(tm(t.entry_at))}<b>${inr(t.entry)}</b></div><div>${t.status === "closed" ? "Exit" : "Now"} · ${esc(t.status === "closed" ? (t.exit_time || "") : tm(t.last_at))}<b class="${cl(v)}">${inr(t.status === "closed" ? t.exit : t.last)}</b></div>
       <div>Stop-loss<b class="dn">${t.sl_price != null ? inr(t.sl_price) : esc(String(t.sl_note || "–").replace(/^Rs /, "₹"))}</b></div><div>Capital<b>${inr(Math.round(cap))}</b></div></div>
@@ -1072,7 +1072,7 @@ function liveBoard() {
   if (boardView() === "list") {
     h += `<div class="blist">` + items.map(x => `<div class="brow" style="--ix:${IXC[x.ix]}" role="button" tabindex="0" ${x.t ? `data-trade="${esc(x.t.id)}"` : `data-ix="${x.ix}"`} aria-label="${esc(x.name)}">
       <span class="bbar"></span>
-      <div class="bmain"><div class="bname">${esc(x.name)} ${pill(x)}${pri(x.ix)}</div><div class="bsub">${x.t ? esc(x.t.symbol.split(" ").slice(1).join(" ")) + " · " + esc(fd(x.t.signal_date)) + (tg(x.t) ? " · " + tg(x.t) : "") : "No trades yet"}</div></div>
+      <div class="bmain"><div class="bname">${esc(x.name)} ${pill(x)}${pri(x.ix)}${tk(x.t)}</div><div class="bsub">${x.t ? esc(x.t.symbol.split(" ").slice(1).join(" ")) + " · " + esc(fd(x.t.signal_date)) + (tg(x.t) ? " · " + tg(x.t) : "") : "No trades yet"}</div></div>
       <div class="bspark">${spark(x.cum, x.cum.length && x.cum[x.cum.length - 1] < 0 ? "var(--dn)" : "var(--up)")}</div>
       <div class="bright"><div class="bpl ${cl(x.v)}">${x.t ? sgn(x.v) : "–"}</div><div class="bsub">${x.ts.length} trade${x.ts.length === 1 ? "" : "s"}</div></div>
       <button type="button" class="bmore" data-ix="${x.ix}" aria-label="All ${esc(x.name)} trades">›</button></div>`).join("") + `</div>`;
@@ -1083,7 +1083,7 @@ function liveBoard() {
     const st = !t ? (STARTS[ix] && STARTS[ix] > (D.last_session || "") ? `<span class="pill p-info">Starts ${esc(fd(STARTS[ix]))}</span>` : `<span class="pill p-mute">Watching</span>`)
       : t.status === "open" ? `<span class="pill p-warn">Open</span>` : `<span class="pill ${v > 0 ? "p-up" : "p-dn"}">${v > 0 ? "Won" : "Lost"}</span>`;
     h += `<div class="card tile ${t ? (v > 0 ? "win" : "loss") : ""}" style="--ix:${IXC[ix]}" role="button" tabindex="0" ${t ? `data-trade="${esc(t.id)}"` : `data-ix="${ix}"`} aria-label="${esc(name)}${t ? " trade details" : " details"}">
-      <div class="row"><span class="nm">${ixDot(ix)}${esc(name)}</span><span style="display:flex;gap:6px">${pri(ix)}${st}</span></div>
+      <div class="row"><span class="nm">${ixDot(ix)}${esc(name)}</span><span style="display:flex;gap:6px">${pri(ix)}${tk(t)}${st}</span></div>
       <div class="sy">${t ? esc(t.symbol) + " · " + esc(fd(t.signal_date)) : "No trades yet"}</div>
       <div class="pl ${cl(v)}">${t ? sgn(v) : "–"}</div>
       ${spark(cum, cum.length && cum[cum.length - 1] < 0 ? "var(--dn)" : "var(--up)")}
@@ -1102,7 +1102,7 @@ function todayTimeline(ops, lastDay) {
   ops.filter(t => t.signal_date === day).forEach(t => {
     const ix = ixOf(t), sp = t.symbol.split(" ").slice(1).join(" ");
     if (!Object.keys(od).length) (t.near || []).forEach(n => ev.push([n.at, ix, "BE READY", (n.side === "CE" ? "Call" : "Put") + " side · " + n.strike + " " + n.side, "p-warn"]));
-    ev.push([tm(t.entry_at), ix, "ENTRY", (t.priority ? "★ Priority · " : "") + "Buy " + sp + " @ " + inr(t.entry), / CE$/.test(t.symbol) ? "p-up" : "p-dn"]);
+    ev.push([tm(t.entry_at), ix, "ENTRY", (t.take === false ? "SKIP · " : t.take ? "TAKE · " : "") + (t.priority ? "★ Priority · " : "") + "Buy " + sp + " @ " + inr(t.entry), / CE$/.test(t.symbol) ? "p-up" : "p-dn"]);
     (t.target_hits || []).forEach(x => ev.push([x.at, ix, "TARGET " + x.t, sp + " hit " + inr(x.price), "p-up"]));
     if (t.status === "closed") ev.push([t.exit_time || tm(t.last_at), ix, "EXIT", sp + " out " + inr(t.exit) + " · " + sgn(t.net), t.net > 0 ? "p-up" : "p-dn"]);
   });
@@ -1267,6 +1267,7 @@ const kindPill = t => t.kind === "momentum" ? `<span class="pill p-info">Momentu
   : t.kind === "option" ? `<span class="pill p-warn">Option</span>` : t.kind === "swing" ? `<span class="pill p-info">Swing</span>`
   : `<span class="pill ${t.side === "long" ? "p-up" : "p-dn"}">${t.side === "long" ? "Buy" : "Sell"}</span>`;
 const IXT = {RECLTD: "REC Ltd", GODREJPROP: "Godrej Prop", INDHOTEL: "Indian Hotels", JINDALSTEL: "Jindal Steel", BSE: "BSE Ltd", ADANIENT: "Adani Ent", DIXON: "Dixon", PNB: "PNB", LAURUSLABS: "Laurus Labs", BAJFINANCE: "Bajaj Finance", RBLBANK: "RBL Bank", DLF: "DLF", ABB: "ABB", POLYCAB: "Polycab"};
+const tk = t => !t || t.take == null ? "" : t.take ? `<span class="pill p-info">Take</span>` : `<span class="pill p-mute">Skip</span>`;
 const ixOf = t => t.index || (/^SENSEX/.test(t.symbol || "") ? "SENSEX" : "NIFTY");
 const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.addEventListener("click", e => {
