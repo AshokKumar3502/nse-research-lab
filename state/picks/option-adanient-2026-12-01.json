@@ -1,8 +1,8 @@
 {
  "day": "2026-12-01",
  "index": "ADANIENT",
- "status": "waiting",
- "updated": "10:01",
+ "status": "open",
+ "updated": "10:08",
  "rule": "ADANIENT 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 2.6998,
  "wide_ratio": 2.213,
@@ -10,8 +10,49 @@
  "range_high": 2684.0,
  "range_low": 2613.0,
  "step": 50,
- "index_last": 2618.9,
- "index_last_at": "10:01",
- "near": [],
- "note": "Watching for a breakout until 13:00"
+ "index_last": 2613.5,
+ "index_last_at": "10:07",
+ "near": [
+  {
+   "side": "PE",
+   "at": "10:02",
+   "price": 2615.5,
+   "edge": 2613.0,
+   "strike": 2600
+  }
+ ],
+ "side": "PE",
+ "strike": 2600,
+ "expiry": "2026-12-29",
+ "symbol": "ADANIENT 2600 PE",
+ "lot": 309,
+ "key": "NSE_FO|71480",
+ "signal_at": "2026-12-01 10:05",
+ "entry_at": "2026-12-01 10:06",
+ "entry": 84.05,
+ "sl_index": 2684.0,
+ "sl_option": 52.95,
+ "last": 79.0,
+ "last_at": "2026-12-01 10:08",
+ "targets": [
+  107.38,
+  130.7,
+  154.02
+ ],
+ "target_hits": [],
+ "opt_high": 84.55,
+ "opt_high_at": "10:07",
+ "path": [
+  [
+   "10:06",
+   83.2
+  ],
+  [
+   "10:07",
+   79.0
+  ]
+ ],
+ "gross": -1560.45,
+ "charges": 0.0,
+ "net": -1560.45
 }
