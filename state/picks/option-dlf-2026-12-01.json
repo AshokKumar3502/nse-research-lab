@@ -2,7 +2,7 @@
  "day": "2026-12-01",
  "index": "DLF",
  "status": "waiting",
- "updated": "11:20",
+ "updated": "11:30",
  "rule": "DLF 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.3052,
  "wide_ratio": 1.004,
@@ -10,8 +10,16 @@
  "range_high": 812.6,
  "range_low": 802.1,
  "step": 10,
- "index_last": 803.65,
- "index_last_at": "11:20",
- "near": [],
+ "index_last": 803.2,
+ "index_last_at": "11:30",
+ "near": [
+  {
+   "side": "PE",
+   "at": "11:29",
+   "price": 802.75,
+   "edge": 802.1,
+   "strike": 800
+  }
+ ],
  "note": "Watching for a breakout until 13:00"
 }
