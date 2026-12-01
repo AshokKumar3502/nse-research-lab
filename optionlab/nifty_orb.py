@@ -110,6 +110,55 @@ INDEXES = {
 MAX_TAKE = 3   # only the day's first 3 entries are taken (backtest Dec 2024-Nov 2026: worst day -Rs 68k -> -Rs 20k)
 
 
+HEAVY = {"RELIANCE": "NSE_EQ|INE002A01018", "HDFCBANK": "NSE_EQ|INE040A01034", "ICICIBANK": "NSE_EQ|INE090A01021",
+         "INFY": "NSE_EQ|INE009A01021", "TCS": "NSE_EQ|INE467B01029", "LT": "NSE_EQ|INE018A01030", "ITC": "NSE_EQ|INE154A01025",
+         "SBIN": "NSE_EQ|INE062A01020", "BHARTIARTL": "NSE_EQ|INE397D01024", "AXISBANK": "NSE_EQ|INE238A01034",
+         "KOTAKBANK": "NSE_EQ|INE237A01036"}
+BANKS = ["HDFCBANK", "ICICIBANK", "SBIN", "AXISBANK", "KOTAKBANK"]
+VOL_GROUP = {"NIFTY": list(HEAVY), "SENSEX": list(HEAVY), "BANKNIFTY": BANKS}
+VOL_MIN = 1.5      # backtest 2022-26: index breakouts at >= 1.5x normal volume +Rs 900 a trade vs +Rs 147 for the rest
+_NORM = {}
+
+
+def _values(key, start=None, end=None):
+    """{(date, "HH:MM"): close x volume} for one stock: today's intraday feed, or the history feed for [start, end]."""
+    if start:
+        rows = [(r[0], r[1], r[5], r[6]) for r in minute.fetch_upstox(key, start, end)]
+    else:
+        minute._throttle()
+        doc = net.get_json(CANDLES % urllib.parse.quote(key, safe=""))
+        rows = []
+        for c in (doc.get("data") or {}).get("candles") or []:
+            ts = dt.datetime.fromisoformat(c[0]).replace(tzinfo=None)
+            rows.append((ts.date(), ts, c[4], c[5]))
+    return {(d, ts.strftime("%H:%M")): float(c) * float(v or 0) for d, ts, c, v in rows}
+
+
+def vol_ratio(index, day, hm):
+    """Heavyweights' traded value in minute hm of day / its median over the previous 20 trading days (None if unknown)."""
+    names = VOL_GROUP.get(index)
+    if not names:
+        return None
+    try:
+        if (index, day) not in _NORM:
+            tot = {}
+            for s in names:
+                for k, x in _values(HEAVY[s], day - dt.timedelta(days=29), day - dt.timedelta(days=1)).items():
+                    tot[k] = tot.get(k, 0.0) + x
+            last20 = sorted({d for d, _m in tot})[-20:]
+            byhm = {}
+            for (d, m), x in tot.items():
+                if d in last20:
+                    byhm.setdefault(m, []).append(x)
+            _NORM[(index, day)] = {m: sorted(v)[len(v) // 2] for m, v in byhm.items() if len(v) >= 15}
+        norm = _NORM[(index, day)].get(hm)
+        past = day < config.today_ist()
+        now = sum(_values(HEAVY[s], day if past else None, day if past else None).get((day, hm), 0.0) for s in names)
+        return round(now / norm, 2) if norm and now else None
+    except (OSError, ValueError, KeyError):
+        return None
+
+
 def take_rank(day, index, entry_at, priority):
     """How many of today's other entries came first (same minute: PRIORITY first, then INDEXES order)."""
     order = list(INDEXES)
@@ -121,7 +170,7 @@ def take_rank(day, index, entry_at, priority):
                 d = json.load(fh)
         except (OSError, ValueError):
             continue
-        if ix != index and d.get("entry_at") and (d["entry_at"], not d.get("priority"), order.index(ix)) < me:
+        if ix != index and d.get("entry_at") and d.get("vol_ok") is not False and (d["entry_at"], not d.get("priority"), order.index(ix)) < me:
             n += 1
     return n
 
@@ -264,7 +313,13 @@ def run(day=None, log=print, index="NIFTY"):
                key=c["key"], signal_at="%s %s" % (day, sig_ts.strftime("%H:%M")),
                entry_at="%s %s" % (day, ob[0].strftime("%H:%M")), entry=entry, sl_index=round(sl_level, 2), sl_option=opt_low,
                status="open")
-    doc["take"] = old["take"] if "take" in old else take_rank(day, index, doc["entry_at"], doc.get("priority")) < MAX_TAKE
+    if "vol_ok" in old:
+        doc.update(vol_ratio=old.get("vol_ratio"), vol_ok=old["vol_ok"])
+    elif index in VOL_GROUP:                 # indices only: the breakout minute's heavyweight volume vs normal
+        r = vol_ratio(index, day, sig_ts.strftime("%H:%M"))
+        doc.update(vol_ratio=r, vol_ok=None if r is None else r >= VOL_MIN)
+    doc["take"] = old["take"] if "take" in old else \
+        doc.get("vol_ok") is not False and take_rank(day, index, doc["entry_at"], doc.get("priority")) < MAX_TAKE
     for b in (idx[j:] if opt_low is None else [opt[t] for t in sorted(opt) if t >= ob[0]]):
         if opt_low is None:
             hit = (side == "CE" and b[3] <= sl_level) or (side == "PE" and b[2] >= sl_level)

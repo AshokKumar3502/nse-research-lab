@@ -149,7 +149,10 @@ def deliver(event, text, doc):
         if doc.get("priority") and event in ("range", "near_high", "near_low", "entry"):
             cap = "⭐ PRIORITY · " + cap
         if event == "entry" and "take" in doc:
-            cap = ("✅ TAKE · " if doc["take"] else "⛔ SKIP (3 trades already taken today) · ") + cap
+            cap = ("✅ TAKE · " if doc["take"] else "⛔ SKIP (low volume) · " if doc.get("vol_ok") is False
+                   else "⛔ SKIP (3 trades already taken today) · ") + cap
+        if event == "entry" and doc.get("vol_ratio"):
+            cap += " · VOL %s %.1fx normal" % ("✓" if doc.get("vol_ok") else "✗", doc["vol_ratio"])
         if event == "status":
             cap = "%s %s · P&L %s" % (cap, doc["symbol"], _rs(doc["gross"]))
         if send_photo(card(event, doc), cap + "\n" + FOOT):
@@ -194,7 +197,8 @@ def messages(doc, sent):
     """The messages due for this trade document, given the event names already sent. Returns [(event, text)]."""
     out = _messages(doc, sent)
     if "take" in doc:
-        out = [(e, ("✅ TAKE (one of today's first 3)\n" if doc["take"] else "⛔ SKIP: 3 trades already taken today\n") + t)
+        out = [(e, ("✅ TAKE (one of today's first 3)\n" if doc["take"] else "⛔ SKIP: low volume on the breakout\n"
+                    if doc.get("vol_ok") is False else "⛔ SKIP: 3 trades already taken today\n") + t)
                if e == "entry" else (e, t) for e, t in out]
     if doc.get("priority"):
         out = [(e, "⭐ PRIORITY today\n" + t) if e in ("range", "near_high", "near_low", "entry") else (e, t) for e, t in out]
