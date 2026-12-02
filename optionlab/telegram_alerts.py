@@ -499,13 +499,18 @@ if __name__ == "__main__":       # python -m optionlab.telegram_alerts --test  (
     if "--sample" in sys.argv:        # the five alert cards with made-up numbers, marked SAMPLE
         b = {"day": "SAMPLE", "range_high": 25850.5, "range_low": 25760.2, "symbol": "NIFTY 25800 CE", "side": "CE",
              "strike": 25800, "expiry": "2026-12-01", "lot": 65, "entry": 242.0, "entry_at": "2026-11-27 10:19",
-             "sl_option": 198.5, "sl_index": 25760.2}
+             "sl_option": 198.5, "sl_index": 25760.2, "priority": True, "take": True, "vol_ok": True, "vol_ratio": 1.8,
+             "targets": [290.4, 314.6, 338.8], "target_hits": []}
         docs = [("range", dict(b, status="waiting")), ("entry", dict(b, status="open", last=242.0, last_at="2026-11-27 10:19", gross=0.0)),
-                ("status", dict(b, status="open", last=301.4, last_at="2026-11-27 12:30", gross=(301.4 - 242) * 65)),
-                ("exit", dict(b, status="closed", exit=240.0, exit_at="2026-11-27 15:15", why="15:15 exit", net=-213.4,
-                              charges=83.4, last=240.0, last_at="2026-11-27 15:15", gross=-130.0)),
+                ("status", dict(b, status="open", last=301.4, last_at="2026-11-27 12:30", gross=(301.4 - 242) * 65,
+                                target_hits=[{"t": 1, "at": "11:42", "price": 290.4}])),
+                ("exit", dict(b, status="closed", exit=338.8, exit_at="2026-11-27 13:05", why="Target T3", net=6205.6,
+                              charges=86.4, last=338.8, last_at="2026-11-27 13:05", gross=6292.0,
+                              target_hits=[{"t": 1, "at": "11:42", "price": 290.4}, {"t": 2, "at": "12:48", "price": 314.6},
+                                           {"t": 3, "at": "13:05", "price": 338.8}])),
                 ("no trade", dict(b, status="no trade", note="No breakout of the 9:15-9:45 range by 13:00"))]
-        send("SAMPLE ALERTS (made-up numbers): this is how each NIFTY option message will look.")
+        send("SAMPLE ALERTS (made-up numbers): how each option message looks now. Targets T1 +20%, T2 +30%, T3 +40% "
+             "(stocks +10/20/30%); the whole lot is sold at T3, else the stop-loss or 15:15. TAKE = one of the day's first 3 entries.")
         ok = 0
         for ev, d in docs:
             msg = dict(messages(d, set())).get(ev, "")
