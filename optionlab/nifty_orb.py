@@ -77,10 +77,9 @@ INDEXES = {
     # BSE Ltd stock options (monthly expiry): the only F&O stock whose 2024-2026 backtest beat a random side
     "BSE": {"key": "NSE_EQ|INE118H01025", "step": 50, "segment": "NSE_FO", "name": "BSE LIMITED", "sl_from": dt.date(2026, 11, 27),
             "start": dt.date(2026, 11, 27), "file": "bse", "list": minute.INSTRUMENTS_URL, "id": "OB"},
-    # the two strongest of the next 15 F&O stocks (2022-2026 backtest), monthly stock options
-    "ADANIENT": {"key": "NSE_EQ|INE423A01024", "step": 50, "segment": "NSE_FO", "name": "ADANI ENTERPRISES LIMITED",
-                 "sl_from": dt.date(2026, 11, 27), "start": dt.date(2026, 11, 27), "file": "adanient",
-                 "list": minute.INSTRUMENTS_URL, "id": "OA"},
+    "RECLTD": {"key": "NSE_EQ|INE020B01018", "step": 5, "segment": "NSE_FO", "name": "REC LIMITED",
+               "sl_from": dt.date(2026, 12, 1), "start": dt.date(2026, 12, 1), "file": "recltd",
+               "list": minute.INSTRUMENTS_URL, "id": "OC"},
 }
 
 
@@ -346,7 +345,7 @@ def run(day=None, log=print, index="NIFTY"):
     return _save(doc, p)
 
 
-FIRST_TARGET = {"BSE": 0.10, "ADANIENT": 0.10, "GODREJPROP": 0.10}   # stocks: T1 +10%; indices +20%; T3 = T1 + 20%
+FIRST_TARGET = {"BSE": 0.10, "RECLTD": 0.10, "GODREJPROP": 0.10}   # stocks: T1 +10%; indices +20%; T3 = T1 + 20%
 
 
 

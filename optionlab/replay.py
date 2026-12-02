@@ -44,8 +44,8 @@ IX = {"NIFTY": {"lot": LOT, "step": STEP, "out": OUT, "file": "nifty", "first": 
               "file": "godrejprop", "first": dt.date(2022, 1, 3), "symbol": "GODREJPROP", "name": "Godrej Properties"},
       "BSE": {"lot": 200, "step": 50, "out": os.path.join(config.ROOT, "docs", "data", "backtest-bse.json"),
               "file": "bse", "first": dt.date(2024, 12, 2), "symbol": "BSE", "name": "BSE Ltd"},
-      "ADANIENT": {"lot": 309, "step": 50, "out": os.path.join(config.ROOT, "docs", "data", "backtest-adanient.json"),
-                   "file": "adanient", "first": dt.date(2022, 1, 3), "symbol": "ADANIENT", "name": "Adani Enterprises"},
+      "RECLTD": {"lot": 1675, "step": 5, "out": os.path.join(config.ROOT, "docs", "data", "backtest-recltd.json"),
+                 "file": "recltd", "first": dt.date(2022, 1, 3), "symbol": "RECLTD", "name": "REC Ltd"},
 }
 SNAP = [1, 1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 10]
 
