@@ -639,7 +639,12 @@ async function loadHighs() {
   const tr = BT.days.filter(d => d.status === "closed" && d.high_pnl != null);
   const act = tr.reduce((a, d) => a + d.pnl, 0), hi = tr.reduce((a, d) => a + d.high_pnl, 0);
   const yrs = {};
-  tr.forEach(d => { const y = d.date.slice(0, 4); yrs[y] = yrs[y] || {n: 0, a: 0, h: 0}; yrs[y].n++; yrs[y].a += d.pnl; yrs[y].h += d.high_pnl; });
+  const tp = (d, i) => d.tp ? d.tp[i] : d.pnl;
+  const wpc = (a, f) => a.length ? Math.round(a.filter(f).length / a.length * 100) : 0;
+  tr.forEach(d => { const y = d.date.slice(0, 4); yrs[y] = yrs[y] || {n: 0, a: 0, h: 0, t: [0, 0, 0], d: []}; yrs[y].n++; yrs[y].a += d.pnl; yrs[y].h += d.high_pnl;
+    [0, 1, 2].forEach(i => yrs[y].t[i] += tp(d, i)); yrs[y].d.push(d); });
+  const T = [0, 1, 2].map(i => tr.reduce((a, d) => a + tp(d, i), 0));
+  const tlab = i => "T" + (i + 1) + (BT.summary && BT.summary.t1_target ? " (+" + Math.round((BT.summary.t1_target + i * 0.1) * 100) + "%)" : "");
   const hrs = {};
   tr.forEach(d => { const hh = String(d.high_time || "").slice(0, 2); if (hh) hrs[hh] = (hrs[hh] || 0) + 1; });
   const hmax = Math.max(1, ...Object.values(hrs));
@@ -648,8 +653,18 @@ async function loadHighs() {
     <div class="kpis bt-kpis">
       <div class="card kpi"><div class="l">Actual exit P&L</div><div class="v ${cl(act)}">${sgn(act)}</div><div class="s">at exit · ${tr.length} trades</div></div>
       <div class="card kpi"><div class="l">If sold at the high</div><div class="v ${cl(hi)}">${sgn(hi)}</div><div class="s">hindsight best</div></div>
+      ${[0, 1, 2].map(i => `<div class="card kpi"><div class="l">If sold all at ${tlab(i)}</div><div class="v ${cl(T[i])}">${sgn(T[i])}</div>
+        <div class="s">${wpc(tr, d => tp(d, i) > 0)}% of trades won · else stop / 15:15</div></div>`).join("")}
       <div class="card kpi"><div class="l">Left on the table</div><div class="v">${sgn(hi - act)}</div><div class="s">avg ${sgn((hi - act) / Math.max(1, tr.length))} a trade</div></div>
       <div class="card kpi"><div class="l">Trades that were in profit</div><div class="v">${Math.round(tr.filter(d => d.high_pnl > 0).length / Math.max(1, tr.length) * 100)}%</div><div class="s">at some point after entry</div></div></div>
+    ${acc("hi-tgt", "By year · selling at each target", "P&L and win rate if the whole lot were sold at T1, T2 or T3 (else the stop or 15:15)",
+      `<div class="list"><table class="fit"><caption class="sr">P&L at each target by year</caption><thead><tr><th scope="col">Year</th><th scope="col" class="r">Trades</th>
+      <th scope="col" class="r">Actual</th>${[0, 1, 2].map(i => `<th scope="col" class="r">${tlab(i)}</th>`).join("")}</tr></thead><tbody>` +
+      Object.keys(yrs).sort().map(y => `<tr><td>${y}</td><td class="r">${yrs[y].n}</td>
+        <td class="r ${cl(yrs[y].a)}"><b>${sgn(yrs[y].a)}</b><div class="muted" style="font-size:11px">${wpc(yrs[y].d, d => d.pnl > 0)}% won</div></td>
+        ${[0, 1, 2].map(i => `<td class="r ${cl(yrs[y].t[i])}">${sgn(yrs[y].t[i])}<div class="muted" style="font-size:11px">${wpc(yrs[y].d, d => tp(d, i) > 0)}% won</div></td>`).join("")}</tr>`).join("") +
+      `<tr><td><b>All</b></td><td class="r"><b>${tr.length}</b></td><td class="r ${cl(act)}"><b>${sgn(act)}</b><div class="muted" style="font-size:11px">${wpc(tr, d => d.pnl > 0)}% won</div></td>
+        ${[0, 1, 2].map(i => `<td class="r ${cl(T[i])}"><b>${sgn(T[i])}</b><div class="muted" style="font-size:11px">${wpc(tr, d => tp(d, i) > 0)}% won</div></td>`).join("")}</tr></tbody></table></div>`, true)}
     ${acc("hi-year", "By year", "Actual P&L vs selling at the high, year by year", `<div class="list"><table class="fit"><caption class="sr">Actual vs at the high by year</caption><thead><tr><th scope="col">Year</th><th scope="col" class="r">Trades</th><th scope="col" class="r">Actual</th><th scope="col" class="r">At the high</th><th scope="col" class="r">Left</th></tr></thead><tbody>${
       Object.keys(yrs).sort().map(y => `<tr><td>${y}</td><td class="r">${yrs[y].n}</td><td class="r ${cl(yrs[y].a)}"><b>${sgn(yrs[y].a)}</b></td><td class="r ${cl(yrs[y].h)}">${sgn(yrs[y].h)}</td><td class="r muted">${sgn(yrs[y].h - yrs[y].a)}</td></tr>`).join("")}</tbody></table></div>`, false)}
     ${acc("hi-hour", "When the high came · by hour", "Number of trades whose best price was in each hour", `<div class="list">${Object.keys(hrs).sort().map(hh => `<div class="li"><div><b>${hh}:00–${hh}:59</b><div class="prog" style="margin-top:6px"><i style="width:${(hrs[hh] / hmax * 100).toFixed(0)}%"></i></div></div><span class="r">${hrs[hh]}</span></div>`).join("")}</div>`, true)}
@@ -675,13 +690,17 @@ async function loadHighs() {
 function drawHighs(tr) {
   const rows = tr.filter(d => HF.year === "all" || d.date.startsWith(HF.year)).slice().reverse();
   const a = rows.reduce((x, d) => x + d.pnl, 0), hh = rows.reduce((x, d) => x + d.high_pnl, 0);
-  $("#hisum").textContent = rows.length + " trades · actual " + sgn(a) + " · at the high " + sgn(hh) + " · left " + sgn(hh - a);
+  const tp = (d, i) => d.tp ? d.tp[i] : d.pnl;
+  $("#hisum").textContent = rows.length + " trades · actual " + sgn(a) + " · at the high " + sgn(hh) +
+    [0, 1, 2].map(i => " · at T" + (i + 1) + " " + sgn(rows.reduce((x, d) => x + tp(d, i), 0))).join("");
   let h = `<div class="btlist">` + rows.slice(0, HF.limit).map(d => `<article class="card btday ${d.pnl > 0 ? "win" : "loss"}">
     <div class="row"><span class="dt">${esc(fdl(d.date))}</span><b>${esc(BT.index || "NIFTY")} ${d.strike} ${d.side}</b></div>
     <div class="kv kv4"><div>Entry · ${esc(d.entry_time)}<b>${inr(d.entry)}</b></div><div>High · ${esc(d.high_time)}<b>${inr(d.high)}</b></div>
       <div>Exit · ${esc(d.exit_time)}<b>${inr(d.exit)}</b></div><div>Exit reason<b style="font-size:12px">${esc(d.why || "–")}</b></div></div>
     <div class="kv kv4"><div>P&L at the high<b class="${cl(d.high_pnl)}">${sgn(d.high_pnl)}</b></div><div>P&L at exit<b class="${cl(d.pnl)}">${sgn(d.pnl)}</b></div>
-      <div>Left on table<b class="muted">${sgn(d.high_pnl - d.pnl)}</b></div><div>Capital<b>${inr(d.capital)}</b></div></div></article>`).join("") + `</div>`;
+      <div>Left on table<b class="muted">${sgn(d.high_pnl - d.pnl)}</b></div><div>Capital<b>${inr(d.capital)}</b></div></div>
+    ${d.tl ? `<div class="kv kv4">${[0, 1, 2].map(i => `<div>Sell at T${i + 1} ${inr(d.tl[i])}${(d.th || 0) > i ? " ✓" : " ✗"}<b class="${cl(tp(d, i))}">${sgn(tp(d, i))}</b></div>`).join("")}
+      <div>Targets reached<b>${d.th || 0} of 3</b></div></div>` : ""}</article>`).join("") + `</div>`;
   if (!rows.length) h = `<div class="empty">No trades.</div>`;
   else if (rows.length > HF.limit) h += `<button type="button" class="more-btn" id="himore">Show more (${rows.length - HF.limit} older trades)</button>`;
   $("#hilist").innerHTML = h;

@@ -130,6 +130,7 @@ def replay_stock(con, start, end, index):
         if exitp is None:
             exitp = _bs(s_exit, K, _years(ts[kx], exp), sg, call)
         bests = [_bs(hi[k] if call else lo[k], K, _years(ts[k], exp), sg, call) for k in range(j, kx + 1)]
+        row['x0'] = round(exitp, 2)                                  # the exit without the ladder (stop or 15:15)
         _lk, _lows = None, [_bs(lo[k] if call else hi[k], K, _years(ts[k], exp), sg, call) for k in range(j, kx + 1)]
         for _i, (_h, _l) in enumerate(zip(bests, _lows)):          # Option B ladder (see nifty_orb.ladder)
             if _lk is not None and _l <= entry * (1 + _lk):
@@ -286,6 +287,7 @@ def replay(con, start, end, index="NIFTY"):
         pts = (s_exit - float(op[j])) * (1 if call else -1)
         # the best price reached while the trade was open (hindsight: what selling at the high would have made)
         bests = [_bs(hi[k] if call else lo[k], K, _years(ts[k], exp), sg, call) for k in range(j, kx + 1)]
+        row['x0'] = round(exitp, 2)                                  # the exit without the ladder (stop or 15:15)
         _lk, _lows = None, [_bs(lo[k] if call else hi[k], K, _years(ts[k], exp), sg, call) for k in range(j, kx + 1)]
         for _i, (_h, _l) in enumerate(zip(bests, _lows)):          # Option B ladder (see nifty_orb.ladder)
             if _lk is not None and _l <= entry * (1 + _lk):
@@ -363,12 +365,16 @@ def add_targets(doc, index):
             lvl = int(((d.get("high") or e) / e - 1) * 100 + 1e-9) // 10 * 10 / 100
         d["tl"] = [round(e * (1 + f1 + k), 2) for k in (0, 0.10, 0.20)]
         d["th"] = sum(1 for k in (0, 0.10, 0.20) if f1 + k <= lvl + 1e-9)
-        t1 = e * (1 + f1)
-        d["t1"] = round((t1 - e) * q - charges(e, t1, q)) if d["th"] else d["pnl"]
+        x0 = d.get("x0")                         # exit without the ladder; older files: fall back to the actual P&L
+        d["tp"] = [round((x - e) * q - charges(e, x, q)) if (x := (d["tl"][i] if d["th"] > i else x0)) is not None else d["pnl"]
+                   for i in range(3)]
+        d["t1"] = d["tp"][0]
     s = doc.setdefault("summary", {})
     if tr:
         s.update(t1_target=f1, t1_net=sum(d["t1"] for d in tr), t1_win_pct=round(sum(1 for d in tr if d["t1"] > 0) / len(tr) * 100),
-                 t_hits=[round(sum(1 for d in tr if d["th"] > i) / len(tr) * 100) for i in range(3)])
+                 t_hits=[round(sum(1 for d in tr if d["th"] > i) / len(tr) * 100) for i in range(3)],
+                 t_net=[sum(d["tp"][i] for d in tr) for i in range(3)],
+                 t_win=[round(sum(1 for d in tr if d["tp"][i] > 0) / len(tr) * 100) for i in range(3)])
     return doc
 
 
