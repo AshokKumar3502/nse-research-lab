@@ -30,7 +30,7 @@ from scipy.stats import norm
 
 from warehouse import config, db
 
-from .nifty_orb import EXIT, LAST_ENTRY, RANGE_END, STEP, charges, ladder
+from .nifty_orb import EXIT, LAST_ENTRY, FIRST_TARGET, RANGE_END, STEP, charges, ladder
 
 LOT, R = 65, 0.065
 BIAS = (160, 330)
@@ -135,7 +135,7 @@ def replay_stock(con, start, end, index):
             if _lk is not None and _l <= entry * (1 + _lk):
                 exitp, kx, hit = entry * (1 + _lk), j + _i, ([] if isinstance(hit, list) else False)
                 break
-            _lk = ladder(entry, _lk, _h)
+            _lk = ladder(entry, _lk, _h, FIRST_TARGET.get(index, 0.20))
         else:
             _lk = None
         kb = int(np.argmax(bests))
@@ -144,7 +144,7 @@ def replay_stock(con, start, end, index):
                    high_pnl=round((peak - entry) * qty - charges(entry, peak, qty)))
         rows.append(dict(row, status="closed", side="CE" if call else "PE", strike=int(K), expiry=str(exp),
                          expiry_day=bool(d == exp), entry_time=ts[j].strftime("%H:%M"), exit_time=ts[kx].strftime("%H:%M"),
-                         why="SL: option back to its 9:15-9:45 low" if hit else ("Locked profit +%d%%" % round(_lk * 100) if _lk else "15:15 exit"), sl_option=round(opt_low, 2),
+                         why="SL: option back to its 9:15-9:45 low" if hit else (("Locked profit +%d%%" % round(_lk * 100) if _lk > 0 else "Locked at break-even") if _lk is not None else "15:15 exit"), sl_option=round(opt_low, 2),
                          nifty_entry=round(float(op[j]), 1), nifty_exit=round(s_exit, 1),
                          nifty_pts=round((s_exit - float(op[j])) * (1 if call else -1), 1),
                          entry=round(entry, 2), exit=round(exitp, 2), qty=qty,
@@ -291,7 +291,7 @@ def replay(con, start, end, index="NIFTY"):
             if _lk is not None and _l <= entry * (1 + _lk):
                 exitp, kx, hit = entry * (1 + _lk), j + _i, ([] if isinstance(hit, list) else False)
                 break
-            _lk = ladder(entry, _lk, _h)
+            _lk = ladder(entry, _lk, _h, FIRST_TARGET.get(index, 0.20))
         else:
             _lk = None
         kb = int(np.argmax(bests))
@@ -300,7 +300,7 @@ def replay(con, start, end, index="NIFTY"):
                    high_pnl=round((peak - entry) * lot_ - charges(entry, peak, lot_)))
         rows.append(dict(row, status="closed", side="CE" if call else "PE", strike=int(K), expiry=str(exp),
                          expiry_day=bool(d == exp), entry_time=ts[j].strftime("%H:%M"), exit_time=ts[kx].strftime("%H:%M"),
-                         why="SL: option back to its 9:15-9:45 low" if len(hit) else ("Locked profit +%d%%" % round(_lk * 100) if _lk else "15:15 exit"), sl_option=round(opt_low, 2),
+                         why="SL: option back to its 9:15-9:45 low" if len(hit) else (("Locked profit +%d%%" % round(_lk * 100) if _lk > 0 else "Locked at break-even") if _lk is not None else "15:15 exit"), sl_option=round(opt_low, 2),
                          nifty_entry=round(float(op[j]), 1), nifty_exit=round(s_exit, 1), nifty_pts=round(pts, 1),
                          entry=round(entry, 2), exit=round(exitp, 2),
                          pnl=round((exitp - entry) * lot_ - charges(entry, exitp, lot_)),

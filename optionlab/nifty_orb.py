@@ -302,7 +302,7 @@ def run(day=None, log=print, index="NIFTY"):
         ob_ = at_or_after(b[0])
         if lock is not None and ob_ is not None and ob_[3] <= entry * (1 + lock):
             px, stamp = round(min(ob_[1], entry * (1 + lock)), 2), "%s %s" % (day, b[0].strftime("%H:%M"))   # a gap below fills at the open
-            doc.update(status="closed", exit=px, exit_at=stamp, last=px, last_at=stamp, why="Locked profit +%d%%" % round(lock * 100))
+            doc.update(status="closed", exit=px, exit_at=stamp, last=px, last_at=stamp, why="Locked profit +%d%%" % round(lock * 100) if lock > 0 else "Locked at break-even")
             break
         if opt_low is None:
             hit = (side == "CE" and b[3] <= sl_level) or (side == "PE" and b[2] >= sl_level)
@@ -318,13 +318,14 @@ def run(day=None, log=print, index="NIFTY"):
                        why=("SL: option back to its 9:15-9:45 low" if opt_low is not None else "SL: %s back to the other side of the range" % index) if hit else "15:15 exit")
             break
         if ob_ is not None:
-            lock = ladder(entry, lock, ob_[2])
+            lock = ladder(entry, lock, ob_[2], FIRST_TARGET.get(index, 0.20))
     if doc["status"] == "open":
         last = opt[max(opt)]
         doc.update(last=last[4], last_at="%s %s" % (day, (last[0] + dt.timedelta(minutes=1)).strftime("%H:%M")))
     # T1/T2/T3 = entry +20% / +30% / +40% (Option B); "lock" = the ladder stop reached so far
     risk = (entry - opt_low) if opt_low is not None else entry * 0.3
-    tg = [round(entry * (1 + k), 2) for k in (0.20, 0.30, 0.40)]   # Option B targets; the ladder stop follows them
+    f1 = FIRST_TARGET.get(index, 0.20)
+    tg = [round(entry * (1 + k), 2) for k in (f1, f1 + 0.10, f1 + 0.20)]   # Option B targets; the ladder stop follows them
     doc["lock"] = round(entry * (1 + lock), 2) if lock is not None else None
     end = doc.get("exit_at") or "%s 23:59" % day
     hits, best, best_at = [], entry, doc["entry_at"][11:]
@@ -348,11 +349,14 @@ def run(day=None, log=print, index="NIFTY"):
     return _save(doc, p)
 
 
-def ladder(entry, lock, best):
-    """Option B: T1 = entry +20%, then +10% steps; each target reached moves the stop to 10% below it (entry +10%, +20% ...).
-    Returns the new locked fraction (e.g. 0.20 = entry +20%), or the old one if no new target was reached."""
+FIRST_TARGET = {"BSE": 0.10, "ADANIENT": 0.10, "GODREJPROP": 0.10}   # stocks: T1 +10% (locks break-even); indices +20%
+
+
+def ladder(entry, lock, best, first=0.20):
+    """Option B: T1 = entry + first, then +10% steps; each target reached moves the stop to 10% below it.
+    Returns the new locked fraction (0.0 = break-even, 0.20 = entry +20%), or the old one if no new target was reached."""
     k = int((best / entry - 1) * 100 + 1e-9) // 10 * 10 / 100        # highest 10% step reached
-    return max(lock or 0, round(k - 0.10, 2)) if k >= 0.20 else lock
+    return max(lock if lock is not None else -1, round(k - 0.10, 2)) if k >= first - 1e-9 else lock
 
 
 def neutral_why(why):
