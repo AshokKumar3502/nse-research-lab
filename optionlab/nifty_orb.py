@@ -296,7 +296,7 @@ def run(day=None, log=print, index="NIFTY"):
         doc.update(vol_ratio=r, vol_ok=None if r is None else r >= VOL_MIN)
     doc["take"] = old["take"] if "take" in old else \
         doc.get("vol_ok") is not False and take_rank(day, index, doc["entry_at"], doc.get("priority")) < MAX_TAKE
-    t3 = entry * (1 + FIRST_TARGET.get(index, 0.20) + 0.20)   # sell the whole lot at T3 (else the stop or 15:15)
+    t3 = entry * (1 + T1 + 0.20)   # sell the whole lot at T3 (else the stop or 15:15)
     for b in (idx[j:] if opt_low is None else [opt[t] for t in sorted(opt) if t >= ob[0]]):
         ob_ = at_or_after(b[0])
         if ob_ is not None and ob_[2] >= t3 and b[0].time() < EXIT:
@@ -321,7 +321,7 @@ def run(day=None, log=print, index="NIFTY"):
         doc.update(last=last[4], last_at="%s %s" % (day, (last[0] + dt.timedelta(minutes=1)).strftime("%H:%M")))
     # T1/T2/T3 = entry +20% / +30% / +40% (stocks +10/20/30%); the trade sells everything at T3
     risk = (entry - opt_low) if opt_low is not None else entry * 0.3
-    f1 = FIRST_TARGET.get(index, 0.20)
+    f1 = T1
     tg = [round(entry * (1 + k), 2) for k in (f1, f1 + 0.10, f1 + 0.20)]   # T1/T2/T3; the trade sells everything at T3
     end = doc.get("exit_at") or "%s 23:59" % day
     hits, best, best_at = [], entry, doc["entry_at"][11:]
@@ -345,7 +345,7 @@ def run(day=None, log=print, index="NIFTY"):
     return _save(doc, p)
 
 
-FIRST_TARGET = {"BSE": 0.10, "RECLTD": 0.10, "GODREJPROP": 0.10}   # stocks: T1 +10%; indices +20%; T3 = T1 + 20%
+T1 = 0.10   # first target +10% on every instrument; T2 +20%, T3 +30%: the whole lot is sold at T3
 
 
 

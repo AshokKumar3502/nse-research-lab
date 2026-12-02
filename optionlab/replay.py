@@ -30,7 +30,7 @@ from scipy.stats import norm
 
 from warehouse import config, db
 
-from .nifty_orb import EXIT, LAST_ENTRY, FIRST_TARGET, RANGE_END, STEP, charges
+from .nifty_orb import EXIT, LAST_ENTRY, RANGE_END, STEP, T1, charges
 
 LOT, R = 65, 0.065
 BIAS = (160, 330)
@@ -131,7 +131,7 @@ def replay_stock(con, start, end, index):
             exitp = _bs(s_exit, K, _years(ts[kx], exp), sg, call)
         bests = [_bs(hi[k] if call else lo[k], K, _years(ts[k], exp), sg, call) for k in range(j, kx + 1)]
         row['x0'] = round(exitp, 2)                                  # the exit without a target (stop or 15:15)
-        _lk, _t3 = None, entry * (1 + FIRST_TARGET.get(index, 0.20) + 0.20)
+        _lk, _t3 = None, entry * (1 + T1 + 0.20)
         for _i, _h in enumerate(bests):                                 # sell the whole lot at T3 (stop wins a tie in the stop minute)
             if _h >= _t3 and not (hit and _i == len(bests) - 1):
                 exitp, kx, hit, _lk = _t3, j + _i, ([] if isinstance(hit, list) else False), 1
@@ -285,7 +285,7 @@ def replay(con, start, end, index="NIFTY"):
         # the best price reached while the trade was open (hindsight: what selling at the high would have made)
         bests = [_bs(hi[k] if call else lo[k], K, _years(ts[k], exp), sg, call) for k in range(j, kx + 1)]
         row['x0'] = round(exitp, 2)                                  # the exit without a target (stop or 15:15)
-        _lk, _t3 = None, entry * (1 + FIRST_TARGET.get(index, 0.20) + 0.20)
+        _lk, _t3 = None, entry * (1 + T1 + 0.20)
         for _i, _h in enumerate(bests):                                 # sell the whole lot at T3 (stop wins a tie in the stop minute)
             if _h >= _t3 and not (hit and _i == len(bests) - 1):
                 exitp, kx, hit, _lk = _t3, j + _i, ([] if isinstance(hit, list) else False), 1
@@ -346,7 +346,7 @@ def add_targets(doc, index):
     """Per closed day: the Option B targets (tl), how many were reached while the trade was open (th), and the P&L had the
     whole position been sold at T1 (t1). Summary: t1_net, t1_win_pct, t1_target, t_hits (% of trades reaching T1/T2/T3)."""
     import re
-    f1 = FIRST_TARGET.get(index, 0.20)
+    f1 = T1
     tr = [d for d in doc.get("days", []) if d.get("status") == "closed" and d.get("entry") and d.get("capital")]
     for d in tr:
         e, q = d["entry"], max(1, round(d["capital"] / d["entry"]))
