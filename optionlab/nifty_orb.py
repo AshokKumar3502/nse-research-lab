@@ -71,18 +71,9 @@ INDEXES = {
     "BANKNIFTY": {"key": "NSE_INDEX|Nifty Bank", "step": 100, "segment": "NSE_FO", "name": "BANKNIFTY", "sl_from": dt.date(2026, 12, 1),
                   "start": dt.date(2026, 12, 1), "file": "banknifty", "list": minute.INSTRUMENTS_URL, "id": "OK"},
     # F&O stocks whose own price followed the 9:45 breakout (2022-2026 scan of all 218), added 30 Nov 2026
-    "RECLTD": {"key": "NSE_EQ|INE020B01018", "step": 5, "segment": "NSE_FO", "name": "REC LIMITED",
-            "sl_from": dt.date(2026, 12, 1), "start": dt.date(2026, 12, 1), "file": "recltd",
-            "list": minute.INSTRUMENTS_URL, "id": "OC"},
     "GODREJPROP": {"key": "NSE_EQ|INE484J01027", "step": 20, "segment": "NSE_FO", "name": "GODREJ PROPERTIES LTD",
             "sl_from": dt.date(2026, 12, 1), "start": dt.date(2026, 12, 1), "file": "godrejprop",
             "list": minute.INSTRUMENTS_URL, "id": "OG"},
-    "INDHOTEL": {"key": "NSE_EQ|INE053A01029", "step": 10, "segment": "NSE_FO", "name": "THE INDIAN HOTELS CO. LTD",
-            "sl_from": dt.date(2026, 12, 1), "start": dt.date(2026, 12, 1), "file": "indhotel",
-            "list": minute.INSTRUMENTS_URL, "id": "OH"},
-    "JINDALSTEL": {"key": "NSE_EQ|INE749A01030", "step": 20, "segment": "NSE_FO", "name": "JINDAL STEEL LIMITED",
-            "sl_from": dt.date(2026, 12, 1), "start": dt.date(2026, 12, 1), "file": "jindalstel",
-            "list": minute.INSTRUMENTS_URL, "id": "OJ"},
     # BSE Ltd stock options (monthly expiry): the only F&O stock whose 2024-2026 backtest beat a random side
     "BSE": {"key": "NSE_EQ|INE118H01025", "step": 50, "segment": "NSE_FO", "name": "BSE LIMITED", "sl_from": dt.date(2026, 11, 27),
             "start": dt.date(2026, 11, 27), "file": "bse", "list": minute.INSTRUMENTS_URL, "id": "OB"},
@@ -90,20 +81,6 @@ INDEXES = {
     "ADANIENT": {"key": "NSE_EQ|INE423A01024", "step": 50, "segment": "NSE_FO", "name": "ADANI ENTERPRISES LIMITED",
                  "sl_from": dt.date(2026, 11, 27), "start": dt.date(2026, 11, 27), "file": "adanient",
                  "list": minute.INSTRUMENTS_URL, "id": "OA"},
-    "DIXON": {"key": "NSE_EQ|INE935N01020", "step": 100, "segment": "NSE_FO", "name": "DIXON TECHNO (INDIA) LTD",
-              "sl_from": dt.date(2026, 11, 27), "start": dt.date(2026, 11, 27), "file": "dixon",
-              "list": minute.INSTRUMENTS_URL, "id": "OD"},
-    # liquid, volatile F&O stocks where the rule beat a random side in both 2022-24 and 2025-26
-    "LAURUSLABS": {"key": "NSE_EQ|INE947Q01028", "step": 20, "segment": "NSE_FO", "name": "LAURUS LABS LIMITED",
-                   "sl_from": dt.date(2026, 11, 30), "start": dt.date(2026, 11, 30), "file": "lauruslabs",
-                   "list": minute.INSTRUMENTS_URL, "id": "OL"},
-    # high-profit F&O stocks (2022-2026), added 28 Nov 2026
-    "DLF": {"key": "NSE_EQ|INE271C01023", "step": 10, "segment": "NSE_FO", "name": "DLF LIMITED",
-            "sl_from": dt.date(2026, 11, 30), "start": dt.date(2026, 11, 30), "file": "dlf",
-            "list": minute.INSTRUMENTS_URL, "id": "OQ"},
-    "ABB": {"key": "NSE_EQ|INE117A01022", "step": 100, "segment": "NSE_FO", "name": "ABB INDIA LIMITED",
-            "sl_from": dt.date(2026, 11, 30), "start": dt.date(2026, 11, 30), "file": "abb",
-            "list": minute.INSTRUMENTS_URL, "id": "OW"},
 }
 
 
@@ -320,7 +297,13 @@ def run(day=None, log=print, index="NIFTY"):
         doc.update(vol_ratio=r, vol_ok=None if r is None else r >= VOL_MIN)
     doc["take"] = old["take"] if "take" in old else \
         doc.get("vol_ok") is not False and take_rank(day, index, doc["entry_at"], doc.get("priority")) < MAX_TAKE
+    lock = None                              # Option B ladder: locked fraction above entry once T1 (+20%) is reached
     for b in (idx[j:] if opt_low is None else [opt[t] for t in sorted(opt) if t >= ob[0]]):
+        ob_ = at_or_after(b[0])
+        if lock is not None and ob_ is not None and ob_[3] <= entry * (1 + lock):
+            px, stamp = round(min(ob_[1], entry * (1 + lock)), 2), "%s %s" % (day, b[0].strftime("%H:%M"))   # a gap below fills at the open
+            doc.update(status="closed", exit=px, exit_at=stamp, last=px, last_at=stamp, why="Locked profit +%d%%" % round(lock * 100))
+            break
         if opt_low is None:
             hit = (side == "CE" and b[3] <= sl_level) or (side == "PE" and b[2] >= sl_level)
         else:
@@ -334,12 +317,15 @@ def run(day=None, log=print, index="NIFTY"):
             doc.update(status="closed", exit=px, exit_at=stamp, last=px, last_at=stamp,
                        why=("SL: option back to its 9:15-9:45 low" if opt_low is not None else "SL: %s back to the other side of the range" % index) if hit else "15:15 exit")
             break
+        if ob_ is not None:
+            lock = ladder(entry, lock, ob_[2])
     if doc["status"] == "open":
         last = opt[max(opt)]
         doc.update(last=last[4], last_at="%s %s" % (day, (last[0] + dt.timedelta(minutes=1)).strftime("%H:%M")))
-    # T1/T2/T3 = entry + TARGET_R x risk (information only: the paper trade still exits at the stop-loss or 15:15)
+    # T1/T2/T3 = entry +20% / +30% / +40% (Option B); "lock" = the ladder stop reached so far
     risk = (entry - opt_low) if opt_low is not None else entry * 0.3
-    tg = [round(entry + k * risk, 2) for k in TARGET_R]
+    tg = [round(entry * (1 + k), 2) for k in (0.20, 0.30, 0.40)]   # Option B targets; the ladder stop follows them
+    doc["lock"] = round(entry * (1 + lock), 2) if lock is not None else None
     end = doc.get("exit_at") or "%s 23:59" % day
     hits, best, best_at = [], entry, doc["entry_at"][11:]
     for t in sorted(opt):
@@ -360,6 +346,13 @@ def run(day=None, log=print, index="NIFTY"):
     log(index.lower() + " option: %s (%s) entry %s at %s, now %s, P&L Rs %s, %s" % (
         doc["symbol"], doc["expiry"], entry, doc["entry_at"][11:], doc["last"], doc["net"], doc["status"]))
     return _save(doc, p)
+
+
+def ladder(entry, lock, best):
+    """Option B: T1 = entry +20%, then +10% steps; each target reached moves the stop to 10% below it (entry +10%, +20% ...).
+    Returns the new locked fraction (e.g. 0.20 = entry +20%), or the old one if no new target was reached."""
+    k = int((best / entry - 1) * 100 + 1e-9) // 10 * 10 / 100        # highest 10% step reached
+    return max(lock or 0, round(k - 0.10, 2)) if k >= 0.20 else lock
 
 
 def neutral_why(why):

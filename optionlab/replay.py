@@ -30,7 +30,7 @@ from scipy.stats import norm
 
 from warehouse import config, db
 
-from .nifty_orb import EXIT, LAST_ENTRY, RANGE_END, STEP, charges
+from .nifty_orb import EXIT, LAST_ENTRY, RANGE_END, STEP, charges, ladder
 
 LOT, R = 65, 0.065
 BIAS = (160, 330)
@@ -40,26 +40,13 @@ IX = {"NIFTY": {"lot": LOT, "step": STEP, "out": OUT, "file": "nifty", "first": 
                  "file": "sensex", "first": dt.date(2023, 6, 1)},
       "BANKNIFTY": {"lot": 30, "step": 100, "out": os.path.join(config.ROOT, "docs", "data", "backtest-banknifty.json"),
                     "file": "banknifty", "first": dt.date(2022, 1, 3)},
-      "RECLTD": {"lot": 1675, "step": 5, "out": os.path.join(config.ROOT, "docs", "data", "backtest-recltd.json"),
-              "file": "recltd", "first": dt.date(2022, 1, 3), "symbol": "RECLTD", "name": "REC Ltd"},
       "GODREJPROP": {"lot": 325, "step": 20, "out": os.path.join(config.ROOT, "docs", "data", "backtest-godrejprop.json"),
               "file": "godrejprop", "first": dt.date(2022, 1, 3), "symbol": "GODREJPROP", "name": "Godrej Properties"},
-      "INDHOTEL": {"lot": 1000, "step": 10, "out": os.path.join(config.ROOT, "docs", "data", "backtest-indhotel.json"),
-              "file": "indhotel", "first": dt.date(2022, 1, 3), "symbol": "INDHOTEL", "name": "Indian Hotels"},
-      "JINDALSTEL": {"lot": 625, "step": 20, "out": os.path.join(config.ROOT, "docs", "data", "backtest-jindalstel.json"),
-              "file": "jindalstel", "first": dt.date(2022, 1, 3), "symbol": "JINDALSTEL", "name": "Jindal Steel"},
       "BSE": {"lot": 200, "step": 50, "out": os.path.join(config.ROOT, "docs", "data", "backtest-bse.json"),
               "file": "bse", "first": dt.date(2024, 12, 2), "symbol": "BSE", "name": "BSE Ltd"},
       "ADANIENT": {"lot": 309, "step": 50, "out": os.path.join(config.ROOT, "docs", "data", "backtest-adanient.json"),
                    "file": "adanient", "first": dt.date(2022, 1, 3), "symbol": "ADANIENT", "name": "Adani Enterprises"},
-      "DIXON": {"lot": 50, "step": 100, "out": os.path.join(config.ROOT, "docs", "data", "backtest-dixon.json"),
-                "file": "dixon", "first": dt.date(2022, 1, 3), "symbol": "DIXON", "name": "Dixon Technologies"},
-      "LAURUSLABS": {"lot": 425, "step": 20, "out": os.path.join(config.ROOT, "docs", "data", "backtest-lauruslabs.json"),
-                     "file": "lauruslabs", "first": dt.date(2022, 1, 3), "symbol": "LAURUSLABS", "name": "Laurus Labs"},
-      "DLF": {"lot": 950, "step": 10, "out": os.path.join(config.ROOT, "docs", "data", "backtest-dlf.json"),
-              "file": "dlf", "first": dt.date(2022, 1, 3), "symbol": "DLF", "name": "DLF"},
-      "ABB": {"lot": 125, "step": 100, "out": os.path.join(config.ROOT, "docs", "data", "backtest-abb.json"),
-              "file": "abb", "first": dt.date(2022, 1, 3), "symbol": "ABB", "name": "ABB"}}
+}
 SNAP = [1, 1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 10]
 
 
@@ -143,13 +130,21 @@ def replay_stock(con, start, end, index):
         if exitp is None:
             exitp = _bs(s_exit, K, _years(ts[kx], exp), sg, call)
         bests = [_bs(hi[k] if call else lo[k], K, _years(ts[k], exp), sg, call) for k in range(j, kx + 1)]
+        _lk, _lows = None, [_bs(lo[k] if call else hi[k], K, _years(ts[k], exp), sg, call) for k in range(j, kx + 1)]
+        for _i, (_h, _l) in enumerate(zip(bests, _lows)):          # Option B ladder (see nifty_orb.ladder)
+            if _lk is not None and _l <= entry * (1 + _lk):
+                exitp, kx, hit = entry * (1 + _lk), j + _i, ([] if isinstance(hit, list) else False)
+                break
+            _lk = ladder(entry, _lk, _h)
+        else:
+            _lk = None
         kb = int(np.argmax(bests))
         peak = max(bests[kb], entry)
         row.update(high=round(peak, 2), high_time=ts[j + kb].strftime("%H:%M"),
                    high_pnl=round((peak - entry) * qty - charges(entry, peak, qty)))
         rows.append(dict(row, status="closed", side="CE" if call else "PE", strike=int(K), expiry=str(exp),
                          expiry_day=bool(d == exp), entry_time=ts[j].strftime("%H:%M"), exit_time=ts[kx].strftime("%H:%M"),
-                         why="SL: option back to its 9:15-9:45 low" if hit else "15:15 exit", sl_option=round(opt_low, 2),
+                         why="SL: option back to its 9:15-9:45 low" if hit else ("Locked profit +%d%%" % round(_lk * 100) if _lk else "15:15 exit"), sl_option=round(opt_low, 2),
                          nifty_entry=round(float(op[j]), 1), nifty_exit=round(s_exit, 1),
                          nifty_pts=round((s_exit - float(op[j])) * (1 if call else -1), 1),
                          entry=round(entry, 2), exit=round(exitp, 2), qty=qty,
@@ -291,13 +286,21 @@ def replay(con, start, end, index="NIFTY"):
         pts = (s_exit - float(op[j])) * (1 if call else -1)
         # the best price reached while the trade was open (hindsight: what selling at the high would have made)
         bests = [_bs(hi[k] if call else lo[k], K, _years(ts[k], exp), sg, call) for k in range(j, kx + 1)]
+        _lk, _lows = None, [_bs(lo[k] if call else hi[k], K, _years(ts[k], exp), sg, call) for k in range(j, kx + 1)]
+        for _i, (_h, _l) in enumerate(zip(bests, _lows)):          # Option B ladder (see nifty_orb.ladder)
+            if _lk is not None and _l <= entry * (1 + _lk):
+                exitp, kx, hit = entry * (1 + _lk), j + _i, ([] if isinstance(hit, list) else False)
+                break
+            _lk = ladder(entry, _lk, _h)
+        else:
+            _lk = None
         kb = int(np.argmax(bests))
         peak = max(bests[kb], entry)
         row.update(high=round(peak, 2), high_time=ts[j + kb].strftime("%H:%M"),
                    high_pnl=round((peak - entry) * lot_ - charges(entry, peak, lot_)))
         rows.append(dict(row, status="closed", side="CE" if call else "PE", strike=int(K), expiry=str(exp),
                          expiry_day=bool(d == exp), entry_time=ts[j].strftime("%H:%M"), exit_time=ts[kx].strftime("%H:%M"),
-                         why="SL: option back to its 9:15-9:45 low" if len(hit) else "15:15 exit", sl_option=round(opt_low, 2),
+                         why="SL: option back to its 9:15-9:45 low" if len(hit) else ("Locked profit +%d%%" % round(_lk * 100) if _lk else "15:15 exit"), sl_option=round(opt_low, 2),
                          nifty_entry=round(float(op[j]), 1), nifty_exit=round(s_exit, 1), nifty_pts=round(pts, 1),
                          entry=round(entry, 2), exit=round(exitp, 2),
                          pnl=round((exitp - entry) * lot_ - charges(entry, exitp, lot_)),

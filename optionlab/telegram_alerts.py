@@ -250,8 +250,7 @@ def _messages(doc, sent):
     return out
 
 
-NAMES = {"NIFTY": "NIFTY 50", "SENSEX": "SENSEX", "BANKNIFTY": "BANKNIFTY", "RECLTD": "REC Ltd", "GODREJPROP": "Godrej Prop", "INDHOTEL": "Indian Hotels", "JINDALSTEL": "Jindal Steel", "BSE": "BSE Ltd", "ADANIENT": "Adani Ent", "DIXON": "Dixon",
-         "LAURUSLABS": "Laurus Labs", "DLF": "DLF", "ABB": "ABB"}
+NAMES = {"NIFTY": "NIFTY 50", "SENSEX": "SENSEX", "BANKNIFTY": "BANKNIFTY", "GODREJPROP": "Godrej Prop", "BSE": "BSE Ltd", "ADANIENT": "Adani Ent"}
 
 
 def board_rows(docs):
@@ -281,8 +280,8 @@ def board_rows(docs):
             total += v
             if st == "open":
                 tag, colour = "OPEN", AMBER
-                line = "%s · in %s @ %s → now %s · SL %s" % (side, doc["entry"], doc["entry_at"][11:], doc["last"],
-                                                          doc.get("sl_option") or doc.get("sl_index"))
+                line = "%s · in %s @ %s → now %s · %s %s" % (side, doc["entry"], doc["entry_at"][11:], doc["last"],
+                                                          "LOCK" if doc.get("lock") else "SL", doc.get("lock") or doc.get("sl_option") or doc.get("sl_index"))
             else:
                 tag, colour = ("WON" if v > 0 else "LOST"), (GREEN if v > 0 else RED)
                 line = "%s · in %s @ %s → out %s @ %s · %s" % (side, doc["entry"], doc["entry_at"][11:], doc["exit"],
