@@ -2,7 +2,7 @@
  "day": "2026-12-02",
  "index": "JINDALSTEL",
  "status": "waiting",
- "updated": "09:57",
+ "updated": "09:59",
  "rule": "JINDALSTEL 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.2882,
  "wide_ratio": 0.986,
@@ -10,8 +10,16 @@
  "range_high": 1147.4,
  "range_low": 1132.8,
  "step": 20,
- "index_last": 1133.4,
- "index_last_at": "09:57",
- "near": [],
+ "index_last": 1133.1,
+ "index_last_at": "09:59",
+ "near": [
+  {
+   "side": "PE",
+   "at": "09:57",
+   "price": 1133.4,
+   "edge": 1132.8,
+   "strike": 1140
+  }
+ ],
  "note": "Watching for a breakout until 13:00"
 }
