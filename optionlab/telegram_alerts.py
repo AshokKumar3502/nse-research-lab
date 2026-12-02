@@ -280,8 +280,8 @@ def board_rows(docs):
             total += v
             if st == "open":
                 tag, colour = "OPEN", AMBER
-                line = "%s · in %s @ %s → now %s · %s %s" % (side, doc["entry"], doc["entry_at"][11:], doc["last"],
-                                                          "LOCK" if doc.get("lock") else "SL", doc.get("lock") or doc.get("sl_option") or doc.get("sl_index"))
+                line = "%s · in %s @ %s → now %s · SL %s · T3 %s" % (side, doc["entry"], doc["entry_at"][11:], doc["last"],
+                                                                   doc.get("sl_option") or doc.get("sl_index"), (doc.get("targets") or ["–"] * 3)[2])
             else:
                 tag, colour = ("WON" if v > 0 else "LOST"), (GREEN if v > 0 else RED)
                 line = "%s · in %s @ %s → out %s @ %s · %s" % (side, doc["entry"], doc["entry_at"][11:], doc["exit"],

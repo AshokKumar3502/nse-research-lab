@@ -30,7 +30,7 @@ from scipy.stats import norm
 
 from warehouse import config, db
 
-from .nifty_orb import EXIT, LAST_ENTRY, FIRST_TARGET, RANGE_END, STEP, charges, ladder
+from .nifty_orb import EXIT, LAST_ENTRY, FIRST_TARGET, RANGE_END, STEP, charges
 
 LOT, R = 65, 0.065
 BIAS = (160, 330)
@@ -130,22 +130,19 @@ def replay_stock(con, start, end, index):
         if exitp is None:
             exitp = _bs(s_exit, K, _years(ts[kx], exp), sg, call)
         bests = [_bs(hi[k] if call else lo[k], K, _years(ts[k], exp), sg, call) for k in range(j, kx + 1)]
-        row['x0'] = round(exitp, 2)                                  # the exit without the ladder (stop or 15:15)
-        _lk, _lows = None, [_bs(lo[k] if call else hi[k], K, _years(ts[k], exp), sg, call) for k in range(j, kx + 1)]
-        for _i, (_h, _l) in enumerate(zip(bests, _lows)):          # Option B ladder (see nifty_orb.ladder)
-            if _lk is not None and _l <= entry * (1 + _lk):
-                exitp, kx, hit = entry * (1 + _lk), j + _i, ([] if isinstance(hit, list) else False)
+        row['x0'] = round(exitp, 2)                                  # the exit without a target (stop or 15:15)
+        _lk, _t3 = None, entry * (1 + FIRST_TARGET.get(index, 0.20) + 0.20)
+        for _i, _h in enumerate(bests):                                 # sell the whole lot at T3 (stop wins a tie in the stop minute)
+            if _h >= _t3 and not (hit and _i == len(bests) - 1):
+                exitp, kx, hit, _lk = _t3, j + _i, ([] if isinstance(hit, list) else False), 1
                 break
-            _lk = ladder(entry, _lk, _h, FIRST_TARGET.get(index, 0.20))
-        else:
-            _lk = None
         kb = int(np.argmax(bests))
         peak = max(bests[kb], entry)
         row.update(high=round(peak, 2), high_time=ts[j + kb].strftime("%H:%M"),
                    high_pnl=round((peak - entry) * qty - charges(entry, peak, qty)))
         rows.append(dict(row, status="closed", side="CE" if call else "PE", strike=int(K), expiry=str(exp),
                          expiry_day=bool(d == exp), entry_time=ts[j].strftime("%H:%M"), exit_time=ts[kx].strftime("%H:%M"),
-                         why="SL: option back to its 9:15-9:45 low" if hit else (("Locked profit +%d%%" % round(_lk * 100) if _lk > 0 else "Locked at break-even") if _lk is not None else "15:15 exit"), sl_option=round(opt_low, 2),
+                         why="SL: option back to its 9:15-9:45 low" if hit else ("Target T3" if _lk else "15:15 exit"), sl_option=round(opt_low, 2),
                          nifty_entry=round(float(op[j]), 1), nifty_exit=round(s_exit, 1),
                          nifty_pts=round((s_exit - float(op[j])) * (1 if call else -1), 1),
                          entry=round(entry, 2), exit=round(exitp, 2), qty=qty,
@@ -287,22 +284,19 @@ def replay(con, start, end, index="NIFTY"):
         pts = (s_exit - float(op[j])) * (1 if call else -1)
         # the best price reached while the trade was open (hindsight: what selling at the high would have made)
         bests = [_bs(hi[k] if call else lo[k], K, _years(ts[k], exp), sg, call) for k in range(j, kx + 1)]
-        row['x0'] = round(exitp, 2)                                  # the exit without the ladder (stop or 15:15)
-        _lk, _lows = None, [_bs(lo[k] if call else hi[k], K, _years(ts[k], exp), sg, call) for k in range(j, kx + 1)]
-        for _i, (_h, _l) in enumerate(zip(bests, _lows)):          # Option B ladder (see nifty_orb.ladder)
-            if _lk is not None and _l <= entry * (1 + _lk):
-                exitp, kx, hit = entry * (1 + _lk), j + _i, ([] if isinstance(hit, list) else False)
+        row['x0'] = round(exitp, 2)                                  # the exit without a target (stop or 15:15)
+        _lk, _t3 = None, entry * (1 + FIRST_TARGET.get(index, 0.20) + 0.20)
+        for _i, _h in enumerate(bests):                                 # sell the whole lot at T3 (stop wins a tie in the stop minute)
+            if _h >= _t3 and not (hit and _i == len(bests) - 1):
+                exitp, kx, hit, _lk = _t3, j + _i, ([] if isinstance(hit, list) else False), 1
                 break
-            _lk = ladder(entry, _lk, _h, FIRST_TARGET.get(index, 0.20))
-        else:
-            _lk = None
         kb = int(np.argmax(bests))
         peak = max(bests[kb], entry)
         row.update(high=round(peak, 2), high_time=ts[j + kb].strftime("%H:%M"),
                    high_pnl=round((peak - entry) * lot_ - charges(entry, peak, lot_)))
         rows.append(dict(row, status="closed", side="CE" if call else "PE", strike=int(K), expiry=str(exp),
                          expiry_day=bool(d == exp), entry_time=ts[j].strftime("%H:%M"), exit_time=ts[kx].strftime("%H:%M"),
-                         why="SL: option back to its 9:15-9:45 low" if len(hit) else (("Locked profit +%d%%" % round(_lk * 100) if _lk > 0 else "Locked at break-even") if _lk is not None else "15:15 exit"), sl_option=round(opt_low, 2),
+                         why="SL: option back to its 9:15-9:45 low" if len(hit) else ("Target T3" if _lk else "15:15 exit"), sl_option=round(opt_low, 2),
                          nifty_entry=round(float(op[j]), 1), nifty_exit=round(s_exit, 1), nifty_pts=round(pts, 1),
                          entry=round(entry, 2), exit=round(exitp, 2),
                          pnl=round((exitp - entry) * lot_ - charges(entry, exitp, lot_)),
@@ -361,6 +355,8 @@ def add_targets(doc, index):
             lvl = int(m.group(1)) / 100 + 0.10
         elif "break-even" in why:
             lvl = 0.10
+        elif "T3" in why:
+            lvl = f1 + 0.20
         else:                                    # no lock engaged: the best price over the whole trade is valid
             lvl = int(((d.get("high") or e) / e - 1) * 100 + 1e-9) // 10 * 10 / 100
         d["tl"] = [round(e * (1 + f1 + k), 2) for k in (0, 0.10, 0.20)]
