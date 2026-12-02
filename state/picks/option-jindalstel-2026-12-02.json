@@ -1,8 +1,8 @@
 {
  "day": "2026-12-02",
  "index": "JINDALSTEL",
- "status": "open",
- "updated": "15:10",
+ "status": "closed",
+ "updated": "15:20",
  "rule": "JINDALSTEL 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.2882,
  "wide_ratio": 0.986,
@@ -10,8 +10,8 @@
  "range_high": 1147.4,
  "range_low": 1132.8,
  "step": 20,
- "index_last": 1128.2,
- "index_last_at": "15:10",
+ "index_last": 1130.1,
+ "index_last_at": "15:20",
  "near": [
   {
    "side": "PE",
@@ -33,8 +33,11 @@
  "sl_index": 1147.4,
  "sl_option": 28.0,
  "take": false,
- "last": 34.0,
- "last_at": "2026-12-02 15:10",
+ "exit": 34.25,
+ "exit_at": "2026-12-02 15:15",
+ "last": 34.25,
+ "last_at": "2026-12-02 15:15",
+ "why": "15:15 exit",
  "targets": [
   35.7,
   39.0,
@@ -1289,9 +1292,33 @@
   [
    "15:09",
    34.0
+  ],
+  [
+   "15:10",
+   34.0
+  ],
+  [
+   "15:11",
+   34.0
+  ],
+  [
+   "15:12",
+   34.0
+  ],
+  [
+   "15:13",
+   34.0
+  ],
+  [
+   "15:14",
+   34.25
+  ],
+  [
+   "15:15",
+   34.25
   ]
  ],
- "gross": 1000.0,
- "charges": 0.0,
- "net": 1000.0
+ "gross": 1156.25,
+ "charges": 86.43,
+ "net": 1069.82
 }

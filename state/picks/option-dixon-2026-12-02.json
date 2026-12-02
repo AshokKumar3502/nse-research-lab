@@ -1,8 +1,8 @@
 {
  "day": "2026-12-02",
  "index": "DIXON",
- "status": "open",
- "updated": "15:10",
+ "status": "closed",
+ "updated": "15:20",
  "rule": "DIXON 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.2693,
  "wide_ratio": 0.918,
@@ -10,8 +10,8 @@
  "range_high": 13381.0,
  "range_low": 13212.0,
  "step": 100,
- "index_last": 13178.0,
- "index_last_at": "15:10",
+ "index_last": 13158.0,
+ "index_last_at": "15:20",
  "near": [
   {
    "side": "PE",
@@ -33,8 +33,11 @@
  "sl_index": 13381.0,
  "sl_option": 424.45,
  "take": false,
- "last": 527.7,
- "last_at": "2026-12-02 15:10",
+ "exit": 530.65,
+ "exit_at": "2026-12-02 15:15",
+ "last": 530.65,
+ "last_at": "2026-12-02 15:15",
+ "why": "15:15 exit",
  "targets": [
   579.15,
   645.45,
@@ -819,9 +822,33 @@
   [
    "15:09",
    527.7
+  ],
+  [
+   "15:10",
+   529.15
+  ],
+  [
+   "15:11",
+   533.15
+  ],
+  [
+   "15:12",
+   525.65
+  ],
+  [
+   "15:13",
+   525.65
+  ],
+  [
+   "15:14",
+   525.6
+  ],
+  [
+   "15:15",
+   531.0
   ]
  ],
- "gross": 742.5,
- "charges": 0.0,
- "net": 742.5
+ "gross": 890.0,
+ "charges": 96.07,
+ "net": 793.93
 }
