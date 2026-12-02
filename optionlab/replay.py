@@ -346,6 +346,32 @@ def sanitize(doc):
     return doc
 
 
+def add_targets(doc, index):
+    """Per closed day: the Option B targets (tl), how many were reached while the trade was open (th), and the P&L had the
+    whole position been sold at T1 (t1). Summary: t1_net, t1_win_pct, t1_target, t_hits (% of trades reaching T1/T2/T3)."""
+    import re
+    f1 = FIRST_TARGET.get(index, 0.20)
+    tr = [d for d in doc.get("days", []) if d.get("status") == "closed" and d.get("entry") and d.get("capital")]
+    for d in tr:
+        e, q = d["entry"], max(1, round(d["capital"] / d["entry"]))
+        m, why = re.search(r"\+(\d+)%", str(d.get("why", ""))), str(d.get("why", ""))
+        if m:                                    # a locked exit at +L% means the +L+10% level was reached
+            lvl = int(m.group(1)) / 100 + 0.10
+        elif "break-even" in why:
+            lvl = 0.10
+        else:                                    # no lock engaged: the best price over the whole trade is valid
+            lvl = int(((d.get("high") or e) / e - 1) * 100 + 1e-9) // 10 * 10 / 100
+        d["tl"] = [round(e * (1 + f1 + k), 2) for k in (0, 0.10, 0.20)]
+        d["th"] = sum(1 for k in (0, 0.10, 0.20) if f1 + k <= lvl + 1e-9)
+        t1 = e * (1 + f1)
+        d["t1"] = round((t1 - e) * q - charges(e, t1, q)) if d["th"] else d["pnl"]
+    s = doc.setdefault("summary", {})
+    if tr:
+        s.update(t1_target=f1, t1_net=sum(d["t1"] for d in tr), t1_win_pct=round(sum(1 for d in tr if d["t1"] > 0) / len(tr) * 100),
+                 t_hits=[round(sum(1 for d in tr if d["th"] > i) / len(tr) * 100) for i in range(3)])
+    return doc
+
+
 def real_vs_model(log=print):
     """Each real paper-trade day next to what the backtest model gives for the same day -> docs/data/realcheck.json."""
     from .nifty_orb import INDEXES, PICKS
@@ -465,7 +491,7 @@ def build(months=6, log=print, index="NIFTY", rows=None):
     out = IX[index]["out"]
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as fh:
-        json.dump(sanitize(doc), fh, separators=(",", ":"))
+        json.dump(add_targets(sanitize(doc), index), fh, separators=(",", ":"))
     s = doc["summary"]
     log("backtest %s to %s: %d trades, win %s%%, net Rs %s, worst fall Rs %s -> %s" % (
         doc["from"], doc["to"], s["trades"], s["win_pct"], s["net"], s["max_drawdown"], out))

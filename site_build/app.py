@@ -753,8 +753,10 @@ function renderBacktest() {
     ["Capital a trade", inr(S.capital_avg), "", "average · highest " + inr(S.capital_max)],
     ["Worst fall", sgn(S.max_drawdown), "dn", "from a peak · worst day " + sgn(S.worst)],
     ["If sold at the high", S.high_net != null ? sgn(S.high_net) : "–", cl(S.high_net), "hindsight best · vs actual " + sgn(S.net)],
-    ["Targets reached", (() => { const r = tgRates(BT.days); return r ? r.map((v, i) => "T" + (i + 1) + " " + v + "%").join(" · ") : "–"; })(), "",
-     "before the stop-loss"]];
+    ["Targets reached", S.t_hits ? S.t_hits.map((v, i) => "T" + (i + 1) + " " + v + "%").join(" · ") : "–", "",
+     S.t1_target ? "T1 +" + Math.round(S.t1_target * 100) + "%, then +10% steps" : "before the stop-loss"],
+    ["If sold all at T1", S.t1_net != null ? sgn(S.t1_net) : "–", cl(S.t1_net),
+     S.t1_net != null ? S.t1_win_pct + "% of trades won · vs actual " + sgn(S.net) : "sell the whole lot at T1"]];
   let h = `<h2>Backtest · ${String(BT.from).slice(0, 4)}–${String(BT.to).slice(0, 4)}<span class="sub">${fdl(BT.from)} – ${fdl(BT.to)} · ${esc(IXN[BT.index] || BT.index || "NIFTY")} · 1 lot (${M.lot || 65}${!["NIFTY", "SENSEX", "BANKNIFTY"].includes(BT.index) ? " shares" : ""}) a day · after charges</span></h2>${ixSeg()}
     <details class="why banner warn"><summary><b>Model prices, not proven.</b> <span class="muted">How to read this</span></summary>
       <p style="margin:6px 0 0">${esc(M.note || "")} Capital = the premium paid for 1 lot. Past results are not predictions.</p></details>
@@ -851,14 +853,14 @@ document.addEventListener("toggle", e => { const d = e.target; if (d.matches && 
 
 // ---------- TARGETS (information only)
 const TGR = [0.75, 1.5, 2.25];
-const tgOf = d => d.status === "closed" && d.high != null && d.sl_option != null && d.sl_option < d.entry ? TGR.map(k => d.entry + k * (d.entry - d.sl_option)) : null;
+const tgOf = d => d.status === "closed" && d.tl ? d.tl : null;
 function tgRates(days) {
   const ok = days.filter(tgOf);
-  return ok.length ? [0, 1, 2].map(i => Math.round(ok.filter(d => d.high >= tgOf(d)[i]).length / ok.length * 100)) : null;
+  return ok.length ? [0, 1, 2].map(i => Math.round(ok.filter(d => (d.th || 0) > i).length / ok.length * 100)) : null;
 }
 function tgRow(d) {
   const tg = tgOf(d); if (!tg) return "";
-  return `<div class="kv">${tg.map((v, i) => `<div>T${i + 1}${d.high >= v ? " ✓" : ""}<b class="${d.high >= v ? "up" : ""}">${inr(Math.round(v * 100) / 100)}</b></div>`).join("")}</div>`;
+  return `<div class="kv">${tg.map((v, i) => `<div>T${i + 1}${(d.th || 0) > i ? " ✓" : ""}<b class="${(d.th || 0) > i ? "up" : ""}">${inr(Math.round(v * 100) / 100)}</b></div>`).join("")}</div>`;
 }
 
 
