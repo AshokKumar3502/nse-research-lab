@@ -2,7 +2,7 @@
  "day": "2026-12-02",
  "index": "RECLTD",
  "status": "open",
- "updated": "10:10",
+ "updated": "10:20",
  "rule": "RECLTD 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.6011,
  "wide_ratio": 0.522,
@@ -10,8 +10,8 @@
  "range_high": 300.55,
  "range_low": 298.75,
  "step": 5,
- "index_last": 298.3,
- "index_last_at": "10:10",
+ "index_last": 297.8,
+ "index_last_at": "10:20",
  "near": [
   {
    "side": "PE",
@@ -33,16 +33,16 @@
  "sl_index": 300.55,
  "sl_option": 8.0,
  "take": true,
- "last": 9.1,
- "last_at": "2026-12-02 10:10",
+ "last": 9.3,
+ "last_at": "2026-12-02 10:20",
  "targets": [
   9.75,
   10.5,
   11.25
  ],
  "target_hits": [],
- "opt_high": 9.25,
- "opt_high_at": "10:05",
+ "opt_high": 9.6,
+ "opt_high_at": "10:14",
  "path": [
   [
    "09:56",
@@ -99,9 +99,49 @@
   [
    "10:09",
    9.1
+  ],
+  [
+   "10:10",
+   9.1
+  ],
+  [
+   "10:11",
+   9.2
+  ],
+  [
+   "10:12",
+   9.2
+  ],
+  [
+   "10:13",
+   9.35
+  ],
+  [
+   "10:14",
+   9.6
+  ],
+  [
+   "10:15",
+   9.6
+  ],
+  [
+   "10:16",
+   9.45
+  ],
+  [
+   "10:17",
+   9.5
+  ],
+  [
+   "10:18",
+   9.3
+  ],
+  [
+   "10:19",
+   9.3
   ]
  ],
- "gross": 157.5,
+ "gross": 472.5,
  "charges": 0.0,
- "net": 157.5
+ "net": 472.5
 }
