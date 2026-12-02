@@ -1,8 +1,8 @@
 {
  "day": "2026-12-02",
  "index": "BANKNIFTY",
- "status": "waiting",
- "updated": "10:01",
+ "status": "open",
+ "updated": "10:03",
  "rule": "BANKNIFTY 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.6998,
  "wide_ratio": 1.251,
@@ -10,8 +10,8 @@
  "range_high": 64019.85,
  "range_low": 63574.55,
  "step": 100,
- "index_last": 63564.5,
- "index_last_at": "10:01",
+ "index_last": 63552.3,
+ "index_last_at": "10:03",
  "near": [
   {
    "side": "PE",
@@ -21,5 +21,41 @@
    "strike": 63600
   }
  ],
- "note": "Watching for a breakout until 13:00"
+ "side": "PE",
+ "strike": 63600,
+ "expiry": "2026-12-29",
+ "symbol": "BANKNIFTY 63600 PE",
+ "lot": 30,
+ "key": "NSE_FO|59948",
+ "signal_at": "2026-12-02 10:00",
+ "entry_at": "2026-12-02 10:01",
+ "entry": 1104.4,
+ "sl_index": 64019.85,
+ "sl_option": 880.0,
+ "vol_ratio": 0.68,
+ "vol_ok": false,
+ "take": false,
+ "last": 1101.3,
+ "last_at": "2026-12-02 10:03",
+ "targets": [
+  1272.7,
+  1441.0,
+  1609.3
+ ],
+ "target_hits": [],
+ "opt_high": 1125.0,
+ "opt_high_at": "10:01",
+ "path": [
+  [
+   "10:01",
+   1121.5
+  ],
+  [
+   "10:02",
+   1101.3
+  ]
+ ],
+ "gross": -93.0,
+ "charges": 0.0,
+ "net": -93.0
 }
