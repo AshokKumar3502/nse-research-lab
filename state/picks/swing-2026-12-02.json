@@ -1,0 +1,186 @@
+{
+ "session": "2026-12-02",
+ "made_at": "2026-12-02 17:21 IST",
+ "status": "VALIDATED",
+ "review": {
+  "verdict": "KEEP",
+  "problems": [],
+  "mean_pct": 0.907,
+  "t_offset0": 2.3
+ },
+ "regime": {
+  "nifty_above_ma200": true,
+  "breadth_ma50_pct": 60.3,
+  "exposure": 1.0
+ },
+ "model_backtest": {
+  "mean_pct": 1.0307,
+  "t": 2.3,
+  "win_days_pct": 57.4,
+  "verdict": "EDGE",
+  "years": {
+   "2019": 0.051,
+   "2020": 2.203,
+   "2021": 2.208,
+   "2022": -0.254,
+   "2023": 1.75,
+   "2024": 1.409,
+   "2025": -0.385,
+   "2026": 1.342
+  }
+ },
+ "tested_rule": "Buy at the next open, sell at the close of the 10th session. The 2-ATR stop is shown for reference only: in the test it lowered results (+0.66% vs +1.03% a period).",
+ "per_capital": 100000.0,
+ "picks": [
+  {
+   "symbol": "RAYMOND",
+   "industry": "Realty",
+   "score_pct": 1.54,
+   "ref_close": 1326.8,
+   "stop": 1206.07,
+   "stop_pct": -9.1,
+   "use_stop": false,
+   "shares_per_lakh": 7,
+   "value_per_lakh": 9288,
+   "hold_sessions": 10,
+   "ret_20_pct": 13.2,
+   "rs_industry_20_pct": 0.3
+  },
+  {
+   "symbol": "SYMBIOTEC",
+   "industry": "UNKNOWN",
+   "score_pct": 1.45,
+   "ref_close": 1539.2,
+   "stop": 1396.0,
+   "stop_pct": -9.3,
+   "use_stop": false,
+   "shares_per_lakh": 6,
+   "value_per_lakh": 9235,
+   "hold_sessions": 10,
+   "ret_20_pct": 21.9,
+   "rs_industry_20_pct": null
+  },
+  {
+   "symbol": "CUPID",
+   "industry": "Financial Services",
+   "score_pct": 1.43,
+   "ref_close": 431.15,
+   "stop": 395.09,
+   "stop_pct": -8.36,
+   "use_stop": false,
+   "shares_per_lakh": 23,
+   "value_per_lakh": 9916,
+   "hold_sessions": 10,
+   "ret_20_pct": 27.4,
+   "rs_industry_20_pct": 19.1
+  },
+  {
+   "symbol": "RATNAVEER",
+   "industry": "Consumer Durables",
+   "score_pct": 1.35,
+   "ref_close": 452.25,
+   "stop": 409.16,
+   "stop_pct": -9.53,
+   "use_stop": false,
+   "shares_per_lakh": 22,
+   "value_per_lakh": 9950,
+   "hold_sessions": 10,
+   "ret_20_pct": 19.2,
+   "rs_industry_20_pct": 11.7
+  },
+  {
+   "symbol": "SSWL",
+   "industry": "Services",
+   "score_pct": 1.29,
+   "ref_close": 442.4,
+   "stop": 379.5,
+   "stop_pct": -14.22,
+   "use_stop": false,
+   "shares_per_lakh": 22,
+   "value_per_lakh": 9733,
+   "hold_sessions": 10,
+   "ret_20_pct": -13.7,
+   "rs_industry_20_pct": -19.5
+  },
+  {
+   "symbol": "THERMAX",
+   "industry": "Construction",
+   "score_pct": 1.15,
+   "ref_close": 2681.2,
+   "stop": 2559.73,
+   "stop_pct": -4.53,
+   "use_stop": false,
+   "shares_per_lakh": 3,
+   "value_per_lakh": 8044,
+   "hold_sessions": 10,
+   "ret_20_pct": -14.9,
+   "rs_industry_20_pct": -16.3
+  },
+  {
+   "symbol": "INOXWIND",
+   "industry": "Construction",
+   "score_pct": 1.09,
+   "ref_close": 53.3,
+   "stop": 48.78,
+   "stop_pct": -8.49,
+   "use_stop": false,
+   "shares_per_lakh": 187,
+   "value_per_lakh": 9967,
+   "hold_sessions": 10,
+   "ret_20_pct": -10.3,
+   "rs_industry_20_pct": -11.7
+  },
+  {
+   "symbol": "INDOMIM",
+   "industry": "UNKNOWN",
+   "score_pct": 1.08,
+   "ref_close": 1355.8,
+   "stop": 1228.79,
+   "stop_pct": -9.37,
+   "use_stop": false,
+   "shares_per_lakh": 7,
+   "value_per_lakh": 9491,
+   "hold_sessions": 10,
+   "ret_20_pct": 12.6,
+   "rs_industry_20_pct": null
+  },
+  {
+   "symbol": "IGIL",
+   "industry": "Services",
+   "score_pct": 1.05,
+   "ref_close": 493.75,
+   "stop": 448.91,
+   "stop_pct": -9.08,
+   "use_stop": false,
+   "shares_per_lakh": 20,
+   "value_per_lakh": 9875,
+   "hold_sessions": 10,
+   "ret_20_pct": 21.1,
+   "rs_industry_20_pct": 15.2
+  },
+  {
+   "symbol": "PARAGMILK",
+   "industry": "Chemicals",
+   "score_pct": 1.03,
+   "ref_close": 334.1,
+   "stop": 299.54,
+   "stop_pct": -10.34,
+   "use_stop": false,
+   "shares_per_lakh": 29,
+   "value_per_lakh": 9689,
+   "hold_sessions": 10,
+   "ret_20_pct": 33.9,
+   "rs_industry_20_pct": 26.4
+  }
+ ],
+ "rules_today": {
+  "sector_leaders": [
+   "HDFCBANK",
+   "LODHA",
+   "OBEROIRLTY",
+   "PRESTIGE"
+  ],
+  "results_jump": []
+ },
+ "universe": 494
+}
