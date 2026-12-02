@@ -2,7 +2,7 @@
  "day": "2026-12-02",
  "index": "ADANIENT",
  "status": "open",
- "updated": "11:20",
+ "updated": "11:30",
  "rule": "ADANIENT 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.0944,
  "wide_ratio": 0.874,
@@ -10,8 +10,8 @@
  "range_high": 2636.1,
  "range_low": 2607.5,
  "step": 50,
- "index_last": 2592.3,
- "index_last_at": "11:20",
+ "index_last": 2595.7,
+ "index_last_at": "11:29",
  "near": [
   {
    "side": "PE",
@@ -33,16 +33,22 @@
  "sl_index": 2636.1,
  "sl_option": 74.0,
  "take": false,
- "last": 93.4,
- "last_at": "2026-12-02 11:20",
+ "last": 89.15,
+ "last_at": "2026-12-02 11:30",
  "targets": [
   93.86,
   102.37,
   110.89
  ],
- "target_hits": [],
- "opt_high": 93.6,
- "opt_high_at": "11:15",
+ "target_hits": [
+  {
+   "t": 1,
+   "at": "11:20",
+   "price": 93.86
+  }
+ ],
+ "opt_high": 94.3,
+ "opt_high_at": "11:20",
  "path": [
   [
    "10:31",
@@ -239,9 +245,49 @@
   [
    "11:19",
    93.4
+  ],
+  [
+   "11:20",
+   91.2
+  ],
+  [
+   "11:21",
+   91.3
+  ],
+  [
+   "11:22",
+   91.5
+  ],
+  [
+   "11:23",
+   91.1
+  ],
+  [
+   "11:24",
+   89.65
+  ],
+  [
+   "11:25",
+   89.45
+  ],
+  [
+   "11:26",
+   89.0
+  ],
+  [
+   "11:27",
+   89.15
+  ],
+  [
+   "11:28",
+   89.15
+  ],
+  [
+   "11:29",
+   89.15
   ]
  ],
- "gross": 2487.45,
+ "gross": 1174.2,
  "charges": 0.0,
- "net": 2487.45
+ "net": 1174.2
 }
