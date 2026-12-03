@@ -231,13 +231,13 @@ def _messages(doc, sent):
     if "entry" not in sent:
         hr = hit_rates(ix)
         out.append(("entry", "BUY %s (expiry %s)\nEntry Rs %s at %s, 1 lot (%d qty)\nCapital about Rs %s\nStop-loss: %s\nTargets: %s%s\n"
-                    "Exit: 15:15 if the stop-loss is not hit (targets are information only)\n%s"
+                    "Exit: sell all at T3, else the stop-loss or 15:15\n%s"
                     % (sym, doc["expiry"], doc["entry"], doc["entry_at"][11:], lot, format(round(doc["entry"] * lot), ","), sl,
                        _tline(doc), ("\nReached in past trades: T1 %d%% · T2 %d%% · T3 %d%%" % tuple(hr)) if hr else "", FOOT)))
     for h in doc.get("target_hits") or []:
         if "t%d" % h["t"] not in sent:
             out.append(("t%d" % h["t"], "TARGET %d HIT: %s at %s\nTarget Rs %s (entry Rs %s): %s for 1 lot before charges\n%s\n"
-                        "The paper trade keeps holding to 15:15 or the stop-loss (targets are information only).\n%s"
+                        "The paper trade sells everything at T3, else at the stop-loss or 15:15.\n%s"
                         % (h["t"], sym, h["at"], format(h["price"], ",.2f"), doc["entry"], _rs((h["price"] - doc["entry"]) * lot),
                            _tline(doc), FOOT)))
     if st == "open":
@@ -493,7 +493,7 @@ if __name__ == "__main__":       # python -m optionlab.telegram_alerts --test  (
                                   gross=(tg[k - 1] - 242) * 65)) for k in (1, 2, 3)]
         docs.append(("status", dict(b, target_hits=hits[:2], last=318.0, last_at="2026-11-27 12:30", gross=(318 - 242) * 65)))
         send("SAMPLE TARGET ALERTS (made-up numbers): entry with T1/T2/T3, a card when each target is reached, and the "
-             "10-minute status with targets marked HIT. Targets are information only: the paper trade still exits at the "
+             "10-minute status with targets marked HIT. The paper trade sells everything at T3, else at the "
              "stop-loss or 15:15.")
         ok = 0
         for ev, d in docs:
