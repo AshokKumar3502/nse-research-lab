@@ -112,14 +112,12 @@ def _values(key, start=None, end=None):
 
 def vol_ratio(index, day, hm):
     """Heavyweights' traded value in minute hm of day / its median over the previous 20 trading days (None if unknown)."""
-    names = VOL_GROUP.get(index)
-    if not names:
-        return None
+    keys = [HEAVY[s] for s in VOL_GROUP[index]] if index in VOL_GROUP else [INDEXES[index]["key"]]   # a stock: its own volume
     try:
         if (index, day) not in _NORM:
             tot = {}
-            for s in names:
-                for k, x in _values(HEAVY[s], day - dt.timedelta(days=29), day - dt.timedelta(days=1)).items():
+            for key in keys:
+                for k, x in _values(key, day - dt.timedelta(days=29), day - dt.timedelta(days=1)).items():
                     tot[k] = tot.get(k, 0.0) + x
             last20 = sorted({d for d, _m in tot})[-20:]
             byhm = {}
@@ -129,10 +127,22 @@ def vol_ratio(index, day, hm):
             _NORM[(index, day)] = {m: sorted(v)[len(v) // 2] for m, v in byhm.items() if len(v) >= 15}
         norm = _NORM[(index, day)].get(hm)
         past = day < config.today_ist()
-        now = sum(_values(HEAVY[s], day if past else None, day if past else None).get((day, hm), 0.0) for s in names)
+        now = sum(_values(key, day if past else None, day if past else None).get((day, hm), 0.0) for key in keys)
         return round(now / norm, 2) if norm and now else None
     except (OSError, ValueError, KeyError):
         return None
+
+
+def slots_used(day, index):
+    """TAKE marks already given today to the other instruments."""
+    n = 0
+    for ix in INDEXES:
+        try:
+            with open(_path(day, ix), encoding="utf-8") as fh:
+                n += ix != index and json.load(fh).get("take") is True
+        except (OSError, ValueError):
+            pass
+    return n
 
 
 def take_rank(day, index, entry_at, priority):
@@ -253,6 +263,7 @@ def run(day=None, log=print, index="NIFTY"):
             sig = (i + 1, "CE" if b[4] > hi else "PE", b[0])
             break
     doc["near"] = near
+    doc["slots_used"] = slots_used(day, index)
     if sig is None:
         done = day < now.date() or now.time() >= dt.time(13, 1)   # a past day is always finished
         doc.update(status="no trade" if done else "waiting",
@@ -293,9 +304,9 @@ def run(day=None, log=print, index="NIFTY"):
                status="open")
     if "vol_ok" in old:
         doc.update(vol_ratio=old.get("vol_ratio"), vol_ok=old["vol_ok"])
-    elif index in VOL_GROUP:                 # indices only: the breakout minute's heavyweight volume vs normal
+    else:                                    # breakout minute's volume vs normal; only the indices' decides TAKE (tested)
         r = vol_ratio(index, day, sig_ts.strftime("%H:%M"))
-        doc.update(vol_ratio=r, vol_ok=None if r is None else r >= VOL_MIN)
+        doc.update(vol_ratio=r, vol_ok=(None if r is None else r >= VOL_MIN) if index in VOL_GROUP else None)
     doc["take"] = old["take"] if "take" in old else \
         doc.get("vol_ok") is not False and take_rank(day, index, doc["entry_at"], doc.get("priority")) < MAX_TAKE
     t3 = entry * (1 + T1 + 0.20)   # sell the whole lot at T3 (else the stop or 15:15)

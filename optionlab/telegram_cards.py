@@ -38,9 +38,29 @@ def px(x):
     return "₹" + format(x, ",.2f")
 
 
+def checks(doc, before):
+    """One line of pre-entry checks. Proven: breakout volume on the indices, and the 3-a-day limit. Range: information."""
+    out = []
+    v, ok = doc.get("vol_ratio"), doc.get("vol_ok")
+    if not before and v:
+        out.append("Volume %.1fx normal %s" % (v, "OK" if ok else "LOW" if ok is False else "(info)"))
+    elif before:
+        out.append("Need volume 1.5x+" if doc.get("index") in ("NIFTY", "SENSEX", "BANKNIFTY") else "Watch the volume")
+    w = doc.get("wide_ratio")
+    if w:
+        out.append("Range %.1fx normal%s" % (w, " (wide)" if w > 1 else ""))
+    used = doc.get("slots_used")
+    if before and used is not None:
+        out.append("%d of 3 slots used" % used if used < 3 else "No slot left today")
+    elif not before and doc.get("take") is True:
+        out.append("Slot %d of 3" % min(3, (used or 0) + 1))
+    return " · ".join(out) if before else "Checks: " + " · ".join(out)
+
+
 class Card:
-    def __init__(self, colour, tag, title, sub):
-        self.im = Image.new("RGB", (W, H), BG)
+    def __init__(self, colour, tag, title, sub, h=None):
+        self.h = h or H
+        self.im = Image.new("RGB", (W, self.h), BG)
         self.d = ImageDraw.Draw(self.im)
         self.d.rectangle([0, 0, W, 170], fill=colour)
         self.d.text((48, 30), tag, font=font(30, True), fill=(255, 255, 255))
@@ -75,8 +95,8 @@ class Card:
     def png(self, foot):
         if getattr(self, "doc", None) is not None:
             _badge(self, self.doc)
-        self.d.line([48, H - 70, W - 48, H - 70], fill=LINE, width=2)
-        self.d.text((48, H - 52), foot, font=font(24), fill=MUTED)
+        self.d.line([48, self.h - 70, W - 48, self.h - 70], fill=LINE, width=2)
+        self.d.text((48, self.h - 52), foot, font=font(24), fill=MUTED)
         b = io.BytesIO()
         self.im.save(b, "PNG", optimize=True)
         return b.getvalue()
@@ -137,12 +157,14 @@ def _card(event, doc, foot):
         last, step = doc["index_last"], doc.get("step") or 50
         c = Card(AMBER, "%s · %s · NEAR RANGE %s" % (name, doc.get("index_last_at", ""), "HIGH" if up else "LOW"),
                  "BE READY %s %s SIDE" % ("▲" if up else "▼", "CALL" if up else "PUT"),
-                 "Not entered yet: a 1-minute close %s %s takes the trade" % ("above" if up else "below", format(edge, ",.2f")))
+                 "Not entered yet: a 1-minute close %s %s takes the trade" % ("above" if up else "below", format(edge, ",.2f")), h=H + 60)
         c.doc = doc
         c.boxes([("%s now" % name, format(last, ",.2f"), TEXT),
                  ("Range %s" % ("high" if up else "low"), format(edge, ",.2f"), LGREEN if up else LRED),
                  ("Distance", "%s pts" % format(abs(edge - last), ",.2f"), AMBER),
                  ("If it breaks", "BUY %d %s" % (round(edge / step) * step, "CE" if up else "PE"), LGREEN if up else LRED)])
+        c.line("BEFORE ENTRY CHECKS", MUTED, 24, True)
+        c.line(checks(doc, True), AMBER, 28, True)
         return c.png(foot)
     if event == "no trade":
         c = Card(GREY, "%s · %s" % (name, day), "NO TRADE TODAY", None)
@@ -157,7 +179,7 @@ def _card(event, doc, foot):
                             else "ENTRY TAKEN", day, doc["entry_at"][11:]),
                  "BUY %s %s" % ("▲" if call else "▼", doc["symbol"]),
                  ("%s option · expiry %s · 1 lot = %d qty" % ("Call" if call else "Put", doc["expiry"], lot)) if doc.get("public") else
-                 "%s breakout · expiry %s · 1 lot = %d qty" % ("Upside" if call else "Downside", doc["expiry"], lot))
+                 "%s breakout · expiry %s · 1 lot = %d qty" % ("Upside" if call else "Downside", doc["expiry"], lot), h=H + 60)
         c.doc = doc
         c.boxes([("Entry price", px(doc["entry"]), TEXT),
                  ("Stop-loss (sell below)", _sl(doc), LRED),
@@ -167,6 +189,7 @@ def _card(event, doc, foot):
             c.line("Max loss at stop-loss ≈ %s" % rs((doc["sl_option"] - doc["entry"]) * lot, True), LRED, 30, True)
         if doc.get("targets"):
             c.line("Targets  T1 %s · T2 %s · T3 %s" % tuple(px(v) for v in doc["targets"]), LGREEN, 30, True)
+        c.line(checks(doc, False), AMBER, 28, True)
         return c.png(foot)
     if event == "status":
         g = doc["gross"]
