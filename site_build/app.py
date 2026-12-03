@@ -1071,7 +1071,9 @@ function liveBoard() {
     <div><div class="k">${esc(plab)}</div><div class="v">${ps.length ? sgn(ptot) : "–"}</div></div>
     <div><div class="k">Trades</div><div class="v">${ps.length}</div></div>
     <div><div class="k">Win rate</div><div class="v">${pc.length ? Math.round(pc.filter(t => t.net > 0).length / pc.length * 100) + "%" : "–"}</div></div>
-    <div><div class="k">Open now</div><div class="v">${open}</div></div>${PER === "day" ? daySpark(ops.filter(t => t.signal_date === lastDay)) : ""}</div>${glance(ops, lastDay)}
+    <div><div class="k">Open now</div><div class="v">${open}</div></div>
+    <div><div class="k">Capital used · ${esc(fd(lastDay || ""))}</div><div class="v">${(() => { const c = ops.filter(t => t.signal_date === lastDay && t.take !== false)
+      .reduce((a, t) => a + t.entry * t.qty, 0); return c ? inr(Math.round(c)) : "–"; })()}</div></div>${PER === "day" ? daySpark(ops.filter(t => t.signal_date === lastDay)) : ""}</div>${glance(ops, lastDay)}
     <h2 style="margin-top:14px">Live board<span class="sub">Latest paper trade for each instrument · tap one to open the trade, › for all its trades</span></h2>
     <div class="tools"><div class="seg" role="group" aria-label="Board view">${[["list", "List"], ["grid", "Grid"]].map(([k, l]) => `<button type="button" data-bv="${k}" aria-pressed="${boardView() === k}">${l}</button>`).join("")}</div>
     <label class="sr" for="bsort">Sort the board</label><select id="bsort" class="sel">${[["default", "Default order"], ["pnl", "P&L: high to low"], ["pnl_asc", "P&L: low to high"], ["name", "Name A–Z"], ["pri", "Priority first"]]
@@ -1093,7 +1095,7 @@ function liveBoard() {
   if (boardView() === "list") {
     h += `<div class="blist">` + items.map(x => `<div class="brow" style="--ix:${IXC[x.ix]}" role="button" tabindex="0" ${x.t ? `data-trade="${esc(x.t.id)}"` : `data-ix="${x.ix}"`} aria-label="${esc(x.name)}">
       <span class="bbar"></span>
-      <div class="bmain"><div class="bname">${esc(x.name)} ${pill(x)}${pri(x.ix)}${tk(x.t)}</div><div class="bsub">${x.t ? esc(x.t.symbol.split(" ").slice(1).join(" ")) + " · " + esc(fd(x.t.signal_date)) + (tg(x.t) ? " · " + tg(x.t) : "") : "No trades yet"}</div></div>
+      <div class="bmain"><div class="bname">${esc(x.name)} ${pill(x)}${pri(x.ix)}${tk(x.t)}</div><div class="bsub">${x.t ? esc(x.t.symbol.split(" ").slice(1).join(" ")) + " · " + esc(fd(x.t.signal_date)) + (tg(x.t) ? " · " + tg(x.t) : "") + " · cap " + inr(Math.round(x.t.entry * x.t.qty)) : "No trades yet"}</div></div>
       <div class="bspark">${spark(x.cum, x.cum.length && x.cum[x.cum.length - 1] < 0 ? "var(--dn)" : "var(--up)")}</div>
       <div class="bright"><div class="bpl ${cl(x.v)}">${x.t ? sgn(x.v) : "–"}</div><div class="bsub">${x.ts.length} trade${x.ts.length === 1 ? "" : "s"}</div></div>
       <button type="button" class="bmore" data-ix="${x.ix}" aria-label="All ${esc(x.name)} trades">›</button></div>`).join("") + `</div>`;

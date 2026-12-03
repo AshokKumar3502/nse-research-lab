@@ -293,6 +293,8 @@ def board_rows(docs):
         else:
             r.update(tag=str(st).upper(), tag_colour=GREY, line=doc.get("note") or "")
         rows.append(r)
+        if st in ("open", "closed") and doc.get("lot"):
+            r["line"] += " · cap Rs %s" % format(round(doc["entry"] * doc["lot"]), ",")
         if doc.get("take") is False and st in ("open", "closed"):
             r["line"] = "SKIP · " + r["line"]
         lines.append("%s%s: %s%s" % ("⭐ " if r["priority"] else "", name, r["tag"], (" " + _rs(r["pnl"])) if r["pnl"] is not None else ""))
@@ -320,8 +322,10 @@ def board(docs, log=print, force=False, every_min=10):
     if not rows:
         return False
     from .telegram_cards import board_card
-    stamp = now.strftime("%d %b %Y · %H:%M")
-    cap = "📊 Live board %s · total %s\n%s\n%s" % (now.strftime("%H:%M"), _rs(total), "\n".join(lines), FOOT)
+    used = sum(d["entry"] * d["lot"] for d in docs if d.get("status") in ("open", "closed") and d.get("lot") and d.get("take") is not False)
+    stamp = now.strftime("%d %b %Y · %H:%M") + (" · capital Rs %s" % format(round(used), ",") if used else "")
+    cap = "📊 Live board %s · total %s · capital used Rs %s (TAKE trades)\n%s\n%s" % (
+        now.strftime("%H:%M"), _rs(total), format(round(used), ","), "\n".join(lines), FOOT)
     try:
         ok = send_photo(board_card(rows, stamp, total), cap[:1000])
     except Exception:      # noqa: BLE001

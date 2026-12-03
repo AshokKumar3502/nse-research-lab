@@ -231,7 +231,7 @@ def watchlist_card(rows, day, foot="Paper trade · 1 lot each · Not investment 
     return b.getvalue()
 
 
-def board_card(rows, stamp, total, foot="Paper trade · 1 lot each · targets are information only · Not investment advice"):
+def board_card(rows, stamp, total, foot="Paper trade · 1 lot each · sold at T3, else stop-loss or 15:15 · Not investment advice"):
     """One card for every instrument. rows: dicts with name, tag, tag_colour, line, targets [(label, hit)], pnl (or None)."""
     rh = 132
     hh = 250 + rh * len(rows) + 90
