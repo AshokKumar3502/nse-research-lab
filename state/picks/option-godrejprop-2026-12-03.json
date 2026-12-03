@@ -2,7 +2,7 @@
  "day": "2026-12-03",
  "index": "GODREJPROP",
  "status": "waiting",
- "updated": "09:53",
+ "updated": "10:00",
  "rule": "GODREJPROP 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.2262,
  "wide_ratio": 0.783,
@@ -10,8 +10,16 @@
  "range_high": 1896.0,
  "range_low": 1873.0,
  "step": 20,
- "index_last": 1874.8,
- "index_last_at": "09:53",
- "near": [],
+ "index_last": 1884.0,
+ "index_last_at": "10:00",
+ "near": [
+  {
+   "side": "PE",
+   "at": "09:53",
+   "price": 1874.8,
+   "edge": 1873.0,
+   "strike": 1880
+  }
+ ],
  "note": "Watching for a breakout until 13:00"
 }
