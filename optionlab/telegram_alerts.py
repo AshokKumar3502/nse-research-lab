@@ -445,9 +445,14 @@ if __name__ == "__main__":       # python -m optionlab.telegram_alerts --test  (
                 c["sl_from"] = min(c["sl_from"], day)
             send("PREVIEW: the single live-board card you will get every 10 minutes from 9:50 to 15:20, here with %s's "
                  "real prices for all six (BSE Ltd, Adani Ent, Dixon and PNB start paper trading on 27 Nov)." % day.strftime("%d %b"))
-        for ix in nifty_orb.INDEXES:
+        for ix, c in nifty_orb.INDEXES.items():
+            saved = os.path.join(STATE, "option-%s-%s.json" % (c["file"], day))    # the day's real trades, as the live job saved them
             try:
-                docs.append(nifty_orb.run(day, log=lambda *a: None, index=ix))
+                if os.path.exists(saved):
+                    with open(saved, encoding="utf-8") as fh:
+                        docs.append(json.load(fh))
+                else:
+                    docs.append(nifty_orb.run(day, log=lambda *a: None, index=ix))
             except Exception as e:     # noqa: BLE001
                 print(ix, e)
         ok = board(docs, force=True)

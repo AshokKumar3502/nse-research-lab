@@ -59,7 +59,7 @@ def record_width(index, day, width):
     w = _widths()
     rows = [r for r in w.get(index, []) if r[0] != str(day)] + [[str(day), round(width, 4)]]
     w[index] = sorted(rows)[-(WIDTH_DAYS + 40):]
-    os.makedirs(PICKS, exist_ok=True)
+    os.makedirs(os.path.dirname(WIDTHS), exist_ok=True)
     with open(WIDTHS, "w", encoding="utf-8") as fh:
         json.dump(w, fh, separators=(",", ":"))
 # the same rule on SENSEX (BSE weekly options), paper traded from 26 Nov 2026
