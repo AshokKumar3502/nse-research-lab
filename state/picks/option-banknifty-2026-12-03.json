@@ -1,8 +1,8 @@
 {
  "day": "2026-12-03",
  "index": "BANKNIFTY",
- "status": "open",
- "updated": "12:50",
+ "status": "closed",
+ "updated": "12:51",
  "rule": "BANKNIFTY 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.8168,
  "wide_ratio": 1.454,
@@ -35,8 +35,11 @@
  "vol_ratio": 1.66,
  "vol_ok": true,
  "take": true,
- "last": 1243.6,
+ "exit": 1295.19,
+ "exit_at": "2026-12-03 12:50",
+ "last": 1295.19,
  "last_at": "2026-12-03 12:50",
+ "why": "Target T3",
  "targets": [
   1095.93,
   1195.56,
@@ -52,10 +55,15 @@
    "t": 2,
    "at": "11:56",
    "price": 1195.56
+  },
+  {
+   "t": 3,
+   "at": "12:50",
+   "price": 1295.19
   }
  ],
- "opt_high": 1255.0,
- "opt_high_at": "12:47",
+ "opt_high": 1300.0,
+ "opt_high_at": "12:50",
  "path": [
   [
    "09:48",
@@ -784,9 +792,13 @@
   [
    "12:49",
    1243.6
+  ],
+  [
+   "12:50",
+   1288.85
   ]
  ],
- "gross": 7419.0,
- "charges": 0.0,
- "net": 7419.0
+ "gross": 8966.7,
+ "charges": 115.37,
+ "net": 8851.33
 }
