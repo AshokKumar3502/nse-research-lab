@@ -136,10 +136,11 @@ def vol_ratio(index, day, hm):
 
 
 def take_rank(day, index, entry_at, priority):
-    """How many of today's other entries came first (same minute: PRIORITY first, then INDEXES order)."""
+    """How many of today's other entries came first (same minute: PRIORITY first, then INDEXES order), or how many
+    TAKE marks are already given, whichever is larger: an entry recorded late can never make a 4th TAKE."""
     order = list(INDEXES)
     me = (entry_at, not priority, order.index(index))
-    n = 0
+    n = taken = 0
     for ix in order:
         try:
             with open(_path(day, ix), encoding="utf-8") as fh:
@@ -148,7 +149,8 @@ def take_rank(day, index, entry_at, priority):
             continue
         if ix != index and d.get("entry_at") and d.get("vol_ok") is not False and (d["entry_at"], not d.get("priority"), order.index(ix)) < me:
             n += 1
-    return n
+        taken += ix != index and d.get("take") is True
+    return max(n, taken)
 
 
 def _path(day, index="NIFTY"):

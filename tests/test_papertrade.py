@@ -74,3 +74,7 @@ def test_option_take_first_three_entries(tmp_path, monkeypatch):
     assert n.take_rank(day, "NIFTY", day + " 10:29", True) == 3     # 4th entry -> SKIP
     json.dump({"entry_at": day + " 09:40", "priority": True, "vol_ok": False}, open(n._path(day, "BANKNIFTY"), "w"))
     assert n.take_rank(day, "GODREJPROP", day + " 09:52", True) == 0     # a low-volume (skipped) entry does not use a slot
+    for ix in ("NIFTY", "SENSEX", "BSE"):                               # 3 TAKE marks already given (e.g. one entry recorded late)
+        d = json.load(open(n._path(day, ix)))
+        json.dump(dict(d, take=True), open(n._path(day, ix), "w"))
+    assert n.take_rank(day, "GODREJPROP", day + " 09:52", True) >= 3     # earliest by time, but no slot left -> SKIP
