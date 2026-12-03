@@ -1,8 +1,67 @@
 {
  "day": "2026-12-03",
  "index": "SENSEX",
- "status": "waiting",
- "updated": "09:40",
+ "status": "open",
+ "updated": "09:50",
  "rule": "SENSEX 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
- "note": "The range builds from 9:15 to 9:45"
+ "range_width": 0.5775,
+ "wide_ratio": 1.154,
+ "priority": true,
+ "range_high": 84176.95,
+ "range_low": 83693.35,
+ "step": 100,
+ "index_last": 83619.74,
+ "index_last_at": "09:50",
+ "near": [
+  {
+   "side": "PE",
+   "at": "09:46",
+   "price": 83709.13,
+   "edge": 83693.35,
+   "strike": 83700
+  }
+ ],
+ "side": "PE",
+ "strike": 83700,
+ "expiry": "2026-12-03",
+ "symbol": "SENSEX 83700 PE",
+ "lot": 20,
+ "key": "BSE_FO|822837",
+ "signal_at": "2026-12-03 09:47",
+ "entry_at": "2026-12-03 09:48",
+ "entry": 262.2,
+ "sl_index": 84176.95,
+ "sl_option": 61.2,
+ "vol_ratio": 1.09,
+ "vol_ok": false,
+ "take": false,
+ "last": 276.05,
+ "last_at": "2026-12-03 09:50",
+ "targets": [
+  288.42,
+  314.64,
+  340.86
+ ],
+ "target_hits": [
+  {
+   "t": 1,
+   "at": "09:49",
+   "price": 288.42
+  }
+ ],
+ "opt_high": 288.85,
+ "opt_high_at": "09:49",
+ "path": [
+  [
+   "09:48",
+   276.85
+  ],
+  [
+   "09:49",
+   276.05
+  ]
+ ],
+ "gross": 277.0,
+ "charges": 0.0,
+ "net": 277.0
 }
