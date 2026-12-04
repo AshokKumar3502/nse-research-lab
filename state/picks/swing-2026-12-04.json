@@ -1,0 +1,183 @@
+{
+ "session": "2026-12-04",
+ "made_at": "2026-12-04 18:47 IST",
+ "status": "VALIDATED",
+ "review": {
+  "verdict": "KEEP",
+  "problems": [],
+  "mean_pct": 0.907,
+  "t_offset0": 2.3
+ },
+ "regime": {
+  "nifty_above_ma200": true,
+  "breadth_ma50_pct": 59.7,
+  "exposure": 1.0
+ },
+ "model_backtest": {
+  "mean_pct": 1.0307,
+  "t": 2.3,
+  "win_days_pct": 57.4,
+  "verdict": "EDGE",
+  "years": {
+   "2019": 0.051,
+   "2020": 2.203,
+   "2021": 2.208,
+   "2022": -0.254,
+   "2023": 1.75,
+   "2024": 1.409,
+   "2025": -0.385,
+   "2026": 1.342
+  }
+ },
+ "tested_rule": "Buy at the next open, sell at the close of the 10th session. The 2-ATR stop is shown for reference only: in the test it lowered results (+0.66% vs +1.03% a period).",
+ "per_capital": 100000.0,
+ "picks": [
+  {
+   "symbol": "INOXWIND",
+   "industry": "Construction",
+   "score_pct": 1.98,
+   "ref_close": 51.9,
+   "stop": 47.65,
+   "stop_pct": -8.19,
+   "use_stop": false,
+   "shares_per_lakh": 192,
+   "value_per_lakh": 9965,
+   "hold_sessions": 10,
+   "ret_20_pct": -21.0,
+   "rs_industry_20_pct": -20.3
+  },
+  {
+   "symbol": "KEC",
+   "industry": "Construction",
+   "score_pct": 1.5,
+   "ref_close": 283.75,
+   "stop": 266.09,
+   "stop_pct": -6.23,
+   "use_stop": false,
+   "shares_per_lakh": 35,
+   "value_per_lakh": 9931,
+   "hold_sessions": 10,
+   "ret_20_pct": -13.9,
+   "rs_industry_20_pct": -13.2
+  },
+  {
+   "symbol": "SYMBIOTEC",
+   "industry": "UNKNOWN",
+   "score_pct": 1.45,
+   "ref_close": 1525.2,
+   "stop": 1395.56,
+   "stop_pct": -8.5,
+   "use_stop": false,
+   "shares_per_lakh": 6,
+   "value_per_lakh": 9151,
+   "hold_sessions": 10,
+   "ret_20_pct": 20.0,
+   "rs_industry_20_pct": null
+  },
+  {
+   "symbol": "RAYMOND",
+   "industry": "Realty",
+   "score_pct": 1.16,
+   "ref_close": 1298.5,
+   "stop": 1182.09,
+   "stop_pct": -8.97,
+   "use_stop": false,
+   "shares_per_lakh": 7,
+   "value_per_lakh": 9090,
+   "hold_sessions": 10,
+   "ret_20_pct": 14.8,
+   "rs_industry_20_pct": 8.2
+  },
+  {
+   "symbol": "INOXGREEN",
+   "industry": "Construction",
+   "score_pct": 1.09,
+   "ref_close": 111.92,
+   "stop": 100.76,
+   "stop_pct": -9.97,
+   "use_stop": false,
+   "shares_per_lakh": 89,
+   "value_per_lakh": 9961,
+   "hold_sessions": 10,
+   "ret_20_pct": -7.1,
+   "rs_industry_20_pct": -6.4
+  },
+  {
+   "symbol": "SSWL",
+   "industry": "Services",
+   "score_pct": 1.06,
+   "ref_close": 439.95,
+   "stop": 378.53,
+   "stop_pct": -13.96,
+   "use_stop": false,
+   "shares_per_lakh": 22,
+   "value_per_lakh": 9679,
+   "hold_sessions": 10,
+   "ret_20_pct": -17.2,
+   "rs_industry_20_pct": -17.5
+  },
+  {
+   "symbol": "CUPID",
+   "industry": "Financial Services",
+   "score_pct": 0.99,
+   "ref_close": 439.9,
+   "stop": 407.84,
+   "stop_pct": -7.29,
+   "use_stop": false,
+   "shares_per_lakh": 22,
+   "value_per_lakh": 9678,
+   "hold_sessions": 10,
+   "ret_20_pct": 28.9,
+   "rs_industry_20_pct": 26.2
+  },
+  {
+   "symbol": "EQUITASBNK",
+   "industry": "Capital Goods",
+   "score_pct": 0.93,
+   "ref_close": 49.98,
+   "stop": 45.65,
+   "stop_pct": -8.67,
+   "use_stop": false,
+   "shares_per_lakh": 200,
+   "value_per_lakh": 9996,
+   "hold_sessions": 10,
+   "ret_20_pct": -8.8,
+   "rs_industry_20_pct": -9.9
+  },
+  {
+   "symbol": "INDOMIM",
+   "industry": "UNKNOWN",
+   "score_pct": 0.92,
+   "ref_close": 1389.2,
+   "stop": 1262.73,
+   "stop_pct": -9.1,
+   "use_stop": false,
+   "shares_per_lakh": 7,
+   "value_per_lakh": 9724,
+   "hold_sessions": 10,
+   "ret_20_pct": 9.4,
+   "rs_industry_20_pct": null
+  },
+  {
+   "symbol": "EMCURE",
+   "industry": "Healthcare",
+   "score_pct": 0.92,
+   "ref_close": 2210.6,
+   "stop": 2085.39,
+   "stop_pct": -5.66,
+   "use_stop": false,
+   "shares_per_lakh": 4,
+   "value_per_lakh": 8842,
+   "hold_sessions": 10,
+   "ret_20_pct": -1.5,
+   "rs_industry_20_pct": -7.7
+  }
+ ],
+ "rules_today": {
+  "sector_leaders": [
+   "ICIL"
+  ],
+  "results_jump": []
+ },
+ "universe": 494
+}
