@@ -796,9 +796,12 @@ function renderRJ5() {
     ["Worst fall", sgn(S.max_drawdown), "dn", "from a peak, trades in date order"],
     ["Stopped out", S.stopped, "", Math.round(S.stopped / S.trades * 100) + "% of trades hit the 7% stop"],
     ["Verdict", esc(S.verdict), "sm", "t " + S.t + ", needs " + S.hurdle + " to count as proven"]];
-  let h = `<h2>Backtest · Results jump 5d<span class="sub">${fdl(B.from)} – ${fdl(B.to)} · ${S.stocks} stocks · 7% stop-loss · ₹50,000 a trade · after charges</span></h2>${ixSeg()}
+  let h = `<h2>Backtest · Results jump 5d<span class="sub">${fdl(B.from)} – ${fdl(B.to)} · ${S.stocks} stocks up to ₹${(B.price_max || 1000).toLocaleString("en-IN")} · 7% stop-loss · ₹50,000 a trade · after charges</span></h2>${ixSeg()}
     <div class="kpis bt-kpis">` + k.map(([l, v, c, s2]) => `<div class="card kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div><div class="s">${esc(s2)}</div></div>`).join("") + `</div>
     <p class="muted" style="font-size:13px">${esc(B.method)}</p>
+    <h2>Price limit<span class="sub">every results-jump trade with the 7% stop, split by the stock's real price on the results day</span></h2>
+    <div class="list"><table class="fit"><caption class="sr">Trades by stock price</caption><thead><tr><th scope="col">Price</th><th scope="col" class="r">Trades</th><th scope="col" class="r">Win %</th><th scope="col" class="r">Avg</th><th scope="col" class="r">Net P&L</th></tr></thead><tbody>${
+      (B.prices || []).map(c => `<tr><td${c.name.includes("used") ? ' style="font-weight:800"' : ""}>${esc(c.name)}</td><td class="r">${c.trades}</td><td class="r">${c.win_pct}%</td><td class="r ${cl(c.avg)}">${sgn(c.avg)}</td><td class="r ${cl(c.net)}">${sgn(c.net)}</td></tr>`).join("")}</tbody></table></div>
     <h2>Stop-loss choices<span class="sub">the same ${S.trades} trades · every stop lowered the total; 7% is kept to cap the loss on one trade</span></h2>
     <div class="list" style="overflow-x:auto"><table><caption class="sr">The same trades with different stop-losses</caption><thead><tr><th scope="col">Stop-loss</th><th scope="col" class="r">Net P&L</th><th scope="col" class="r">Win %</th><th scope="col" class="r">Stopped</th><th scope="col" class="r">Worst trade</th><th scope="col" class="r">2025</th></tr></thead><tbody>${
       (B.compare || []).map(c => `<tr><td${c.name.includes("used") ? ' style="font-weight:800"' : ""}>${esc(c.name)}</td><td class="r ${cl(c.net)}">${sgn(c.net)}</td><td class="r">${c.win_pct}%</td><td class="r">${c.stopped_pct}%</td><td class="r dn">${sgn(c.worst)}</td><td class="r ${cl(c.y2025)}">${sgn(c.y2025)}</td></tr>`).join("")}</tbody></table></div>
@@ -1488,7 +1491,7 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
     why("Promising, not proven.", "On 2017–2026 data it averaged +0.81% a trade after charges and beat random picks, but its t of 2.09 is below the 2.89 bar, and a few big winners made all the profit. This paper trade on real prices is the test.")
     + (rb || `<div class="empty">No open results-jump trades. The rule fires in results season, about 75 times a year.</div>`));
   const [n5, b5] = multi("results5", "Results day ");
-  sec("results5", "Results jump · 5 days", "the same results-day picks · buy 9:30 next day · sell after 5 sessions · stop-loss 7% below the buy price · ₹50,000 each · paper test", n5,
+  sec("results5", "Results jump · 5 days", "the same results-day picks · buy 9:30 next day · sell after 5 sessions · stocks up to ₹1,000 · stop-loss 7% below the buy price · ₹50,000 each · paper test", n5,
     why("Promising, not proven.", "On 2017–2026 data the 5-day hold averaged +0.62% a trade after charges (806 trades, 8 of 10 years positive) and beat random picks, but its t of 2.11 is below the 3.10 bar, and a few big winners made most of the profit. This paper trade on real prices is the test.")
     + (b5 || `<div class="empty">No open 5-day results-jump trades. The rule fires in results season.</div>`));
   const [nm, mb] = multi("momentum", "Picked ");
