@@ -83,6 +83,9 @@ INDEXES = {
 }
 
 
+# CAUTION days (backtest 2023-25, RBI policy at 10:00: 75 trades, win 51% vs 57%, avg +Rs 10 vs +Rs 308, t -0.65; on
+# 4 Dec 2026 all 5 entries at 10:02-10:04 lost). A warning on the cards only, not a SKIP rule. Add new MPC dates here.
+EVENTS = {"2026-12-04": "RBI policy day (10:00)", "2027-02-05": "RBI policy day (10:00)"}
 MAX_TAKE = 3   # only the day's first 3 entries are taken (backtest Dec 2024-Nov 2026: worst day -Rs 68k -> -Rs 20k)
 
 
@@ -249,6 +252,7 @@ def run(day=None, log=print, index="NIFTY"):
     doc.update(range_high=round(hi, 2), range_low=round(lo, 2), step=ix["step"],
                index_last=round(idx[-1][4], 2), index_last_at=(idx[-1][0] + dt.timedelta(minutes=1)).strftime("%H:%M"))
     sig = None
+    poke = {}                                    # first minute the price traded past an edge without closing past it
     near = []                                    # "be ready": first minute within NEAR of each edge, before any entry
     for i, b in enumerate(idx):
         if b[0].time() < RANGE_END:
@@ -262,7 +266,16 @@ def run(day=None, log=print, index="NIFTY"):
         if b[4] > hi or b[4] < lo:
             sig = (i + 1, "CE" if b[4] > hi else "PE", b[0])
             break
+        for k, past in (("high", b[2] > hi), ("low", b[3] < lo)):
+            if past and k not in poke:
+                poke[k] = (b[0] + dt.timedelta(minutes=1)).strftime("%H:%M")
     doc["near"] = near
+    # backtest 2023-26: a breakout after a failed poke past the OTHER edge averaged -Rs 43 vs +Rs 311 (108 trades, t -1.19)
+    doc["poke"] = poke
+    warn = [EVENTS[str(day)]] if str(day) in EVENTS else []
+    if sig and poke.get("low" if sig[1] == "CE" else "high"):
+        warn.append("Already broke the other side at %s (fake-out risk)" % poke["low" if sig[1] == "CE" else "high"])
+    doc["warn"] = warn
     doc["slots_used"] = slots_used(day, index)
     if sig is None:
         done = day < now.date() or now.time() >= dt.time(13, 1)   # a past day is always finished

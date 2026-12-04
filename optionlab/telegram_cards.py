@@ -38,6 +38,14 @@ def px(x):
     return "₹" + format(x, ",.2f")
 
 
+def cautions(doc, before):
+    """Caution lines (not proven SKIP rules): event days, and a fake-out poke past the other edge."""
+    out = list(doc.get("warn") or [])
+    if before and not out and doc.get("poke"):
+        out += ["Price already poked past the range %s at %s" % kv for kv in doc["poke"].items()]
+    return ["CAUTION: " + w for w in out]
+
+
 def checks(doc, before):
     """One line of pre-entry checks. Proven: breakout volume on the indices, and the 3-a-day limit. Range: information."""
     out = []
@@ -157,7 +165,7 @@ def _card(event, doc, foot):
         last, step = doc["index_last"], doc.get("step") or 50
         c = Card(AMBER, "%s · %s · NEAR RANGE %s" % (name, doc.get("index_last_at", ""), "HIGH" if up else "LOW"),
                  "BE READY %s %s SIDE" % ("▲" if up else "▼", "CALL" if up else "PUT"),
-                 "Not entered yet: a 1-minute close %s %s takes the trade" % ("above" if up else "below", format(edge, ",.2f")), h=H + 60)
+                 "Not entered yet: a 1-minute close %s %s takes the trade" % ("above" if up else "below", format(edge, ",.2f")), h=H + 60 + 46 * len(cautions(doc, True)))
         c.doc = doc
         c.boxes([("%s now" % name, format(last, ",.2f"), TEXT),
                  ("Range %s" % ("high" if up else "low"), format(edge, ",.2f"), LGREEN if up else LRED),
@@ -165,6 +173,8 @@ def _card(event, doc, foot):
                  ("If it breaks", "BUY %d %s" % (round(edge / step) * step, "CE" if up else "PE"), LGREEN if up else LRED)])
         c.line("BEFORE ENTRY CHECKS", MUTED, 24, True)
         c.line(checks(doc, True), AMBER, 28, True)
+        for w in cautions(doc, True):
+            c.line(w, LRED, 28, True)
         return c.png(foot)
     if event == "no trade":
         c = Card(GREY, "%s · %s" % (name, day), "NO TRADE TODAY", None)
@@ -179,7 +189,7 @@ def _card(event, doc, foot):
                             else "ENTRY TAKEN", day, doc["entry_at"][11:]),
                  "BUY %s %s" % ("▲" if call else "▼", doc["symbol"]),
                  ("%s option · expiry %s · 1 lot = %d qty" % ("Call" if call else "Put", doc["expiry"], lot)) if doc.get("public") else
-                 "%s breakout · expiry %s · 1 lot = %d qty" % ("Upside" if call else "Downside", doc["expiry"], lot), h=H + 60)
+                 "%s breakout · expiry %s · 1 lot = %d qty" % ("Upside" if call else "Downside", doc["expiry"], lot), h=H + 60 + 46 * len(cautions(doc, False)))
         c.doc = doc
         c.boxes([("Entry price", px(doc["entry"]), TEXT),
                  ("Stop-loss (sell below)", _sl(doc), LRED),
@@ -190,6 +200,8 @@ def _card(event, doc, foot):
         if doc.get("targets"):
             c.line("Targets  T1 %s · T2 %s · T3 %s" % tuple(px(v) for v in doc["targets"]), LGREEN, 30, True)
         c.line(checks(doc, False), AMBER, 28, True)
+        for w in cautions(doc, False):
+            c.line(w, LRED, 28, True)
         return c.png(foot)
     if event == "status":
         g = doc["gross"]

@@ -86,7 +86,7 @@ def collect():
                 with open(p, encoding="utf-8") as fh:
                     o = json.load(fh)
                 option_day[ix] = {"day": o.get("day"), "status": o.get("status"), "near": o.get("near") or [],
-                                  "priority": bool(o.get("priority"))}
+                                  "priority": bool(o.get("priority")), "warn": o.get("warn") or []}
     except Exception:          # noqa: BLE001
         pass
     sw, it = _latest("swing-"), _latest("intraday-")
@@ -1111,7 +1111,7 @@ function liveBoard() {
     pri: x => (((D.option_day || {})[x.ix] || {}).priority ? 0 : 1)}[BSORT];
   if (key) items.sort((a, b) => { const p = key(a), q = key(b); return typeof p === "string" ? p.localeCompare(q) : p - q; });
   const PRI = `<span class="pill p-gold" title="Priority today">★ Priority</span>`;
-  const pri = ix => ((D.option_day || {})[ix] || {}).priority ? PRI : "";
+  const pri = ix => { const o = (D.option_day || {})[ix] || {}; return (o.priority ? PRI : "") + ((o.warn || []).length ? `<span class="pill p-warn" title="${esc(o.warn.join(" · "))}">⚠ Caution</span>` : ""); };
   const pill = ({ix, t, v}) => !t ? (STARTS[ix] && STARTS[ix] > (D.last_session || "") ? `<span class="pill p-info">Starts ${esc(fd(STARTS[ix]))}</span>` : `<span class="pill p-mute">Watching</span>`)
     : t.status === "open" ? `<span class="pill p-warn">Open</span>` : `<span class="pill ${v > 0 ? "p-up" : "p-dn"}">${v > 0 ? "Won" : "Lost"}</span>`;
   const tg = t => t && t.targets ? [1, 2, 3].map(k => (t.target_hits || []).some(x => x.t === k) ? `<b class="up">T${k}✓</b>` : `T${k}`).join(" ") : "";

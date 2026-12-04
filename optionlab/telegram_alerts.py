@@ -200,6 +200,8 @@ def messages(doc, sent):
         out = [(e, ("✅ TAKE (one of today's first 3)\n" if doc["take"] else "⛔ SKIP: low volume on the breakout\n"
                     if doc.get("vol_ok") is False else "⛔ SKIP: 3 trades already taken today\n") + t)
                if e == "entry" else (e, t) for e, t in out]
+    if doc.get("warn"):
+        out = [(e, "⚠️ CAUTION: " + " · ".join(doc["warn"]) + "\n" + t) if e in ("near_high", "near_low", "entry") else (e, t) for e, t in out]
     if doc.get("priority"):
         out = [(e, "⭐ PRIORITY today\n" + t) if e in ("range", "near_high", "near_low", "entry") else (e, t) for e, t in out]
     return out
