@@ -28,6 +28,24 @@ def _send(text):
     return send(text)
 
 
+def pick_text(picks, head="📈 RESULTS JUMP · 5-day swing (paper, unproven)"):
+    return (head + "\nBuy at 9:30 next session, hold 5 sessions, no stop-loss, ₹50,000 each:\n" + "\n".join(
+        "• %s (results day %+.1f%%, close %s)" % (x["symbol"], x["result_ret"] * 100, format(x["ref_close"], ",.2f")) for x in picks) + FOOT)
+
+
+def sample(log=print):
+    """Three SAMPLE messages (new picks, bought, sold) with made-up stocks, through the real alert code."""
+    picks = [{"symbol": "SAMPLE1", "ref_close": 512.3, "result_ret": 0.061}, {"symbol": "SAMPLE2", "ref_close": 88.1, "result_ret": 0.045}]
+    ok = _send(pick_text(picks, "🧪 SAMPLE · 📈 RESULTS JUMP · 5-day swing (paper, unproven)"))
+    t = lambda sym, **k: dict({"symbol": sym, "kind": "results5", "status": "open", "qty": 0, "net": 0.0}, **k)
+    alerts({"last_session": "SAMPLE (next session)", "trades": [
+        t("SAMPLE1", entry_date="SAMPLE (next session)", entry=518.4, qty=96), t("SAMPLE2", entry_date="SAMPLE (next session)", entry=89.05, qty=561)]}, log)
+    alerts({"last_session": "SAMPLE (5 sessions later)", "trades": [
+        t("SAMPLE1", status="closed", exit_date="SAMPLE (5 sessions later)", exit=541.2, net=2047.5),
+        t("SAMPLE2", status="closed", exit_date="SAMPLE (5 sessions later)", exit=86.4, net=-1612.3)]}, log)
+    log("sample results-jump alerts %s" % ("sent" if ok else "NOT sent (no Telegram secrets here)"))
+
+
 def alerts(book, log=print):
     """Evening Telegram note for the 5-day trades that were entered or closed in the book's last session."""
     day = book.get("last_session")
@@ -64,12 +82,16 @@ def run(con, log=print):
     doc5 = dict(doc, rule=sp["name"] + ", 5-session hold", spec="results_jump_5", picks=[dict(x, hold_sessions=HOLD5) for x in picks])
     p5 = os.path.join(PICKS, "rjump5-%s.json" % last)
     if picks and not os.path.exists(p5):        # first write of this session: alert the new picks once
-        _send("📈 RESULTS JUMP · 5-day swing (paper, unproven)\nBuy at 9:30 next session, hold 5 sessions, no stop-loss, "
-              "₹50,000 each:\n" + "\n".join("• %s (results day %+.1f%%, close %s)" % (
-                  x["symbol"], x["result_ret"] * 100, format(x["ref_close"], ",.2f")) for x in picks) + FOOT)
+        _send(pick_text(picks))
     with open(p5 + ".tmp", "w", encoding="utf-8") as fh:
         json.dump(doc5, fh, indent=1)
     os.replace(p5 + ".tmp", p5)
     log("results jump: %d pick(s) after %s%s" % (len(picks), last,
                                                  (": " + ", ".join(x["symbol"] for x in picks)) if picks else ""))
     return doc
+
+
+if __name__ == "__main__":
+    import sys
+    if "--sample" in sys.argv:
+        sample()
