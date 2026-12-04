@@ -19,6 +19,7 @@ import pandas as pd
 from warehouse import config
 
 HOLD, STOP, PRICE_MAX = 5, 0.07, 1000
+HEAD = "🎯 ONE STOCK A DAY · 5-day swing (paper, unproven)"
 PICKS = os.path.join(config.DATA, "picks")
 MODEL = os.path.join(config.DATA, "models", "swing", "model-h5.txt")
 
@@ -51,6 +52,8 @@ def run(con, log=print):
     doc = {"session": str(last), "rule": "One stock a day: top 5-day ranker score, up to Rs 1,000, 7% stop, 5 sessions", "picks": picks}
     os.makedirs(PICKS, exist_ok=True)
     p = os.path.join(PICKS, "oneaday-%s.json" % last)
+    if picks and not os.path.exists(p):         # first write of this session: send the new pick once
+        _send(pick_text(picks[0], last))
     with open(p + ".tmp", "w", encoding="utf-8") as fh:
         json.dump(doc, fh, indent=1)
     os.replace(p + ".tmp", p)
@@ -58,11 +61,28 @@ def run(con, log=print):
     return doc
 
 
+def _send(text):
+    from optionlab.telegram_alerts import send
+    return send(text)
+
+
+def pick_text(x, session):
+    return ("%s\nPicked after the close of %s. Buy at 9:30 next session, stop-loss 7%% below your buy price, sell after 5 sessions, ₹50,000:"
+            "\n• %s (%s, close ₹%s)\nPaper trade. Not investment advice.") % (HEAD, session, x["symbol"], x.get("industry") or "-", format(x["ref_close"], ",.2f"))
+
+
+def alerts(book, log=print):
+    """Evening BOUGHT / SOLD note for the one-a-day trades (same format as the results-jump 5-day alerts)."""
+    from papertrade import results_jump
+    return results_jump.alerts(book, log, kind="oneaday", head=HEAD.replace(", unproven", ""))
+
+
 def _self_check():
     day = pd.DataFrame({"sym_id": ["A", "B", "C", "D"], "pred": [0.9, 0.8, 0.7, 0.1], "close": [1500, 400, 300, 50],
                         "ret_1": [0, -0.05, 0, 0], "body_1": [0, 0, 0, 0], "upper_wick_1": [0, 0, 0, 0], "ret_5": [0, 0, 0, 0]})
     assert choose(day).sym_id == "C"          # A too dear, B fell 5% (avoid), C next best
     assert choose(day[day.sym_id == "A"]) is None
+    assert "SSWL" in pick_text({"symbol": "SSWL", "industry": "Services", "ref_close": 548.4}, "2026-11-19")
 
 
 if __name__ == "__main__":

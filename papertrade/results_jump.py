@@ -49,22 +49,22 @@ def sample(log=print):
     log("sample results-jump alerts %s" % ("sent" if ok else "NOT sent (no Telegram secrets here)"))
 
 
-def alerts(book, log=print):
-    """Evening Telegram note for the 5-day trades that were entered or closed in the book's last session."""
+def alerts(book, log=print, kind="results5", head="📈 RESULTS JUMP · 5-day swing (paper)"):
+    """Evening Telegram note for the 5-day trades of `kind` that were entered or closed in the book's last session."""
     day = book.get("last_session")
-    ts = [t for t in book.get("trades", []) if t["kind"] == "results5"]
+    ts = [t for t in book.get("trades", []) if t["kind"] == kind]
     ins = [t for t in ts if t.get("entry_date") == day]
     outs = [t for t in ts if t["status"] == "closed" and t.get("exit_date") == day]
     if not (ins or outs):
         return 0
-    lines = ["📈 RESULTS JUMP · 5-day swing (paper) · %s" % day]
+    lines = ["%s · %s" % (head, day)]
     lines += ["BOUGHT %s at %s (9:30), %d sh, SL %s, sell after 5 sessions" % (
         t["symbol"], format(t["entry"], ",.2f"), t["qty"], format(t["sl"], ",.2f") if t.get("sl") else "none") for t in ins]
     lines += ["SOLD %s at %s%s · P&L %s₹%s after charges" % (
         t["symbol"], format(t["exit"], ",.2f"), " (stop-loss hit)" if str(t.get("exit_reason", "")).startswith(("SL", "entered below")) else "",
         "+" if t["net"] >= 0 else "−", format(abs(round(t["net"])), ",")) for t in outs]
     ok = _send("\n".join(lines) + FOOT)
-    log("results jump 5-day alerts: %d in, %d out%s" % (len(ins), len(outs), "" if ok else " (not sent)"))
+    log("%s alerts: %d in, %d out%s" % (kind, len(ins), len(outs), "" if ok else " (not sent)"))
     return len(ins) + len(outs)
 
 
