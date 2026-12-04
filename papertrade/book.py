@@ -138,8 +138,8 @@ def swing_trades(con, pattern="swing-*.json", kind="swing", tag="S"):
             else:
                 o0, low1, etime = float(bars[0][1]), float(bars[0][3]), "09:15"
             qty = int(STAKE // o0)
-            if p.get("stop_pct"):                 # stop set from the actual buy price (results jump 5-day: 7% below)
-                t["sl"] = round(o0 * (1 - float(p["stop_pct"])), 2)
+            if p.get("sl_frac"):                  # stop set from the actual buy price (results jump 5-day: 0.07 = 7% below)
+                t["sl"] = round(o0 * (1 - float(p["sl_frac"])), 2)
             t.update(entry_date=str(d0), entry=round(o0, 2), qty=qty, status="open", entry_at="%s %s" % (d0, etime),
                      entry_low=round(float(low1), 2))
             prev_val, sl = 0.0, (t["sl"] if t["sl"] is not None else float("-inf"))

@@ -84,7 +84,7 @@ def run(con, log=print):
     with open(p + ".tmp", "w", encoding="utf-8") as fh:
         json.dump(doc, fh, indent=1)
     os.replace(p + ".tmp", p)
-    doc5 = dict(doc, rule=sp["name"] + ", 5-session hold", spec="results_jump_5", picks=[dict(x, hold_sessions=HOLD5, stop_pct=STOP5) for x in picks if x["ref_close"] <= PRICE_MAX])
+    doc5 = dict(doc, rule=sp["name"] + ", 5-session hold", spec="results_jump_5", picks=[dict(x, hold_sessions=HOLD5, sl_frac=STOP5) for x in picks if x["ref_close"] <= PRICE_MAX])
     p5 = os.path.join(PICKS, "rjump5-%s.json" % last)
     if doc5["picks"] and not os.path.exists(p5):        # first write of this session: alert the new picks once
         _send(pick_text(doc5["picks"]))
