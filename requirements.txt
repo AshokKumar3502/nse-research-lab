@@ -5,3 +5,4 @@ lightgbm>=4.0
 scikit-learn>=1.3
 pytest>=8
 pillow>=10.1
+imageio-ffmpeg==0.8.2   # ffmpeg for the daily reel via pip (the apt install took 42 min on 4 Dec and delayed live alerts)
