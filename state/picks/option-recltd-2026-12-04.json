@@ -1,0 +1,86 @@
+{
+ "day": "2026-12-04",
+ "index": "RECLTD",
+ "status": "open",
+ "updated": "10:14",
+ "rule": "RECLTD 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
+ "range_width": 1.5002,
+ "wide_ratio": 1.303,
+ "priority": true,
+ "range_high": 296.8,
+ "range_low": 292.4,
+ "step": 5,
+ "index_last": 293.2,
+ "index_last_at": "10:14",
+ "near": [],
+ "slots_used": 3,
+ "side": "PE",
+ "strike": 290,
+ "expiry": "2026-12-29",
+ "symbol": "RECLTD 290 PE",
+ "lot": 1575,
+ "key": "NSE_FO|144090",
+ "signal_at": "2026-12-04 10:03",
+ "entry_at": "2026-12-04 10:04",
+ "entry": 6.75,
+ "sl_index": 296.8,
+ "sl_option": 5.7,
+ "vol_ratio": 6.85,
+ "vol_ok": null,
+ "take": false,
+ "last": 6.4,
+ "last_at": "2026-12-04 10:14",
+ "targets": [
+  7.43,
+  8.1,
+  8.78
+ ],
+ "target_hits": [],
+ "opt_high": 7.35,
+ "opt_high_at": "10:05",
+ "path": [
+  [
+   "10:04",
+   7.15
+  ],
+  [
+   "10:05",
+   7.35
+  ],
+  [
+   "10:06",
+   6.75
+  ],
+  [
+   "10:07",
+   6.5
+  ],
+  [
+   "10:08",
+   6.65
+  ],
+  [
+   "10:09",
+   6.65
+  ],
+  [
+   "10:10",
+   6.2
+  ],
+  [
+   "10:11",
+   6.25
+  ],
+  [
+   "10:12",
+   6.35
+  ],
+  [
+   "10:13",
+   6.4
+  ]
+ ],
+ "gross": -551.25,
+ "charges": 0.0,
+ "net": -551.25
+}

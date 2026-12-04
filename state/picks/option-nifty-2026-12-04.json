@@ -1,0 +1,97 @@
+{
+ "day": "2026-12-04",
+ "index": "NIFTY",
+ "status": "open",
+ "updated": "10:14",
+ "rule": "NIFTY 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
+ "range_width": 0.5169,
+ "wide_ratio": 0.987,
+ "priority": false,
+ "range_high": 25699.6,
+ "range_low": 25567.3,
+ "step": 50,
+ "index_last": 25670.85,
+ "index_last_at": "10:14",
+ "near": [],
+ "slots_used": 0,
+ "side": "PE",
+ "strike": 25550,
+ "expiry": "2026-12-08",
+ "symbol": "NIFTY 25550 PE",
+ "lot": 65,
+ "key": "NSE_FO|42744",
+ "signal_at": "2026-12-04 10:03",
+ "entry_at": "2026-12-04 10:04",
+ "entry": 167.25,
+ "sl_index": 25699.6,
+ "sl_option": 82.65,
+ "vol_ratio": 4.65,
+ "vol_ok": true,
+ "take": true,
+ "last": 105.05,
+ "last_at": "2026-12-04 10:14",
+ "targets": [
+  183.98,
+  200.7,
+  217.43
+ ],
+ "target_hits": [
+  {
+   "t": 1,
+   "at": "10:04",
+   "price": 183.98
+  },
+  {
+   "t": 2,
+   "at": "10:05",
+   "price": 200.7
+  }
+ ],
+ "opt_high": 204.95,
+ "opt_high_at": "10:05",
+ "path": [
+  [
+   "10:04",
+   171.55
+  ],
+  [
+   "10:05",
+   192.05
+  ],
+  [
+   "10:06",
+   137.9
+  ],
+  [
+   "10:07",
+   120.4
+  ],
+  [
+   "10:08",
+   129.55
+  ],
+  [
+   "10:09",
+   104.65
+  ],
+  [
+   "10:10",
+   107.6
+  ],
+  [
+   "10:11",
+   122.95
+  ],
+  [
+   "10:12",
+   111.3
+  ],
+  [
+   "10:13",
+   105.05
+  ]
+ ],
+ "gross": -4043.0,
+ "charges": 0.0,
+ "net": -4043.0
+}

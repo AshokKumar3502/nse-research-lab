@@ -1,0 +1,92 @@
+{
+ "day": "2026-12-04",
+ "index": "SENSEX",
+ "status": "open",
+ "updated": "10:14",
+ "rule": "SENSEX 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
+ "range_width": 0.497,
+ "wide_ratio": 0.985,
+ "priority": false,
+ "range_high": 83705.13,
+ "range_low": 83290.75,
+ "step": 100,
+ "index_last": 83673.85,
+ "index_last_at": "10:14",
+ "near": [],
+ "slots_used": 1,
+ "side": "PE",
+ "strike": 83200,
+ "expiry": "2026-12-10",
+ "symbol": "SENSEX 83200 PE",
+ "lot": 20,
+ "key": "BSE_FO|822652",
+ "signal_at": "2026-12-04 10:03",
+ "entry_at": "2026-12-04 10:04",
+ "entry": 702.0,
+ "sl_index": 83705.13,
+ "sl_option": 454.55,
+ "vol_ratio": 4.65,
+ "vol_ok": true,
+ "take": true,
+ "last": 477.8,
+ "last_at": "2026-12-04 10:14",
+ "targets": [
+  772.2,
+  842.4,
+  912.6
+ ],
+ "target_hits": [
+  {
+   "t": 1,
+   "at": "10:05",
+   "price": 772.2
+  }
+ ],
+ "opt_high": 819.05,
+ "opt_high_at": "10:05",
+ "path": [
+  [
+   "10:04",
+   718.85
+  ],
+  [
+   "10:05",
+   781.1
+  ],
+  [
+   "10:06",
+   598.4
+  ],
+  [
+   "10:07",
+   539.65
+  ],
+  [
+   "10:08",
+   564.65
+  ],
+  [
+   "10:09",
+   477.25
+  ],
+  [
+   "10:10",
+   487.95
+  ],
+  [
+   "10:11",
+   540.55
+  ],
+  [
+   "10:12",
+   496.2
+  ],
+  [
+   "10:13",
+   477.8
+  ]
+ ],
+ "gross": -4484.0,
+ "charges": 0.0,
+ "net": -4484.0
+}
