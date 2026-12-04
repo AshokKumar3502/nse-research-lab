@@ -619,7 +619,6 @@ function show(v) {
   if (v === "highs") loadHighs();
   if (v === "compare") loadCompare();
   if (v === "reels") loadReels();
-  if (v === "today") loadCrude();
   window.scrollTo(0, 0);
 }
 // ---------- MCX crude oil paper trial (unproven): data/crude.json, refreshed hourly by its own job
