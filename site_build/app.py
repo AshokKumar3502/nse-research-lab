@@ -1482,7 +1482,7 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
     return [ts.length, ts.length ? `<div class="list">` + ts.map(t => {
       const m = (t.marks || []).slice(-1)[0] || {}, v = t.status === "open" ? t.gross : 0;
       const det = t.status === "pending" ? label + esc(fdl(t.signal_date)) + " · buy at 9:30 next session"
-        : "In " + esc(when(t.entry_at || t.entry_date)) + " " + inr(t.entry) + " → now " + inr(t.last) + " · day " + (m.session || 1) + " of " + t.hold + " · " + t.qty + " sh";
+        : "In " + esc(when(t.entry_at || t.entry_date)) + " " + inr(t.entry) + " → now " + inr(t.last) + " · day " + (m.session || 1) + " of " + t.hold + " · " + t.qty + " sh" + (t.sl != null ? " · SL " + inr(t.sl) : "");
       return `<div class="li"><div><b>${esc(t.symbol)}</b><div class="d">${det}</div></div><span class="r ${cl(v)}">${t.status === "pending" ? `<span class="pill p-info">pending</span>` : sgn(v)}</span></div>`;
     }).join("") + `</div>` : null];
   };
@@ -1492,7 +1492,7 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
     + (rb || `<div class="empty">No open results-jump trades. The rule fires in results season, about 75 times a year.</div>`));
   const [n5, b5] = multi("results5", "Results day ");
   sec("results5", "Results jump · 5 days", "the same results-day picks · buy 9:30 next day · sell after 5 sessions · stocks up to ₹1,000 · stop-loss 7% below the buy price · ₹50,000 each · paper test", n5,
-    why("Promising, not proven.", "On 2017–2026 data the 5-day hold averaged +0.62% a trade after charges (806 trades, 8 of 10 years positive) and beat random picks, but its t of 2.11 is below the 3.10 bar, and a few big winners made most of the profit. This paper trade on real prices is the test.")
+    why("Promising, not proven.", "2017–2026 backtest with the ₹1,000 limit and 7% stop: 509 trades, +₹1,47,223 (+₹289 a trade), 47% won, 7 of 10 years positive, but 2025 lost ₹24,368 and its t of 1.80 is below the 3.10 bar. This paper trade on real prices is the test.")
     + (b5 || `<div class="empty">No open 5-day results-jump trades. The rule fires in results season.</div>`));
   const [nd, db] = multi("oneaday", "Picked ");
   sec("oneaday", "One stock a day · 5 days", "the 5-day ranker's top stock up to ₹1,000 · buy 9:30 next day · sell after 5 sessions · stop-loss 7% below the buy price · ₹50,000 each · paper test", nd,
@@ -1511,7 +1511,8 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
         <div class="d">In ${esc(tm(t.entry_at))} ${inr(t.entry)} → ${t.status === "closed" ? "out" : "now"} ${esc(tm(t.last_at))} ${inr(t.last)}${t.exit_reason ? " · " + esc(t.exit_reason) : ""}</div></div>
         <span class="r ${cl(v)}">${sgn(v)}${t.status === "open" ? ` <span class="pill p-warn">open</span>` : ""}</span></div>`;
     }).join("") + `</div>` : `<div class="empty">No option trades yet.</div>`});
-  secs.splice(0, secs.length, ...keep);
+  // the two 5-day stock paper tests stay on Today as the daily watch list (pending = buy at 9:30, open = day x of 5)
+  secs.splice(0, secs.length, ...keep, ...["oneaday", "results5"].map(id => secs.find(s => s.id === id)).filter(Boolean));
   h += `<nav class="jump" aria-label="Jump to a strategy">` + secs.map(s => `<button type="button" data-jump="${s.id}">${s.title} <span class="n">${s.count}</span></button>`).join("") + `</nav>`;
   h += secs.map(s => {
     const open = !COLLAPSED.has(s.id);
