@@ -619,7 +619,30 @@ function show(v) {
   if (v === "highs") loadHighs();
   if (v === "compare") loadCompare();
   if (v === "reels") loadReels();
+  if (v === "today") loadCrude();
   window.scrollTo(0, 0);
+}
+// ---------- MCX crude oil paper trial (unproven): data/crude.json, refreshed hourly by its own job
+async function loadCrude() {
+  const url = location.hostname.endsWith(".github.io")
+    ? "https://raw.githubusercontent.com/" + location.hostname.split(".")[0] + "/" + location.pathname.split("/")[1] + "/main/docs/data/crude.json"
+    : "data/crude.json";
+  let C;
+  try { const r = await fetch(url + "?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) return; C = await r.json(); } catch (e) { return; }
+  const box = $("#v-today");
+  let el = $("#crude");
+  if (!el) { el = document.createElement("div"); el.id = "crude"; }
+  box.appendChild(el);
+  const days = Object.entries(C.days || {}).sort((a, b) => a[0] < b[0] ? 1 : -1), S = C.summary || {};
+  const [d0, t0] = days[0] || [null, {trades: []}];
+  const row = t => `<div class="row" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)">
+      <span><span class="pill ${t.dir > 0 ? "p-up" : "p-dn"}">${esc(t.side)}</span> ${inr(t.entry)} at ${tm(t.entry_at)}${t.exit != null ? " → " + inr(t.exit) + " at " + tm(t.exit_at) + " · " + esc(t.why) : " · open"}</span>
+      <b class="${cl(t.pnl)}">${sgn(t.pnl)}</b></div>`;
+  el.innerHTML = `<h2>Crude oil · paper trial<span class="sub">UNPROVEN · ${esc(C.rule || "")} · 1 lot CRUDEOIL (100 bbl) after charges · not investment advice</span></h2>
+    <div class="kpis"><div class="card kpi"><div class="l">${d0 ? fdl(d0) : "–"}${t0.settled ? "" : " · live"}</div><div class="v ${cl((t0.trades || []).reduce((a, t) => a + t.pnl, 0))}">${sgn((t0.trades || []).reduce((a, t) => a + t.pnl, 0))}</div><div class="s">${(t0.trades || []).length} trade(s) · last ${inr(t0.last)} at ${tm(t0.last_at)}</div></div>
+      <div class="card kpi"><div class="l">Since the trial began</div><div class="v ${cl(S.net)}">${sgn(S.net)}</div><div class="s">${S.trades || 0} closed · ${S.wins || 0} won</div></div></div>
+    <div class="card">${(t0.contract || {}).symbol ? `<div class="s" style="color:var(--muted)">${esc(t0.contract.symbol)}</div>` : ""}${(t0.trades || []).map(row).join("") || `<div class="s" style="color:var(--muted);padding-top:6px">No EMA cross yet in this session.</div>`}
+      ${days.slice(1, 8).filter(([, x]) => x.trades.length).map(([d, x]) => `<div style="margin-top:8px;color:var(--muted)">${fd(d)}</div>` + x.trades.map(row).join("")).join("")}</div>`;
 }
 document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => show(b.dataset.v));
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));

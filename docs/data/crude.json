@@ -1,0 +1,104 @@
+{
+ "days": {
+  "2026-11-30": {
+   "contract": {
+    "key": "MCX_FO|576264",
+    "symbol": "CRUDEOIL FUT 18 DEC 26",
+    "expiry": "2026-12-18",
+    "lot": 100
+   },
+   "trades": [],
+   "last": 7707.0,
+   "last_at": "2026-11-30T23:00:00",
+   "settled": true
+  },
+  "2026-12-01": {
+   "contract": {
+    "key": "MCX_FO|576264",
+    "symbol": "CRUDEOIL FUT 18 DEC 26",
+    "expiry": "2026-12-18",
+    "lot": 100
+   },
+   "trades": [
+    {
+     "dir": 1,
+     "side": "BUY",
+     "entry": 7921.0,
+     "entry_at": "2026-12-01T20:00:00",
+     "signal_at": "2026-12-01T19:00:00",
+     "ema_fast": 7802.23,
+     "ema_slow": 7789.39,
+     "exit": 7991.0,
+     "exit_at": "2026-12-01T23:00:00",
+     "why": "Session close",
+     "sent": [],
+     "pnl": 6817.62,
+     "status": "closed"
+    }
+   ],
+   "last": 7991.0,
+   "last_at": "2026-12-01T23:00:00",
+   "settled": true
+  },
+  "2026-12-02": {
+   "contract": {
+    "key": "MCX_FO|576264",
+    "symbol": "CRUDEOIL FUT 18 DEC 26",
+    "expiry": "2026-12-18",
+    "lot": 100
+   },
+   "trades": [],
+   "last": 8079.0,
+   "last_at": "2026-12-02T23:00:00",
+   "settled": true
+  },
+  "2026-12-03": {
+   "contract": {
+    "key": "MCX_FO|576264",
+    "symbol": "CRUDEOIL FUT 18 DEC 26",
+    "expiry": "2026-12-18",
+    "lot": 100
+   },
+   "trades": [
+    {
+     "dir": -1,
+     "side": "SELL",
+     "entry": 7960.0,
+     "entry_at": "2026-12-03T17:00:00",
+     "signal_at": "2026-12-03T16:00:00",
+     "ema_fast": 8044.28,
+     "ema_slow": 8049.96,
+     "exit": 7918.0,
+     "exit_at": "2026-12-03T23:00:00",
+     "why": "Session close",
+     "sent": [],
+     "pnl": 4018.35,
+     "status": "closed"
+    }
+   ],
+   "last": 7918.0,
+   "last_at": "2026-12-03T23:00:00",
+   "settled": true
+  },
+  "2026-12-04": {
+   "contract": {
+    "key": "MCX_FO|576264",
+    "symbol": "CRUDEOIL FUT 18 DEC 26",
+    "expiry": "2026-12-18",
+    "lot": 100
+   },
+   "trades": [],
+   "last": 7723.0,
+   "last_at": "2026-12-04T22:00:00",
+   "settled": false
+  }
+ },
+ "rule": "EMA 9/21 cross on 1-hour candles \u00b7 enter next candle open \u00b7 exit on the opposite cross or the session close",
+ "status": "UNPROVEN paper trial since 2026-12-04",
+ "updated": "2026-12-04T22:52",
+ "summary": {
+  "trades": 2,
+  "wins": 2,
+  "net": 10835.97
+ }
+}

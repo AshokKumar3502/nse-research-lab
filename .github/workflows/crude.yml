@@ -1,0 +1,43 @@
+# MCX crude oil paper trial (unproven): EMA 9/21 cross on 1-hour candles. Runs 5 minutes after every hourly candle
+# closes (10:05 to 23:05 IST) and settles the session at 00:10 IST. Replays the whole day's candles each time, so a
+# late start only delays the Telegram alert, never changes the prices. Writes docs/data/crude.json for the app.
+name: Crude paper trial
+
+on:
+  schedule:
+    - cron: "35 4-17 * * 1-5"   # 10:05 ... 23:05 IST
+    - cron: "40 18 * * 1-5"     # 00:10 IST: session close
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crude
+  cancel-in-progress: false
+
+jobs:
+  crude:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONIOENCODING: utf-8
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Crude EMA cross on MCX hourly candles
+        run: |
+          git config user.name "nse-research-lab bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python -m optionlab.crude_ema
