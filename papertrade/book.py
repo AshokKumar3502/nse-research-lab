@@ -232,18 +232,18 @@ def daily(trades):
     rows = {}
     for t in trades:
         for m in t["marks"]:
-            r = rows.setdefault(m["date"], {"date": m["date"], "swing": 0.0, "intraday": 0.0, "option": 0.0, "results": 0.0, "momentum": 0.0, "charges": 0.0})
+            r = rows.setdefault(m["date"], {"date": m["date"], "swing": 0.0, "intraday": 0.0, "option": 0.0, "results": 0.0, "results5": 0.0, "momentum": 0.0, "charges": 0.0})
             r[t["kind"]] += m["day_pnl"]
         if t["status"] == "closed":
-            r = rows.setdefault(t["exit_date"], {"date": t["exit_date"], "swing": 0.0, "intraday": 0.0, "option": 0.0, "results": 0.0, "momentum": 0.0, "charges": 0.0})
+            r = rows.setdefault(t["exit_date"], {"date": t["exit_date"], "swing": 0.0, "intraday": 0.0, "option": 0.0, "results": 0.0, "results5": 0.0, "momentum": 0.0, "charges": 0.0})
             r["charges"] += t["charges"]
     out = sorted(rows.values(), key=lambda r: r["date"])
     cum = 0.0
     for r in out:
-        r["net"] = round(r["swing"] + r["intraday"] + r.get("option", 0.0) + r.get("results", 0.0) + r.get("momentum", 0.0) - r["charges"], 2)
+        r["net"] = round(r["swing"] + r["intraday"] + r.get("option", 0.0) + r.get("results", 0.0) + r.get("results5", 0.0) + r.get("momentum", 0.0) - r["charges"], 2)
         cum += r["net"]
         r["cumulative"] = round(cum, 2)
-        for k in ("swing", "intraday", "option", "results", "momentum", "charges"):
+        for k in ("swing", "intraday", "option", "results", "results5", "momentum", "charges"):
             r[k] = round(r[k], 2)
     return out
 
@@ -263,12 +263,13 @@ def summary(trades):
             "intraday": block([t for t in trades if t["kind"] == "intraday"]),
             "option": block([t for t in trades if t["kind"] == "option"]),
             "results": block([t for t in trades if t["kind"] == "results"]),
+            "results5": block([t for t in trades if t["kind"] == "results5"]),
             "momentum": block([t for t in trades if t["kind"] == "momentum"]),
             "all": block(trades)}
 
 
 def update(con, log=print):
-    trades = (swing_trades(con) + swing_trades(con, "rjump-*.json", "results", "R")
+    trades = (swing_trades(con) + swing_trades(con, "rjump-*.json", "results", "R") + swing_trades(con, "rjump5-*.json", "results5", "R5")
               + swing_trades(con, "mom-*.json", "momentum", "M") + intraday_trades(con))
     try:
         from optionlab import nifty_orb

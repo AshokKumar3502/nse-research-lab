@@ -6,6 +6,10 @@ no stop-loss (the lab tested it without one). Each evening this writes that sess
 (papertrade/book.py) tracks them at Rs 50,000 each.
 
 -> data/picks/rjump-YYYY-MM-DD.json
+
+5-day variant (added 5 Dec 2026, lab scratch test 2017-2026: 806 trades, +0.62% a trade after charges, t 2.11 below
+the 3.10 hurdle, 8 of 10 years positive, beat random picks): the SAME picks held 5 sessions, in their own file
+-> data/picks/rjump5-YYYY-MM-DD.json, with Telegram alerts for new picks, entries and exits.
 """
 import json
 import os
@@ -14,7 +18,31 @@ from lab import backtest, paper as lab_paper, spec as lab_spec
 from warehouse import config
 
 SPEC_ID = "results_jump_10"
+HOLD5 = 5
+FOOT = "\nPaper trade. Not investment advice."
 PICKS = os.path.join(config.DATA, "picks")
+
+
+def _send(text):
+    from optionlab.telegram_alerts import send
+    return send(text)
+
+
+def alerts(book, log=print):
+    """Evening Telegram note for the 5-day trades that were entered or closed in the book's last session."""
+    day = book.get("last_session")
+    ts = [t for t in book.get("trades", []) if t["kind"] == "results5"]
+    ins = [t for t in ts if t.get("entry_date") == day]
+    outs = [t for t in ts if t["status"] == "closed" and t.get("exit_date") == day]
+    if not (ins or outs):
+        return 0
+    lines = ["📈 RESULTS JUMP · 5-day swing (paper) · %s" % day]
+    lines += ["BOUGHT %s at %s (9:30), %d sh, sell after 5 sessions" % (t["symbol"], format(t["entry"], ",.2f"), t["qty"]) for t in ins]
+    lines += ["SOLD %s at %s · P&L %s₹%s after charges" % (t["symbol"], format(t["exit"], ",.2f"), "+" if t["net"] >= 0 else "−",
+                                                          format(abs(round(t["net"])), ",")) for t in outs]
+    ok = _send("\n".join(lines) + FOOT)
+    log("results jump 5-day alerts: %d in, %d out%s" % (len(ins), len(outs), "" if ok else " (not sent)"))
+    return len(ins) + len(outs)
 
 
 def run(con, log=print):
@@ -33,6 +61,15 @@ def run(con, log=print):
     with open(p + ".tmp", "w", encoding="utf-8") as fh:
         json.dump(doc, fh, indent=1)
     os.replace(p + ".tmp", p)
+    doc5 = dict(doc, rule=sp["name"] + ", 5-session hold", spec="results_jump_5", picks=[dict(x, hold_sessions=HOLD5) for x in picks])
+    p5 = os.path.join(PICKS, "rjump5-%s.json" % last)
+    if picks and not os.path.exists(p5):        # first write of this session: alert the new picks once
+        _send("📈 RESULTS JUMP · 5-day swing (paper, unproven)\nBuy at 9:30 next session, hold 5 sessions, no stop-loss, "
+              "₹50,000 each:\n" + "\n".join("• %s (results day %+.1f%%, close %s)" % (
+                  x["symbol"], x["result_ret"] * 100, format(x["ref_close"], ",.2f")) for x in picks) + FOOT)
+    with open(p5 + ".tmp", "w", encoding="utf-8") as fh:
+        json.dump(doc5, fh, indent=1)
+    os.replace(p5 + ".tmp", p5)
     log("results jump: %d pick(s) after %s%s" % (len(picks), last,
                                                  (": " + ", ".join(x["symbol"] for x in picks)) if picks else ""))
     return doc

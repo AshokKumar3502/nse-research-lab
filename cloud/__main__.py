@@ -413,7 +413,8 @@ def evening():
         day = session_day("evening")
         telegram_alerts.send_reel(day, [nifty_orb.run(day, log=lambda *a: None, index=ix) for ix in nifty_orb.INDEXES], log=log)
     _step("daily reel (backup)", _reel_backup)
-    _step("paper trades", lambda: paper_update(db.connect(read_only=True), log=log))
+    _step("paper trades", lambda: __import__("papertrade.results_jump", fromlist=["alerts"]).alerts(
+        paper_update(db.connect(read_only=True), log=log), log=log))
     _step("site", site_build)
     persist()
     os.makedirs(os.path.dirname(done_marker("evening")), exist_ok=True)
