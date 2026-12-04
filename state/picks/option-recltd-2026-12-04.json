@@ -1,8 +1,8 @@
 {
  "day": "2026-12-04",
  "index": "RECLTD",
- "status": "open",
- "updated": "10:20",
+ "status": "closed",
+ "updated": "10:22",
  "rule": "RECLTD 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.5002,
  "wide_ratio": 1.303,
@@ -10,8 +10,8 @@
  "range_high": 296.8,
  "range_low": 292.4,
  "step": 5,
- "index_last": 293.5,
- "index_last_at": "10:20",
+ "index_last": 294.55,
+ "index_last_at": "10:22",
  "near": [],
  "slots_used": 3,
  "side": "PE",
@@ -28,8 +28,11 @@
  "vol_ratio": 6.85,
  "vol_ok": null,
  "take": false,
- "last": 6.4,
- "last_at": "2026-12-04 10:20",
+ "exit": 5.7,
+ "exit_at": "2026-12-04 10:21",
+ "last": 5.7,
+ "last_at": "2026-12-04 10:21",
+ "why": "SL: option back to its 9:15-9:45 low",
  "targets": [
   7.43,
   8.1,
@@ -102,9 +105,17 @@
   [
    "10:19",
    6.4
+  ],
+  [
+   "10:20",
+   5.75
+  ],
+  [
+   "10:21",
+   5.7
   ]
  ],
- "gross": -551.25,
- "charges": 0.0,
- "net": -551.25
+ "gross": -1653.75,
+ "charges": 64.6,
+ "net": -1718.35
 }
