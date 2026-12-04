@@ -91,7 +91,67 @@ def run(con, log=print):
     return doc
 
 
+BT_OUT = os.path.join(config.ROOT, "docs", "data", "backtest-rjump5.json")
+STAKE = 50000.0
+
+
+def backtest5(log=print):
+    """Every 5-session results-jump trade in the lab dataset (point-in-time top-500, 2017 on), Rs 50,000 each, after
+    delivery charges + 0.1% slippage a side -> docs/data/backtest-rjump5.json for the app's Backtest page.
+    Prices are split/bonus-adjusted; entry = next session's open, exit = the 5th session's close."""
+    from swing import charges
+    from warehouse import db
+    sp = next(s for s in lab_spec.load_ideas()[0] if s["id"] == SPEC_ID)
+    sp = dict(sp, hold=HOLD5)
+    df = backtest.load()
+    _, tr = backtest.evaluate(df, sp, cost=charges.cnc_round_trip(STAKE))
+    ref = df.set_index(["date", "sym_id"])[["entry", "result_ret"]]
+    cal = [d for (d,) in db.connect(read_only=True).execute("SELECT date FROM calendar ORDER BY date").fetchall()]
+    nxt = {str(a): (str(cal[i + 1]), str(cal[i + HOLD5]) if i + HOLD5 < len(cal) else None) for i, a in enumerate(cal[:-1])}
+    rows = []
+    for t in tr.sort_values(["date", "sym_id"]).itertuples():
+        e, rr = ref.loc[(t.date, t.sym_id)]
+        d = str(t.date.date())
+        ed, xd = nxt.get(d, (None, None))
+        rows.append({"date": d, "symbol": t.sym_id, "industry": t.industry, "result_ret": round(float(rr) * 100, 2),
+                     "entry_date": ed, "exit_date": xd, "entry": round(float(e), 2), "exit": round(float(e) * (1 + t.gross), 2),
+                     "ret": round(float(t.net) * 100, 3), "pnl": round(float(t.net) * STAKE)})
+    pnl = [r["pnl"] for r in rows]
+    cum, peak, dd = 0, 0, 0
+    for p in pnl:
+        cum += p
+        peak = max(peak, cum)
+        dd = min(dd, cum - peak)
+    years, stocks = {}, {}
+    for r in rows:
+        y = years.setdefault(r["date"][:4], {"trades": 0, "won": 0, "net": 0})
+        s = stocks.setdefault(r["symbol"], {"symbol": r["symbol"], "trades": 0, "won": 0, "net": 0})
+        for a in (y, s):
+            a["trades"] += 1
+            a["won"] += r["pnl"] > 0
+            a["net"] += r["pnl"]
+    wins, losses = [p for p in pnl if p > 0], [p for p in pnl if p <= 0]
+    doc = {"built": str(config.today_ist()), "rule": "Results jump, 5-session hold", "stake": STAKE,
+           "method": "Results day: stock up 4%+ on 2x its usual turnover, closing in the top quarter of the day's range, NIFTY above its "
+                     "200-day average. Buy the next session's open, sell the 5th session's close, no stop-loss. 500 most liquid NSE stocks "
+                     "of each date (no hindsight), split/bonus-adjusted prices, Rs 50,000 a trade after delivery charges and 0.1% slippage a side.",
+           "from": rows[0]["date"], "to": rows[-1]["date"],
+           "summary": {"trades": len(rows), "won": len(wins), "win_pct": round(len(wins) / len(rows) * 100, 1), "net": sum(pnl),
+                       "avg": round(sum(pnl) / len(rows)), "avg_ret": round(sum(r["ret"] for r in rows) / len(rows), 3),
+                       "avg_win": round(sum(wins) / len(wins)) if wins else 0, "avg_loss": round(sum(losses) / len(losses)) if losses else 0,
+                       "best": max(pnl), "worst": min(pnl), "max_drawdown": dd, "stocks": len(stocks),
+                       "t": 2.11, "hurdle": 3.10, "verdict": "PROMISING (not proven)"},
+           "years": [dict(v, year=k) for k, v in sorted(years.items())],
+           "stocks": sorted(stocks.values(), key=lambda s: -s["net"]), "trades": rows}
+    with open(BT_OUT, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, separators=(",", ":"))
+    log("results jump 5-day backtest: %d trades, %d stocks, net Rs %s -> %s" % (len(rows), len(stocks), format(sum(pnl), ","), BT_OUT))
+    return doc
+
+
 if __name__ == "__main__":
     import sys
     if "--sample" in sys.argv:
         sample()
+    if "--backtest" in sys.argv:
+        backtest5()

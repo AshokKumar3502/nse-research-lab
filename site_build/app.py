@@ -652,6 +652,7 @@ const PG = innerWidth < 640 ? 10 : 30;          // days shown at a time (fewer o
 const HF = {year: "all", limit: PG};
 async function loadHighs() {
   const box = $("#v-highs");
+  if (BTI === "RJUMP5") BTI = "NIFTY";          // Exit vs High is for the option rule only
   if (!BTS[BTI]) {
     box.innerHTML = `<h2>Exit vs High</h2>${ixSeg()}<div class="empty" role="status">Loading…</div>`;
     try { await getBT(); }
@@ -735,7 +736,7 @@ function drawHighs(tr) {
 let BT = null, BTI = "NIFTY";
 const BTS = {};
 const BTF = {month: "all", kind: "all", limit: PG};
-const IXN = {NIFTY: "NIFTY", SENSEX: "SENSEX", BANKNIFTY: "BANKNIFTY", RECLTD: "REC Ltd", GODREJPROP: "Godrej Prop", INDHOTEL: "Indian Hotels", JINDALSTEL: "Jindal Steel", BSE: "BSE Ltd", ADANIENT: "Adani Ent", DIXON: "Dixon", PNB: "PNB", LAURUSLABS: "Laurus Labs", BAJFINANCE: "Bajaj Finance", RBLBANK: "RBL Bank", DLF: "DLF", ABB: "ABB", POLYCAB: "Polycab"};
+const IXN = {NIFTY: "NIFTY", SENSEX: "SENSEX", BANKNIFTY: "BANKNIFTY", RECLTD: "REC Ltd", GODREJPROP: "Godrej Prop", INDHOTEL: "Indian Hotels", JINDALSTEL: "Jindal Steel", BSE: "BSE Ltd", ADANIENT: "Adani Ent", DIXON: "Dixon", PNB: "PNB", LAURUSLABS: "Laurus Labs", BAJFINANCE: "Bajaj Finance", RBLBANK: "RBL Bank", DLF: "DLF", ABB: "ABB", POLYCAB: "Polycab", RJUMP5: "Results jump 5d"};
 const ALLIX = ["NIFTY", "SENSEX", "BANKNIFTY", "BSE", "RECLTD", "GODREJPROP"];
 const ixSeg = () => `<div class="tools"><button type="button" class="ixpick" data-ixpick aria-haspopup="dialog" style="--ix:${IXC[BTI] || "var(--brand)"}">
   <span class="ixd" style="--ix:${IXC[BTI] || "var(--brand)"}"></span><span>${esc(IXN[BTI] || BTI)}</span><span class="chev2" aria-hidden="true">▾</span></button>
@@ -744,7 +745,10 @@ function openPicker() {
   $("#tdbody").innerHTML = `<div class="tdh" style="background:var(--grad)"><span class="grab"></span><div><h3 id="tdh">Choose instrument</h3><div style="font-size:12.5px;opacity:.9">Backtest and Exit vs High follow your choice</div></div>
     <div class="tdnav"><button class="x" type="button" aria-label="Close" data-close>×</button></div></div>
     <div class="tdb"><div class="ixgrid">${ALLIX.map(i => `<button type="button" class="ixchip${BTI === i ? " on" : ""}" data-bpick="${i}" style="--ix:${IXC[i]}" aria-pressed="${BTI === i}">
-      <span class="ixd" style="--ix:${IXC[i]}"></span><span>${esc(IXN[i])}</span></button>`).join("")}</div></div>`;
+      <span class="ixd" style="--ix:${IXC[i]}"></span><span>${esc(IXN[i])}</span></button>`).join("")}</div>
+      <div style="font-size:12.5px;color:var(--muted);margin:14px 0 8px">Swing stocks (Backtest only)</div>
+      <div class="ixgrid"><button type="button" class="ixchip${BTI === "RJUMP5" ? " on" : ""}" data-bpick="RJUMP5" style="--ix:var(--brand)" aria-pressed="${BTI === "RJUMP5"}">
+      <span class="ixd" style="--ix:var(--brand)"></span><span>Results jump 5d</span></button></div></div>`;
   const dlg = $("#tradedlg"); if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
 }
 document.addEventListener("click", e => {
@@ -771,8 +775,58 @@ function wireIx(box, reload) {
     BTI = b.dataset.bti; BT = BTS[BTI] || null; BTF.month = "all"; BTF.limit = PG; HF.year = "all"; HF.limit = PG; reload();
   });
 }
+// ---------- Backtest: results jump, 5-session swing (data/backtest-rjump5.json), Rs 50,000 a trade
+const RJF = {year: "all", q: "", limit: 50, slimit: 100};
+async function loadRJ5() {
+  const box = $("#v-backtest");
+  if (!BTS.RJUMP5) {
+    box.innerHTML = `<h2>Backtest</h2>${ixSeg()}<div class="empty" role="status">Loading the backtest…</div>`;
+    try { const r = await fetch("data/backtest-rjump5.json?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) throw new Error("HTTP " + r.status); BTS.RJUMP5 = await r.json(); }
+    catch (e) { box.innerHTML = `<h2>Backtest</h2>${ixSeg()}<div class="empty" role="alert">Could not load the backtest (${esc(String(e.message || e))}).</div>`; return; }
+  }
+  renderRJ5();
+}
+function renderRJ5() {
+  const box = $("#v-backtest"), B = BTS.RJUMP5, S = B.summary;
+  const k = [["Net P&L", sgn(S.net), cl(S.net), S.trades + " trades · ₹50,000 each, after charges"],
+    ["Win rate", S.win_pct + "%", "", S.won + " of " + S.trades + " trades won"],
+    ["Avg per trade", sgn(S.avg), cl(S.avg), (S.avg_ret > 0 ? "+" : "") + S.avg_ret + "% of ₹50,000"],
+    ["Avg win / loss", `<span class="nw">${sgn(S.avg_win)}</span> / <span class="nw">${sgn(S.avg_loss)}</span>`, "sm", "per trade"],
+    ["Best / worst", `<span class="nw">${sgn(S.best)}</span> / <span class="nw">${sgn(S.worst)}</span>`, "sm", "one trade"],
+    ["Worst fall", sgn(S.max_drawdown), "dn", "from a peak, trades in date order"],
+    ["Stocks traded", S.stocks, "", "different stocks"],
+    ["Verdict", esc(S.verdict), "sm", "t " + S.t + ", needs " + S.hurdle + " to count as proven"]];
+  let h = `<h2>Backtest · Results jump 5d<span class="sub">${fdl(B.from)} – ${fdl(B.to)} · ₹50,000 a trade · after charges</span></h2>${ixSeg()}
+    <div class="kpis bt-kpis">` + k.map(([l, v, c, s2]) => `<div class="card kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div><div class="s">${esc(s2)}</div></div>`).join("") + `</div>
+    <p class="muted" style="font-size:13px">${esc(B.method)}</p>
+    <h2>By year</h2><div class="list"><table class="fit"><caption class="sr">Results jump 5-day by year</caption><thead><tr><th scope="col">Year</th><th scope="col" class="r">Trades</th><th scope="col" class="r">Win %</th><th scope="col" class="r">Net P&L</th></tr></thead><tbody>${
+      B.years.map(y => `<tr><td>${y.year}</td><td class="r">${y.trades}</td><td class="r">${Math.round(y.won / y.trades * 100)}%</td><td class="r ${cl(y.net)}">${sgn(y.net)}</td></tr>`).join("")}</tbody></table></div>`;
+  const q = RJF.q.trim().toUpperCase();
+  const st = B.stocks.filter(s => !q || s.symbol.includes(q));
+  h += `<h2>P&L by stock<span class="sub">${st.length} of ${S.stocks} stocks · highest total first</span></h2>
+    <label class="sr" for="rjq">Find a stock</label><input id="rjq" class="sel" type="search" placeholder="Find a stock" value="${esc(RJF.q)}" style="margin:0 0 8px;max-width:100%">
+    <div class="list"><table class="fit"><caption class="sr">P&L by stock</caption><thead><tr><th scope="col">Stock</th><th scope="col" class="r">Trades</th><th scope="col" class="r">Won</th><th scope="col" class="r">Net P&L</th></tr></thead><tbody>${
+      st.slice(0, RJF.slimit).map(s => `<tr><td><b>${esc(s.symbol)}</b></td><td class="r">${s.trades}</td><td class="r">${s.won}</td><td class="r ${cl(s.net)}">${sgn(s.net)}</td></tr>`).join("")}</tbody></table></div>
+    ${st.length > RJF.slimit ? `<button type="button" class="sel" data-rjsmore style="margin-top:10px">Show 100 more stocks (${st.length - RJF.slimit} left)</button>` : ""}`;
+  const yrs = [...new Set(B.trades.map(t => t.date.slice(0, 4)))].sort();
+  const rows = B.trades.filter(t => (RJF.year === "all" || t.date.startsWith(RJF.year)) && (!q || t.symbol.includes(q))).slice().reverse();
+  const sum = rows.reduce((a, t) => a + t.pnl, 0);
+  h += `<h2>Every trade<span class="sub">${rows.length} trades · ${sgn(sum)} · newest first</span></h2>
+    <div class="chipgrid" role="group" aria-label="Year">${[["all", "All"], ...yrs.map(y => [y, y])].map(([v, l]) => `<button type="button" data-rjy="${v}" aria-pressed="${RJF.year === v}">${l}</button>`).join("")}</div>
+    <div class="list" style="overflow-x:auto"><table><caption class="sr">Every results-jump 5-day trade</caption><thead><tr><th scope="col">Results day</th><th scope="col">Stock</th><th scope="col" class="r">Jump</th><th scope="col" class="r">Buy</th><th scope="col" class="r">Sell</th><th scope="col" class="r">Return</th><th scope="col" class="r">P&L</th></tr></thead><tbody>${
+      rows.slice(0, RJF.limit).map(t => `<tr><td class="nw">${esc(t.date)}</td><td><b>${esc(t.symbol)}</b></td><td class="r">+${t.result_ret}%</td><td class="r">${inr(t.entry)}</td><td class="r">${inr(t.exit)}</td><td class="r ${cl(t.ret)}">${t.ret > 0 ? "+" : ""}${t.ret.toFixed(2)}%</td><td class="r ${cl(t.pnl)}">${sgn(t.pnl)}</td></tr>`).join("")}</tbody></table></div>
+    ${rows.length > RJF.limit ? `<button type="button" class="sel" data-rjmore style="margin-top:10px">Show 50 more (${rows.length - RJF.limit} left)</button>` : ""}
+    <p class="muted" style="font-size:12.5px">Buy at the open the session after results, sell at the 5th session's close. Prices adjusted for later splits and bonuses. Backtest only, not investment advice.</p>`;
+  box.innerHTML = h;
+  box.querySelectorAll("[data-rjy]").forEach(b => b.onclick = () => { RJF.year = b.dataset.rjy; RJF.limit = 50; renderRJ5(); });
+  const more = box.querySelector("[data-rjmore]"); if (more) more.onclick = () => { RJF.limit += 50; renderRJ5(); };
+  const sm = box.querySelector("[data-rjsmore]"); if (sm) sm.onclick = () => { RJF.slimit += 100; renderRJ5(); };
+  const qi = box.querySelector("#rjq");
+  qi.oninput = () => { clearTimeout(RJF.t); RJF.t = setTimeout(() => { RJF.q = qi.value; RJF.limit = 50; RJF.slimit = 100; renderRJ5(); const n = $("#rjq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 300); };
+}
 async function loadBacktest() {
   const box = $("#v-backtest");
+  if (BTI === "RJUMP5") return loadRJ5();
   if (BTS[BTI]) { BT = BTS[BTI]; renderBacktest(); return; }
   box.innerHTML = `<h2>Backtest</h2>${ixSeg()}<div class="empty" role="status">Loading the backtest…</div>`;
   wireIx(box, loadBacktest);
