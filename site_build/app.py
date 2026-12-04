@@ -1368,7 +1368,7 @@ const HS = {kind: "all", q: "", status: "all", limit: 20};
 const KINDS = [["option", "NIFTY option"]];
 const MULTI = [];
 let ODAILY = [];
-const kindPill = t => t.kind === "momentum" ? `<span class="pill p-info">Momentum</span>` : t.kind === "results5" ? `<span class="pill p-info">Results 5d</span>` : t.kind === "results" ? `<span class="pill p-info">Results</span>`
+const kindPill = t => t.kind === "momentum" ? `<span class="pill p-info">Momentum</span>` : t.kind === "results5" ? `<span class="pill p-info">Results 5d</span>` : t.kind === "oneaday" ? `<span class="pill p-info">One a day</span>` : t.kind === "results" ? `<span class="pill p-info">Results</span>`
   : t.kind === "option" ? `<span class="pill p-warn">Option</span>` : t.kind === "swing" ? `<span class="pill p-info">Swing</span>`
   : `<span class="pill ${t.side === "long" ? "p-up" : "p-dn"}">${t.side === "long" ? "Buy" : "Sell"}</span>`;
 const IXT = {RECLTD: "REC Ltd", GODREJPROP: "Godrej Prop", INDHOTEL: "Indian Hotels", JINDALSTEL: "Jindal Steel", BSE: "BSE Ltd", ADANIENT: "Adani Ent", DIXON: "Dixon", PNB: "PNB", LAURUSLABS: "Laurus Labs", BAJFINANCE: "Bajaj Finance", RBLBANK: "RBL Bank", DLF: "DLF", ABB: "ABB", POLYCAB: "Polycab"};
@@ -1494,6 +1494,10 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
   sec("results5", "Results jump · 5 days", "the same results-day picks · buy 9:30 next day · sell after 5 sessions · stocks up to ₹1,000 · stop-loss 7% below the buy price · ₹50,000 each · paper test", n5,
     why("Promising, not proven.", "On 2017–2026 data the 5-day hold averaged +0.62% a trade after charges (806 trades, 8 of 10 years positive) and beat random picks, but its t of 2.11 is below the 3.10 bar, and a few big winners made most of the profit. This paper trade on real prices is the test.")
     + (b5 || `<div class="empty">No open 5-day results-jump trades. The rule fires in results season.</div>`));
+  const [nd, db] = multi("oneaday", "Picked ");
+  sec("oneaday", "One stock a day · 5 days", "the 5-day ranker's top stock up to ₹1,000 · buy 9:30 next day · sell after 5 sessions · stop-loss 7% below the buy price · ₹50,000 each · paper test", nd,
+    why("Unproven.", "2019–2026 backtest: 1,951 trades, +₹2.25 lakh (+₹115 a trade), 44% won, worst fall −₹1.5 lakh, and 2023, 2025 and 2026 lost money. A random stock a day lost about ₹4.3 lakh, so the pick beats random, but it is barely profitable. Up to 5 trades are open at once (₹2.5 lakh). This paper trade on real prices is the test.")
+    + (db || `<div class="empty">No one-a-day trades yet. A new pick comes every evening.</div>`));
   const [nm, mb] = multi("momentum", "Picked ");
   sec("momentum", "12-1 momentum", "10 strongest 12-month gainers (skipping the last month) · rebalanced every 20 sessions · buy 9:30 · no stop-loss · ₹50,000 each · paper test", nm,
     why("Promising, not proven.", "2017–2026: +22% a year vs NIFTY +12%, but it fell up to 45% from a peak (NIFTY 30%) and lost 25% in 2018 and 16% in 2022. A few big winners made the profit. This paper trade on real prices is the test.")

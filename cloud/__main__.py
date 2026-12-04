@@ -24,7 +24,7 @@ from warehouse import config, db, quality, store
 REPO = config.ROOT
 STATE = os.path.join(REPO, "state")
 MODEL_FILES = {"intraday": ["model-0930.txt", "report-0930.json", "daily-0930.csv"],
-               "swing": ["model-h10.txt", "report-h10.json", "report-h20.json", "review-h10.json", "portfolio-h10.json",
+               "swing": ["model-h10.txt", "model-h5.txt", "report-h10.json", "report-h20.json", "review-h10.json", "portfolio-h10.json",
                          "equity-h10.csv", "cohorts-h10.csv", "cohorts-h10-close.csv"]}
 WINDOW = {"eq_daily": 560, "idx_daily": 560, "delivery": 420, "fo_futures": 90, "fo_options": 30,
           "participant_oi": 90, "minute_bars": 100, "preopen": 100}
@@ -398,6 +398,8 @@ def evening():
         _step("swing picks", lambda: scan.run(db.connect(read_only=True), log=log))
         _step("results-jump picks (paper test)",
               lambda: __import__("papertrade.results_jump", fromlist=["run"]).run(db.connect(read_only=True), log=log))
+        _step("one-a-day pick (paper test)",
+              lambda: __import__("papertrade.one_a_day", fromlist=["run"]).run(db.connect(read_only=True), log=log))
         _step("momentum picks (paper test)",
               lambda: __import__("papertrade.momentum", fromlist=["run"]).run(db.connect(read_only=True), log=log))
     else:
