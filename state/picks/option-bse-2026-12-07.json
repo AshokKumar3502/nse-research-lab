@@ -1,8 +1,8 @@
 {
  "day": "2026-12-07",
  "index": "BSE",
- "status": "waiting",
- "updated": "11:20",
+ "status": "open",
+ "updated": "11:24",
  "rule": "BSE 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.6389,
  "wide_ratio": 1.022,
@@ -10,8 +10,8 @@
  "range_high": 4139.0,
  "range_low": 4072.0,
  "step": 50,
- "index_last": 4074.1,
- "index_last_at": "11:20",
+ "index_last": 4069.8,
+ "index_last_at": "11:24",
  "near": [
   {
    "side": "PE",
@@ -26,5 +26,41 @@
  },
  "warn": [],
  "slots_used": 1,
- "note": "Watching for a breakout until 13:00"
+ "side": "PE",
+ "strike": 4050,
+ "expiry": "2026-12-29",
+ "symbol": "BSE 4050 PE",
+ "lot": 200,
+ "key": "NSE_FO|78958",
+ "signal_at": "2026-12-07 11:21",
+ "entry_at": "2026-12-07 11:22",
+ "entry": 124.0,
+ "sl_index": 4139.0,
+ "sl_option": 101.0,
+ "vol_ratio": 3.04,
+ "vol_ok": null,
+ "take": true,
+ "last": 123.4,
+ "last_at": "2026-12-07 11:24",
+ "targets": [
+  136.4,
+  148.8,
+  161.2
+ ],
+ "target_hits": [],
+ "opt_high": 124.0,
+ "opt_high_at": "11:22",
+ "path": [
+  [
+   "11:22",
+   123.45
+  ],
+  [
+   "11:23",
+   123.4
+  ]
+ ],
+ "gross": -120.0,
+ "charges": 0.0,
+ "net": -120.0
 }
