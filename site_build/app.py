@@ -1511,8 +1511,8 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
         <div class="d">In ${esc(tm(t.entry_at))} ${inr(t.entry)} → ${t.status === "closed" ? "out" : "now"} ${esc(tm(t.last_at))} ${inr(t.last)}${t.exit_reason ? " · " + esc(t.exit_reason) : ""}</div></div>
         <span class="r ${cl(v)}">${sgn(v)}${t.status === "open" ? ` <span class="pill p-warn">open</span>` : ""}</span></div>`;
     }).join("") + `</div>` : `<div class="empty">No option trades yet.</div>`});
-  // the two 5-day stock paper tests stay on Today as the daily watch list (pending = buy at 9:30, open = day x of 5)
-  secs.splice(0, secs.length, ...keep, ...["oneaday", "results5"].map(id => secs.find(s => s.id === id)).filter(Boolean));
+  // the stock paper tests stay on Today next to the options (pending = buy at 9:30, open = day x of n)
+  secs.splice(0, secs.length, ...keep, ...["swing", "momentum", "oneaday", "results5", "results", "intraday"].map(id => secs.find(s => s.id === id)).filter(Boolean));
   h += `<nav class="jump" aria-label="Jump to a strategy">` + secs.map(s => `<button type="button" data-jump="${s.id}">${s.title} <span class="n">${s.count}</span></button>`).join("") + `</nav>`;
   h += secs.map(s => {
     const open = !COLLAPSED.has(s.id);
