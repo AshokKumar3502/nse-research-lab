@@ -1512,7 +1512,13 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
         <span class="r ${cl(v)}">${sgn(v)}${t.status === "open" ? ` <span class="pill p-warn">open</span>` : ""}</span></div>`;
     }).join("") + `</div>` : `<div class="empty">No option trades yet.</div>`});
   // the stock paper tests stay on Today next to the options (pending = buy at 9:30, open = day x of n)
-  secs.splice(0, secs.length, ...keep, ...["swing", "momentum", "oneaday", "results5", "results", "intraday"].map(id => secs.find(s => s.id === id)).filter(Boolean));
+  // every strategy's P&L for the last 10 sessions, from the paper book's daily rows (D.daily)
+  const DK = [["swing", "Swing 10d"], ["momentum", "12-1 momentum"], ["oneaday", "One a day 5d"], ["results5", "Results jump 5d"], ["results", "Results jump 10d"], ["intraday", "Intraday"], ["option", "Options"], ["charges", "Charges"]];
+  const dl = (D.daily || []).slice(-10).reverse();
+  if (dl.length) keep.unshift({id: "daily", title: "P&L by strategy", sub: "Every paper strategy, each session · stocks ₹50,000 a trade, options 1 lot · after charges · running total from the first paper day", count: dl.length,
+    body: `<div class="list" style="overflow-x:auto"><table><caption class="sr">Daily P&L by strategy</caption><thead><tr><th scope="col">Day</th>${DK.map(([, l]) => `<th scope="col" class="r">${l}</th>`).join("")}<th scope="col" class="r">Net</th><th scope="col" class="r">Running total</th></tr></thead><tbody>${
+      dl.map(r => `<tr><td class="nw">${fd(r.date)}</td>${DK.map(([k]) => { const v = k === "charges" ? -(r[k] || 0) : (r[k] || 0); return `<td class="r ${cl(v)}">${v ? sgn(v) : "–"}</td>`; }).join("")}<td class="r ${cl(r.net)}"><b>${sgn(r.net)}</b></td><td class="r ${cl(r.cumulative)}">${sgn(r.cumulative)}</td></tr>`).join("")}</tbody></table></div>`});
+  secs.splice(0, secs.length, ...keep,...["swing", "momentum", "oneaday", "results5", "results", "intraday"].map(id => secs.find(s => s.id === id)).filter(Boolean));
   h += `<nav class="jump" aria-label="Jump to a strategy">` + secs.map(s => `<button type="button" data-jump="${s.id}">${s.title} <span class="n">${s.count}</span></button>`).join("") + `</nav>`;
   h += secs.map(s => {
     const open = !COLLAPSED.has(s.id);
