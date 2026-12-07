@@ -940,7 +940,7 @@ function liveBoard() {
       <div class="bspark">${spark(x.cum, x.cum.length && x.cum[x.cum.length - 1] < 0 ? "var(--dn)" : "var(--up)")}</div>
       <div class="bright"><div class="bpl ${cl(x.v)}">${x.t ? sgn(x.v) : "–"}</div><div class="bsub">${x.ts.length} trade${x.ts.length === 1 ? "" : "s"}</div></div>
       <button type="button" class="bmore" data-ix="${x.ix}" aria-label="All ${esc(x.name)} trades">›</button></div>`).join("") + `</div>`;
-    return h + todayTimeline(ops, lastDay);
+    return h;
   }
   h += `<div class="board">`;
   items.forEach(({ix, name, ts, t, cum, v}) => {
@@ -954,27 +954,7 @@ function liveBoard() {
       <div class="ind" style="margin-top:2px">${t && t.targets ? [1, 2, 3].map(k => (t.target_hits || []).some(x => x.t === k) ? `<b class="up">T${k}✓</b>` : `T${k}`).join(" ") + " · " : ""}${ts.length} trade${ts.length === 1 ? "" : "s"} · total ${ts.length ? sgn(cum[cum.length - 1]) : "–"}</div>
       <button type="button" class="linkbtn" data-ix="${ix}" style="margin-top:4px">All ${esc(name)} trades ›</button></div>`;
   });
-  return h + `</div>` + todayTimeline(ops, lastDay);
-}
-
-// ---------- today's timeline in the app: be ready -> entry -> targets -> exit, with time, call/put and strike
-function todayTimeline(ops, lastDay) {
-  const ev = [], od = D.option_day || {};
-  const day = Object.values(od).reduce((m, x) => (x.day || "") > m ? x.day : m, lastDay || "");
-  const star = ix => ((od[ix] || {}).day === day && od[ix].priority) ? "★ Priority · " : "";
-  Object.entries(od).forEach(([ix, x]) => { if (x.day === day) (x.near || []).forEach(n => ev.push([n.at, ix, "BE READY", star(ix) + (n.side === "CE" ? "Call" : "Put") + " side · " + n.strike + " " + n.side, "p-warn"])); });
-  ops.filter(t => t.signal_date === day).forEach(t => {
-    const ix = ixOf(t), sp = t.symbol.split(" ").slice(1).join(" ");
-    if (!Object.keys(od).length) (t.near || []).forEach(n => ev.push([n.at, ix, "BE READY", (n.side === "CE" ? "Call" : "Put") + " side · " + n.strike + " " + n.side, "p-warn"]));
-    ev.push([tm(t.entry_at), ix, "ENTRY", (t.take === false ? "SKIP · " : t.take ? "TAKE · " : "") + (t.priority ? "★ Priority · " : "") + "Buy " + sp + " @ " + inr(t.entry), / CE$/.test(t.symbol) ? "p-up" : "p-dn"]);
-    (t.target_hits || []).forEach(x => ev.push([x.at, ix, "TARGET " + x.t, sp + " hit " + inr(x.price), "p-up"]));
-    if (t.status === "closed") ev.push([t.exit_time || tm(t.last_at), ix, "EXIT", sp + " out " + inr(t.exit) + " · " + sgn(t.net), t.net > 0 ? "p-up" : "p-dn"]);
-  });
-  Object.entries(od).forEach(([ix, x]) => { if (x.day === day && x.status === "no trade") ev.push(["13:00", ix, "NO TRADE", "No trade today", "p-mute"]); });
-  ev.sort((a, b) => (a[0] || "").localeCompare(b[0] || ""));
-  return `<h2>Today's timeline<span class="sub">${day ? esc(fdl(day)) + " · " : ""}every alert in time order</span></h2>` + (ev.length ? `<div class="list">` + ev.map(([hm, ix, tag, det, pcl]) =>
-    `<div class="li"><div style="display:flex;gap:12px;align-items:center"><span class="num muted" style="min-width:44px">${esc(hm || "–")}</span>${ixDot(ix)}<div><b>${esc(IXN[ix] || ix)}</b><div class="d">${esc(det)}</div></div></div><span class="pill ${pcl}">${esc(tag)}</span></div>`).join("") + `</div>`
-    : `<div class="empty">No alerts yet today.</div>`);
+  return h + `</div>`;
 }
 
 // ---------- instrument page (opens in the trade sheet)
