@@ -1,0 +1,163 @@
+{
+ "day": "2026-12-07",
+ "decision_time": "09:30",
+ "made_at": "09:30:58 IST",
+ "status": "PAPER ONLY: the walk-forward test has not shown an edge",
+ "model_report": {
+  "from": "2022-01-03",
+  "to": "2026-11-19",
+  "best": {
+   "strategy": "model_short_close",
+   "verdict": "NO EDGE"
+  }
+ },
+ "universe": 218,
+ "missing_keys": [],
+ "long": [
+  {
+   "symbol": "ANGELONE",
+   "side": "long",
+   "score": 0.438,
+   "ref_price": 384.2,
+   "stop": 383.8,
+   "flat_by": "15:10",
+   "shares_per_lakh": 260,
+   "exposure_per_lakh": 99892,
+   "risk_to_stop_rs_per_lakh": 104,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "SUPREMEIND",
+   "side": "long",
+   "score": 0.151,
+   "ref_price": 3145.2,
+   "stop": 3145.2,
+   "flat_by": "15:10",
+   "shares_per_lakh": 31,
+   "exposure_per_lakh": 97501,
+   "risk_to_stop_rs_per_lakh": 0,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "VBL",
+   "side": "long",
+   "score": 0.124,
+   "ref_price": 436.8,
+   "stop": 428.7,
+   "flat_by": "15:10",
+   "shares_per_lakh": 228,
+   "exposure_per_lakh": 99590,
+   "risk_to_stop_rs_per_lakh": 1847,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "PHOENIXLTD",
+   "side": "long",
+   "score": 0.114,
+   "ref_price": 2222.4,
+   "stop": 2216.8,
+   "flat_by": "15:10",
+   "shares_per_lakh": 44,
+   "exposure_per_lakh": 97786,
+   "risk_to_stop_rs_per_lakh": 246,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "PIDILITIND",
+   "side": "long",
+   "score": 0.105,
+   "ref_price": 1552.0,
+   "stop": 1552.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 64,
+   "exposure_per_lakh": 99328,
+   "risk_to_stop_rs_per_lakh": 0,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  }
+ ],
+ "short": [
+  {
+   "symbol": "LTM",
+   "side": "short",
+   "score": -0.661,
+   "ref_price": 4465.2,
+   "stop": 4474.8,
+   "flat_by": "15:10",
+   "shares_per_lakh": 22,
+   "exposure_per_lakh": 98234,
+   "risk_to_stop_rs_per_lakh": 211,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "KALYANKJIL",
+   "side": "short",
+   "score": -0.325,
+   "ref_price": 696.0,
+   "stop": 699.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 143,
+   "exposure_per_lakh": 99528,
+   "risk_to_stop_rs_per_lakh": 429,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "DIXON",
+   "side": "short",
+   "score": -0.228,
+   "ref_price": 12840.0,
+   "stop": 12964.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 7,
+   "exposure_per_lakh": 89880,
+   "risk_to_stop_rs_per_lakh": 868,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "DIVISLAB",
+   "side": "short",
+   "score": -0.195,
+   "ref_price": 12839.0,
+   "stop": 12859.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 7,
+   "exposure_per_lakh": 89873,
+   "risk_to_stop_rs_per_lakh": 140,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "MCX",
+   "side": "short",
+   "score": -0.161,
+   "ref_price": 4087.2,
+   "stop": 4128.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 24,
+   "exposure_per_lakh": 98093,
+   "risk_to_stop_rs_per_lakh": 979,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  }
+ ],
+ "blocked": {},
+ "per_capital": 100000.0,
+ "leverage": 5.0,
+ "leverage_effect": {
+  "long": {
+   "backtest_pct_per_day_on_exposure": -0.1823,
+   "pct_per_day_on_capital": -0.911
+  },
+  "short": {
+   "backtest_pct_per_day_on_exposure": -0.0584,
+   "pct_per_day_on_capital": -0.292
+  }
+ }
+}
