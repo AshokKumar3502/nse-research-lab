@@ -2,7 +2,7 @@
  "day": "2026-12-07",
  "index": "SENSEX",
  "status": "waiting",
- "updated": "10:00",
+ "updated": "10:10",
  "rule": "SENSEX 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.3886,
  "wide_ratio": 0.771,
@@ -10,8 +10,8 @@
  "range_high": 84123.47,
  "range_low": 83796.74,
  "step": 100,
- "index_last": 83923.47,
- "index_last_at": "10:00",
+ "index_last": 83882.54,
+ "index_last_at": "10:09",
  "near": [
   {
    "side": "CE",
@@ -19,6 +19,13 @@
    "price": 84086.54,
    "edge": 84123.47,
    "strike": 84100
+  },
+  {
+   "side": "PE",
+   "at": "10:05",
+   "price": 83875.5,
+   "edge": 83796.74,
+   "strike": 83800
   }
  ],
  "poke": {},
