@@ -1,0 +1,187 @@
+{
+ "session": "2026-12-07",
+ "made_at": "2026-12-07 18:47 IST",
+ "status": "VALIDATED",
+ "review": {
+  "verdict": "KEEP",
+  "problems": [],
+  "mean_pct": 0.907,
+  "t_offset0": 2.3
+ },
+ "regime": {
+  "nifty_above_ma200": true,
+  "breadth_ma50_pct": 63.0,
+  "exposure": 1.0
+ },
+ "model_backtest": {
+  "mean_pct": 1.0307,
+  "t": 2.3,
+  "win_days_pct": 57.4,
+  "verdict": "EDGE",
+  "years": {
+   "2019": 0.051,
+   "2020": 2.203,
+   "2021": 2.208,
+   "2022": -0.254,
+   "2023": 1.75,
+   "2024": 1.409,
+   "2025": -0.385,
+   "2026": 1.342
+  }
+ },
+ "tested_rule": "Buy at the next open, sell at the close of the 10th session. The 2-ATR stop is shown for reference only: in the test it lowered results (+0.66% vs +1.03% a period).",
+ "per_capital": 100000.0,
+ "picks": [
+  {
+   "symbol": "SSWL",
+   "industry": "Services",
+   "score_pct": 1.7,
+   "ref_close": 432.0,
+   "stop": 369.14,
+   "stop_pct": -14.55,
+   "use_stop": false,
+   "shares_per_lakh": 23,
+   "value_per_lakh": 9936,
+   "hold_sessions": 10,
+   "ret_20_pct": -20.0,
+   "rs_industry_20_pct": -21.0
+  },
+  {
+   "symbol": "MARSONS",
+   "industry": "Oil Gas & Consumable Fuels",
+   "score_pct": 1.33,
+   "ref_close": 175.46,
+   "stop": 153.73,
+   "stop_pct": -12.38,
+   "use_stop": false,
+   "shares_per_lakh": 56,
+   "value_per_lakh": 9826,
+   "hold_sessions": 10,
+   "ret_20_pct": 14.6,
+   "rs_industry_20_pct": 13.2
+  },
+  {
+   "symbol": "CUPID",
+   "industry": "Financial Services",
+   "score_pct": 1.25,
+   "ref_close": 453.75,
+   "stop": 422.41,
+   "stop_pct": -6.91,
+   "use_stop": false,
+   "shares_per_lakh": 22,
+   "value_per_lakh": 9982,
+   "hold_sessions": 10,
+   "ret_20_pct": 33.9,
+   "rs_industry_20_pct": 31.1
+  },
+  {
+   "symbol": "RATNAVEER",
+   "industry": "Consumer Durables",
+   "score_pct": 1.24,
+   "ref_close": 475.1,
+   "stop": 425.84,
+   "stop_pct": -10.37,
+   "use_stop": false,
+   "shares_per_lakh": 21,
+   "value_per_lakh": 9977,
+   "hold_sessions": 10,
+   "ret_20_pct": 29.9,
+   "rs_industry_20_pct": 28.7
+  },
+  {
+   "symbol": "INOXWIND",
+   "industry": "Construction",
+   "score_pct": 1.14,
+   "ref_close": 51.21,
+   "stop": 47.67,
+   "stop_pct": -6.92,
+   "use_stop": false,
+   "shares_per_lakh": 195,
+   "value_per_lakh": 9986,
+   "hold_sessions": 10,
+   "ret_20_pct": -21.0,
+   "rs_industry_20_pct": -20.4
+  },
+  {
+   "symbol": "ATHERENERG",
+   "industry": "Healthcare",
+   "score_pct": 1.05,
+   "ref_close": 1936.7,
+   "stop": 1811.23,
+   "stop_pct": -6.48,
+   "use_stop": false,
+   "shares_per_lakh": 5,
+   "value_per_lakh": 9684,
+   "hold_sessions": 10,
+   "ret_20_pct": 6.3,
+   "rs_industry_20_pct": -0.3
+  },
+  {
+   "symbol": "EMCURE",
+   "industry": "Healthcare",
+   "score_pct": 1.01,
+   "ref_close": 2231.2,
+   "stop": 2109.59,
+   "stop_pct": -5.45,
+   "use_stop": false,
+   "shares_per_lakh": 4,
+   "value_per_lakh": 8925,
+   "hold_sessions": 10,
+   "ret_20_pct": 0.8,
+   "rs_industry_20_pct": -5.8
+  },
+  {
+   "symbol": "SYMBIOTEC",
+   "industry": "UNKNOWN",
+   "score_pct": 1.0,
+   "ref_close": 1530.4,
+   "stop": 1410.94,
+   "stop_pct": -7.81,
+   "use_stop": false,
+   "shares_per_lakh": 6,
+   "value_per_lakh": 9182,
+   "hold_sessions": 10,
+   "ret_20_pct": 1.1,
+   "rs_industry_20_pct": null
+  },
+  {
+   "symbol": "TFCILTD",
+   "industry": "Chemicals",
+   "score_pct": 0.99,
+   "ref_close": 175.82,
+   "stop": 171.63,
+   "stop_pct": -2.38,
+   "use_stop": false,
+   "shares_per_lakh": 56,
+   "value_per_lakh": 9846,
+   "hold_sessions": 10,
+   "ret_20_pct": 9.5,
+   "rs_industry_20_pct": 3.0
+  },
+  {
+   "symbol": "DIACABS",
+   "industry": "Fast Moving Consumer Goods",
+   "score_pct": 0.93,
+   "ref_close": 373.55,
+   "stop": 340.7,
+   "stop_pct": -8.79,
+   "use_stop": false,
+   "shares_per_lakh": 26,
+   "value_per_lakh": 9712,
+   "hold_sessions": 10,
+   "ret_20_pct": 0.8,
+   "rs_industry_20_pct": -3.9
+  }
+ ],
+ "rules_today": {
+  "sector_leaders": [
+   "GMMPFAUDLR",
+   "DEEPAKFERT",
+   "COHANCE",
+   "ICIL",
+   "DIVISLAB"
+  ],
+  "results_jump": []
+ },
+ "universe": 494
+}
