@@ -2,7 +2,7 @@
  "day": "2026-12-07",
  "index": "RECLTD",
  "status": "waiting",
- "updated": "10:20",
+ "updated": "10:30",
  "rule": "RECLTD 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.1331,
  "wide_ratio": 0.954,
@@ -10,10 +10,20 @@
  "range_high": 297.25,
  "range_low": 293.9,
  "step": 5,
- "index_last": 294.15,
- "index_last_at": "10:20",
- "near": [],
- "poke": {},
+ "index_last": 294.2,
+ "index_last_at": "10:30",
+ "near": [
+  {
+   "side": "PE",
+   "at": "10:20",
+   "price": 294.15,
+   "edge": 293.9,
+   "strike": 295
+  }
+ ],
+ "poke": {
+  "low": "10:21"
+ },
  "warn": [],
  "slots_used": 1,
  "note": "Watching for a breakout until 13:00"
