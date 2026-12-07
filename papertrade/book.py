@@ -91,6 +91,15 @@ def _previous():
 # Picks made from this session on follow the pick's use_stop flag (the scan writes False); earlier trades keep
 # the stop they were opened with, so recorded results do not change.
 SWING_NO_STOP_FROM = datetime.date(2026, 11, 23)
+# From picks made after the close of 7 Dec 2026 a wide safety stop 20% below the 9:30 buy price (user's choice).
+# 2019-2026 test: +Rs 48.3 lakh vs +Rs 56.8 lakh with no stop, same worst trade and drawdown; 3.5% of trades stopped.
+SWING_SL_FRAC, SWING_STOP20_FROM = 0.20, datetime.date(2026, 12, 7)
+
+
+def _sl_frac(p, kind, session):
+    if p.get("sl_frac"):
+        return float(p["sl_frac"])
+    return SWING_SL_FRAC if kind == "swing" and session >= SWING_STOP20_FROM else None
 
 
 def _stop(p, kind, session):
@@ -138,8 +147,9 @@ def swing_trades(con, pattern="swing-*.json", kind="swing", tag="S"):
             else:
                 o0, low1, etime = float(bars[0][1]), float(bars[0][3]), "09:15"
             qty = int(STAKE // o0)
-            if p.get("sl_frac"):                  # stop set from the actual buy price (results jump 5-day: 0.07 = 7% below)
-                t["sl"] = round(o0 * (1 - float(p["sl_frac"])), 2)
+            frac = _sl_frac(p, kind, session)     # stop set from the actual buy price (results jump 7%, swing 20%)
+            if frac:
+                t["sl"] = round(o0 * (1 - frac), 2)
             t.update(entry_date=str(d0), entry=round(o0, 2), qty=qty, status="open", entry_at="%s %s" % (d0, etime),
                      entry_low=round(float(low1), 2))
             prev_val, sl = 0.0, (t["sl"] if t["sl"] is not None else float("-inf"))

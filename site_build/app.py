@@ -104,6 +104,7 @@ def collect():
                                 "close": pk["ref_close"], "sl": tr.get("sl", pk["stop"]) if tr else (
                                     pk["stop"] if pk.get("use_stop") or sw["session"] < "2026-11-23" else None),
                                 "sl_pct": pk["stop_pct"],
+                                "sl_frac": 0.20 if sw["session"] >= "2026-12-07" else None,   # papertrade.book.SWING_SL_FRAC
                                 "score": pk["score_pct"], "qty": int(50000 // pk["ref_close"]) if pk["ref_close"] else 0,
                                 "status": tr.get("status", "pending"), "entry": tr.get("entry"), "net": tr.get("net"),
                                 "gross": tr.get("gross"), "day": (tr.get("marks") or [{}])[-1].get("session"),
@@ -1433,15 +1434,15 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
     return `<div class="card pick ${p.status !== "pending" ? (val >= 0 ? "win" : "loss") : ""}">
       <div class="row"><div><span class="rank">#${p.rank}</span> <span class="sym">${esc(p.symbol)}</span><div class="ind">${esc(p.industry || "")}</div></div>${st}</div>
       ${p.status === "pending"
-        ? `<div class="kv"><div>Last close<b>${inr(p.close)}</b></div><div>Stop-loss<b class="${p.sl != null ? "dn" : "muted"}">${p.sl != null ? inr(p.sl) : "none"}</b></div><div>Qty / ₹50k<b>${p.qty}</b></div></div>
+        ? `<div class="kv"><div>Last close<b>${inr(p.close)}</b></div><div>Stop-loss<b class="${p.sl != null || p.sl_frac ? "dn" : "muted"}">${p.sl != null ? inr(p.sl) : p.sl_frac ? "≈" + inr(p.close * (1 - p.sl_frac)) : "none"}</b></div><div>Qty / ₹50k<b>${p.qty}</b></div></div>
            <div class="ind" style="margin-top:8px">Buy at 9:30 on the next trading day</div>
-           <div class="ind" style="margin-top:6px">Target: none · exit: sells at the 10th session's close${p.sl == null && p.sl_pct != null ? " · 2-ATR level " + inr((p.entry || p.close) * (1 + p.sl_pct / 100)) + " (" + p.sl_pct.toFixed(1) + "%, for reference, not used)" : ""}</div>`
+           <div class="ind" style="margin-top:6px">Target: none · exit: sells at the 10th session's close${p.sl_frac ? " · stop-loss " + (p.sl_frac * 100) + "% below the 9:30 buy price" : ""}</div>`
         : `<div class="kv"><div>Entry${p.entry_at ? " · " + esc(when(p.entry_at)) : ""}<b>${inr(p.entry)}</b></div><div>${p.status === "closed" ? "Exit" : "Now"}${p.last_at ? " · " + esc(tm(p.last_at)) : ""}<b>${inr(p.last ?? (p.status === "closed" ? p.exit : null))}</b></div><div>Stop-loss<b class="${p.sl != null ? "dn" : "muted"}">${p.sl != null ? inr(p.sl) : "none"}</b></div></div>
            <div class="ind" style="margin-top:6px">${p.qty_held ?? p.qty} shares${p.why ? " · " + esc(p.why) : ""}</div>
-           <div class="ind" style="margin-top:6px">Target: none · exit: sells at the 10th session's close${p.sl == null && p.sl_pct != null ? " · 2-ATR level " + inr((p.entry || p.close) * (1 + p.sl_pct / 100)) + " (" + p.sl_pct.toFixed(1) + "%, for reference, not used)" : ""}</div>`}${res}</div>`;
+           <div class="ind" style="margin-top:6px">Target: none · exit: sells at the 10th session's close${p.sl_frac ? " · stop-loss " + (p.sl_frac * 100) + "% below the 9:30 buy price" : ""}</div>`}${res}</div>`;
   };
-  sec("swing", "Swing picks", `Picked after the close of ${fdl(D.swing_session)} · bought at 9:30 next day · hold 10 sessions · no stop-loss, no target: sells at the 10th session's close · ₹50,000 each`, sw.length,
-    why("Why no stop-loss or target?", "In the 2019–2026 test, selling at the 10th session's close averaged +1.03% a trade; adding a 2-ATR stop-loss cut that to +0.66%, and a 24 Aug – 19 Nov 2026 replay lost ₹1.32 lakh with the stop vs ₹0.58 lakh without. The 2-ATR level on each card is shown for reference only.")
+  sec("swing", "Swing picks", `Picked after the close of ${fdl(D.swing_session)} · bought at 9:30 next day · hold 10 sessions · stop-loss 20% below the buy price, no target: sells at the 10th session's close · ₹50,000 each`, sw.length,
+    why("Why a 20% stop-loss and no target?", "Picks from 7 Dec 2026 on carry a safety stop 20% below the 9:30 buy price (earlier picks keep no stop). In the 2019–2026 test (13,195 trades) no stop made +₹56.8 lakh and a 20% stop +₹48.3 lakh; only 3.5% of trades hit it. Tighter stops did worse: 10% made +₹25.4 lakh and 2 ATR +₹24.6 lakh, because they sell near the bottom before the recovery. No stop reduced the worst trade or the deepest drawdown: a stock that opens far below the stop sells at that open. The 20% stop is a safety line, not an edge.")
     + (sw.length ? `<div class="grid">` + sw.map(swingCard).join("") + `</div>` : `<div class="empty">No swing picks today. ${esc(D.swing_status || "")}</div>`));
   if (it) {
     const lo = (it.effect || {}).long || {};
