@@ -1,8 +1,8 @@
 {
  "day": "2026-12-07",
  "index": "NIFTY",
- "status": "open",
- "updated": "10:10",
+ "status": "closed",
+ "updated": "10:15",
  "rule": "NIFTY 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.403,
  "wide_ratio": 0.77,
@@ -10,8 +10,8 @@
  "range_high": 25792.35,
  "range_low": 25688.4,
  "step": 50,
- "index_last": 25739.9,
- "index_last_at": "10:09",
+ "index_last": 25720.35,
+ "index_last_at": "10:14",
  "near": [
   {
    "side": "CE",
@@ -40,8 +40,11 @@
  "vol_ratio": 0.63,
  "vol_ok": false,
  "take": false,
- "last": 89.7,
- "last_at": "2026-12-07 10:09",
+ "exit": 78.1,
+ "exit_at": "2026-12-07 10:13",
+ "last": 78.1,
+ "last_at": "2026-12-07 10:13",
+ "why": "SL: option back to its 9:15-9:45 low",
  "targets": [
   132.66,
   144.72,
@@ -138,9 +141,29 @@
   [
    "10:08",
    89.7
+  ],
+  [
+   "10:09",
+   89.9
+  ],
+  [
+   "10:10",
+   87.35
+  ],
+  [
+   "10:11",
+   85.05
+  ],
+  [
+   "10:12",
+   85.15
+  ],
+  [
+   "10:13",
+   77.0
   ]
  ],
- "gross": -2008.5,
- "charges": 0.0,
- "net": -2008.5
+ "gross": -2762.5,
+ "charges": 57.85,
+ "net": -2820.35
 }
