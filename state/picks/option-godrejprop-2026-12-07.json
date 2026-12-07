@@ -1,8 +1,8 @@
 {
  "day": "2026-12-07",
  "index": "GODREJPROP",
- "status": "waiting",
- "updated": "09:50",
+ "status": "open",
+ "updated": "09:58",
  "rule": "GODREJPROP 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.3607,
  "wide_ratio": 0.869,
@@ -10,11 +10,53 @@
  "range_high": 1834.1,
  "range_low": 1809.3,
  "step": 20,
- "index_last": 1816.6,
- "index_last_at": "09:50",
- "near": [],
- "poke": {},
+ "index_last": 1810.9,
+ "index_last_at": "09:58",
+ "near": [
+  {
+   "side": "PE",
+   "at": "09:56",
+   "price": 1809.5,
+   "edge": 1809.3,
+   "strike": 1800
+  }
+ ],
+ "poke": {
+  "low": "09:56"
+ },
  "warn": [],
  "slots_used": 0,
- "note": "Watching for a breakout until 13:00"
+ "side": "PE",
+ "strike": 1800,
+ "expiry": "2026-12-29",
+ "symbol": "GODREJPROP 1800 PE",
+ "lot": 325,
+ "key": "NSE_FO|112681",
+ "signal_at": "2026-12-07 09:56",
+ "entry_at": "2026-12-07 09:57",
+ "entry": 55.55,
+ "sl_index": 1834.1,
+ "sl_option": 44.25,
+ "vol_ratio": 6.43,
+ "vol_ok": null,
+ "take": true,
+ "last": 55.05,
+ "last_at": "2026-12-07 09:58",
+ "targets": [
+  61.11,
+  66.66,
+  72.22
+ ],
+ "target_hits": [],
+ "opt_high": 55.7,
+ "opt_high_at": "09:57",
+ "path": [
+  [
+   "09:57",
+   55.05
+  ]
+ ],
+ "gross": -162.5,
+ "charges": 0.0,
+ "net": -162.5
 }
