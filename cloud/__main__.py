@@ -402,6 +402,8 @@ def evening():
               lambda: __import__("papertrade.one_a_day", fromlist=["run"]).run(db.connect(read_only=True), log=log))
         _step("momentum picks (paper test)",
               lambda: __import__("papertrade.momentum", fromlist=["run"]).run(db.connect(read_only=True), log=log))
+        _step("option-buying picks (paper test)",
+              lambda: __import__("papertrade.optbuy", fromlist=["run"]).run(db.connect(read_only=True), log=log))
     else:
         log("data checks failed: no swing picks tonight (the monitor halts publishing)")
     _step("monitor", lambda: monitor_run(log=log))

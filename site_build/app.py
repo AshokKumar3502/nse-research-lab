@@ -659,7 +659,7 @@ document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => show(b.data
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 // ---------- side menu: every recommendation type (jumps to its Dashboard section) and every page
 const MREC = [["board", "Options · live board", "NIFTY, BANKNIFTY, SENSEX, stocks"], ["recent", "Options · recent trades", ""], ["intraday", "Intraday stocks", "buy 9:30, out by 15:10"],
-  ["swing", "Swing stocks", "hold 10 sessions"], ["momentum", "12-1 momentum", "hold 20 sessions"], ["oneaday", "One stock a day", "hold 5 sessions"],
+  ["swing", "Swing stocks", "hold 10 sessions"], ["momentum", "12-1 momentum", "hold 20 sessions"], ["optbuy", "Option buying", "NIFTY & BANKNIFTY, 2-4 days"], ["oneaday", "One stock a day", "hold 5 sessions"],
   ["results5", "Results jump · 5 days", ""], ["results", "Results jump · 10 days", ""], ["daily", "P&L by strategy", ""]];
 $("#mbody").innerHTML = `<div class="mgrp"><h3>Recommendations</h3>${MREC.map(([k, l, s]) => `<button type="button" data-mgo="${k}"><span>${l}</span><small>${s}</small></button>`).join("")}</div>
   <div class="mgrp"><h3>Pages</h3>${views.map(([k, l]) => `<button type="button" data-mpage="${k}"><span>${l}</span></button>`).join("")}</div>`;
@@ -1380,7 +1380,7 @@ const HS = {kind: "all", q: "", status: "all", limit: 20};
 const KINDS = [["option", "NIFTY option"]];
 const MULTI = [];
 let ODAILY = [];
-const kindPill = t => t.kind === "momentum" ? `<span class="pill p-info">Momentum</span>` : t.kind === "results5" ? `<span class="pill p-info">Results 5d</span>` : t.kind === "oneaday" ? `<span class="pill p-info">One a day</span>` : t.kind === "results" ? `<span class="pill p-info">Results</span>`
+const kindPill = t => t.kind === "optbuy" ? `<span class="pill p-warn">Option buy</span>` : t.kind === "momentum" ? `<span class="pill p-info">Momentum</span>` : t.kind === "results5" ? `<span class="pill p-info">Results 5d</span>` : t.kind === "oneaday" ? `<span class="pill p-info">One a day</span>` : t.kind === "results" ? `<span class="pill p-info">Results</span>`
   : t.kind === "option" ? `<span class="pill p-warn">Option</span>` : t.kind === "swing" ? `<span class="pill p-info">Swing</span>`
   : `<span class="pill ${t.side === "long" ? "p-up" : "p-dn"}">${t.side === "long" ? "Buy" : "Sell"}</span>`;
 const IXT = {RECLTD: "REC Ltd", GODREJPROP: "Godrej Prop", INDHOTEL: "Indian Hotels", JINDALSTEL: "Jindal Steel", BSE: "BSE Ltd", ADANIENT: "Adani Ent", DIXON: "Dixon", PNB: "PNB", LAURUSLABS: "Laurus Labs", BAJFINANCE: "Bajaj Finance", RBLBANK: "RBL Bank", DLF: "DLF", ABB: "ABB", POLYCAB: "Polycab"};
@@ -1520,6 +1520,21 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
   sec("momentum", "12-1 momentum", "10 strongest 12-month gainers (skipping the last month) · rebalanced every 20 sessions · buy 9:30 · no stop-loss · ₹50,000 each · paper test", nm,
     why("Promising, not proven.", "2017–2026: +22% a year vs NIFTY +12%, but it fell up to 45% from a peak (NIFTY 30%) and lost 25% in 2018 and 16% in 2022. A few big winners made the profit. This paper trade on real prices is the test.")
     + (mb || `<div class="empty">No open momentum trades yet. New picks come every 20 sessions.</div>`));
+  // option buying (NIFTY squeeze straddle, BANKNIFTY breakout): fills at NSE's daily closes, 1 lot each
+  const ob = (D.trades || []).filter(t => t.kind === "optbuy").sort((a, b) => b.signal_date.localeCompare(a.signal_date));
+  const obOpen = ob.filter(t => t.status !== "closed"), obDone = ob.filter(t => t.status === "closed");
+  const obRow = t => {
+    const m = (t.marks || []).slice(-1)[0] || {}, v = t.status === "closed" ? t.net : t.gross;
+    const det = esc(t.title || "") + " · bought " + esc(fd(t.signal_date)) + " close " + inr(t.entry) + (t.status === "closed"
+      ? " → sold " + esc(fd(t.exit_date)) + " " + inr(t.exit) + " · " + esc(t.exit_reason || "")
+      : " → now " + inr(t.last) + " · day " + (m.session || 0) + " of " + t.hold) + " · 1 lot (" + t.qty + ") · expiry " + esc(fd(t.expiry));
+    return `<div class="li"><div><b>${esc(t.symbol)}</b><div class="d">${det}${t.why ? "<br>" + esc(t.why) : ""}</div></div><span class="r ${cl(v)}">${sgn(v)}${t.status === "open" ? ` <span class="pill p-warn">open</span>` : ""}</span></div>`;
+  };
+  const obTot = obDone.reduce((a, t) => a + t.net, 0);
+  sec("optbuy", "Option buying", "NIFTY squeeze straddle (hold 4 sessions) · BANKNIFTY breakout CE/PE (hold 2) · both only when IV is cheap · bought and sold at NSE's daily closes · 1 lot each · paper test", obOpen.length,
+    why("Unproven.", "Timed with Black–Scholes implied volatility. 2019–2026 on real NSE prices: NIFTY squeeze straddle +₹1,757 a lot (65) over 80 trades, t 1.4; BANKNIFTY breakout +₹1,182 a lot (30) over 132 trades, t 2.3 against a random call or put. Most trades lose; a few big moves make the profit. Blind option buying lost about ₹1,000 a trade. Rules: NIFTY: 5-day volatility at most 0.6× the 20-day and IV in the lower half of its past year → buy the ATM call and put of next week's expiry at the close, sell 4 sessions later. BANKNIFTY: a close above the 20-day high (below the 20-day low) with IV in the lower half → buy the ATM call (put), sell 2 sessions later.")
+    + (obOpen.length ? `<div class="list">` + obOpen.map(obRow).join("") + `</div>` : `<div class="empty">No open option-buying trade. Signals are checked every evening after NSE's closing prices.</div>`)
+    + (obDone.length ? `<p class="sumline">Closed: ${obDone.length} trade${obDone.length === 1 ? "" : "s"} · ${obDone.filter(t => t.net > 0).length} won · <b class="${cl(obTot)}">${sgn(obTot)}</b> after charges</p><div class="list">` + obDone.slice(0, 10).map(obRow).join("") + `</div>` : ""));
   const keep = [];
   const recent = (D.trades || []).filter(t => t.kind === "option").sort((a, b) => b.signal_date.localeCompare(a.signal_date)).slice(0, 15);
   keep.push({id: "recent", title: "Recent trades", sub: "Last 15 paper trades on real option prices · 1 lot each, after charges · tap one to open it", count: recent.length,
@@ -1531,12 +1546,12 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
     }).join("") + `</div>` : `<div class="empty">No option trades yet.</div>`});
   // the stock paper tests stay on Today next to the options (pending = buy at 9:30, open = day x of n)
   // every strategy's P&L for the last 10 sessions, from the paper book's daily rows (D.daily)
-  const DK = [["swing", "Swing 10d"], ["momentum", "12-1 momentum"], ["oneaday", "One a day 5d"], ["results5", "Results jump 5d"], ["results", "Results jump 10d"], ["intraday", "Intraday"], ["option", "Options"], ["charges", "Charges"]];
+  const DK = [["swing", "Swing 10d"], ["momentum", "12-1 momentum"], ["optbuy", "Option buying"], ["oneaday", "One a day 5d"], ["results5", "Results jump 5d"], ["results", "Results jump 10d"], ["intraday", "Intraday"], ["option", "Options"], ["charges", "Charges"]];
   const dl = (D.daily || []).slice(-10).reverse();
   if (dl.length) keep.unshift({id: "daily", title: "P&L by strategy", sub: "Every paper strategy, each session · stocks ₹50,000 a trade, options 1 lot · after charges · running total from the first paper day", count: dl.length,
     body: `<div class="list" style="overflow-x:auto"><table><caption class="sr">Daily P&L by strategy</caption><thead><tr><th scope="col">Day</th>${DK.map(([, l]) => `<th scope="col" class="r">${l}</th>`).join("")}<th scope="col" class="r">Net</th><th scope="col" class="r">Running total</th></tr></thead><tbody>${
       dl.map(r => `<tr><td class="nw">${fd(r.date)}</td>${DK.map(([k]) => { const v = k === "charges" ? -(r[k] || 0) : (r[k] || 0); return `<td class="r ${cl(v)}">${v ? sgn(v) : "–"}</td>`; }).join("")}<td class="r ${cl(r.net)}"><b>${sgn(r.net)}</b></td><td class="r ${cl(r.cumulative)}">${sgn(r.cumulative)}</td></tr>`).join("")}</tbody></table></div>`});
-  secs.splice(0, secs.length, ...keep,...["swing", "momentum", "oneaday", "results5", "results", "intraday"].map(id => secs.find(s => s.id === id)).filter(Boolean));
+  secs.splice(0, secs.length, ...keep,...["swing", "momentum", "optbuy", "oneaday", "results5", "results", "intraday"].map(id => secs.find(s => s.id === id)).filter(Boolean));
   h += `<nav class="jump" aria-label="Jump to a strategy">` + secs.map(s => `<button type="button" data-jump="${s.id}">${s.title} <span class="n">${s.count}</span></button>`).join("") + `</nav>`;
   h += secs.map(s => {
     const open = !COLLAPSED.has(s.id);

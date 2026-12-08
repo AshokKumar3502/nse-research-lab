@@ -265,18 +265,18 @@ def daily(trades):
     rows = {}
     for t in trades:
         for m in t["marks"]:
-            r = rows.setdefault(m["date"], {"date": m["date"], "swing": 0.0, "intraday": 0.0, "option": 0.0, "results": 0.0, "results5": 0.0, "oneaday": 0.0, "momentum": 0.0, "charges": 0.0})
+            r = rows.setdefault(m["date"], {"date": m["date"], "swing": 0.0, "intraday": 0.0, "option": 0.0, "results": 0.0, "results5": 0.0, "oneaday": 0.0, "momentum": 0.0, "optbuy": 0.0, "charges": 0.0})
             r[t["kind"]] += m["day_pnl"]
         if t["status"] == "closed":
-            r = rows.setdefault(t["exit_date"], {"date": t["exit_date"], "swing": 0.0, "intraday": 0.0, "option": 0.0, "results": 0.0, "results5": 0.0, "oneaday": 0.0, "momentum": 0.0, "charges": 0.0})
+            r = rows.setdefault(t["exit_date"], {"date": t["exit_date"], "swing": 0.0, "intraday": 0.0, "option": 0.0, "results": 0.0, "results5": 0.0, "oneaday": 0.0, "momentum": 0.0, "optbuy": 0.0, "charges": 0.0})
             r["charges"] += t["charges"]
     out = sorted(rows.values(), key=lambda r: r["date"])
     cum = 0.0
     for r in out:
-        r["net"] = round(r["swing"] + r["intraday"] + r.get("option", 0.0) + r.get("results", 0.0) + r.get("results5", 0.0) + r.get("oneaday", 0.0) + r.get("momentum", 0.0) - r["charges"], 2)
+        r["net"] = round(r["swing"] + r["intraday"] + r.get("option", 0.0) + r.get("results", 0.0) + r.get("results5", 0.0) + r.get("oneaday", 0.0) + r.get("momentum", 0.0) + r.get("optbuy", 0.0) - r["charges"], 2)
         cum += r["net"]
         r["cumulative"] = round(cum, 2)
-        for k in ("swing", "intraday", "option", "results", "results5", "oneaday", "momentum", "charges"):
+        for k in ("swing", "intraday", "option", "results", "results5", "oneaday", "momentum", "optbuy", "charges"):
             r[k] = round(r[k], 2)
     return out
 
@@ -299,6 +299,7 @@ def summary(trades):
             "results5": block([t for t in trades if t["kind"] == "results5"]),
             "oneaday": block([t for t in trades if t["kind"] == "oneaday"]),
             "momentum": block([t for t in trades if t["kind"] == "momentum"]),
+            "optbuy": block([t for t in trades if t["kind"] == "optbuy"]),
             "all": block(trades)}
 
 
@@ -311,6 +312,11 @@ def update(con, log=print):
         trades += nifty_orb.trades()
     except Exception as e:     # noqa: BLE001 - option rows are optional
         log("option trades: %s" % e)
+    try:
+        from papertrade import optbuy
+        trades += optbuy.trades(con, _previous())
+    except Exception as e:     # noqa: BLE001 - the option-buying test must not stop the book
+        log("option-buying trades: %s" % e)
     doc = {"built": datetime.datetime.now(config.IST).strftime("%Y-%m-%d %H:%M IST"), "stake": STAKE,
            "last_session": str(con.execute("SELECT max(date) FROM calendar").fetchone()[0]),
            "summary": summary(trades), "daily": daily(trades), "trades": trades}
