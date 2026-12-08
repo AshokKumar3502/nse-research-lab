@@ -480,6 +480,15 @@ background:var(--grad);color:#fff;border-radius:18px;box-shadow:0 10px 30px var(
  .kpis{grid-template-columns:repeat(2,1fr);gap:10px}.kpi{padding:12px}.kpi .v,.bt-kpis .v{font-size:17px}.bt-kpis .v.sm{font-size:12.5px}
  .board{grid-template-columns:repeat(2,1fr)}.tile .pl{font-size:18px}.cal{grid-template-columns:repeat(2,1fr)}.cmpbar{grid-template-columns:84px 1fr 60px;padding:8px 12px}}
 .bnav{display:none}
+.menubtn{margin-left:0;margin-right:4px}.menubtn svg{width:20px;height:20px}
+dialog#menu{margin:0;height:100%;max-height:100%;width:min(320px,86vw);max-width:none;border:0;border-right:1px solid var(--line);padding:0;background:var(--surface);color:var(--text);box-shadow:8px 0 30px rgba(0,0,0,.25);transform:translateX(-100%);transition:transform .22s ease}
+dialog#menu[open]{transform:none}dialog#menu::backdrop{background:rgba(0,0,0,.45)}
+@media (prefers-reduced-motion:reduce){dialog#menu{transition:none}}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:800}
+.mhead button{border:0;background:none;color:var(--text);font-size:26px;line-height:1;cursor:pointer;width:40px;height:40px}
+.mgrp{padding:10px 8px}.mgrp h3{margin:4px 10px 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.mgrp button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;font:inherit;font-size:15px;border:0;background:none;color:var(--text);padding:11px 12px;border-radius:10px;cursor:pointer}
+.mgrp button:hover,.mgrp button:focus-visible{background:var(--surface2)}.mgrp button small{color:var(--muted);font-size:12px}
 @media (max-width:820px){nav.tabs{display:none}nav.tabs+.iconbtn{margin-left:auto}
  .lastupd{bottom:calc(62px + env(safe-area-inset-bottom));font-size:11.5px}main{padding-bottom:136px}
  .bnav{display:grid;grid-template-columns:repeat(7,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--surface) 90%,transparent);
@@ -548,6 +557,7 @@ select.sel,.btd,.tdkv div,.kv div,.calm{border-radius:4px!important}.calg span{b
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="bar">
+<button class="iconbtn menubtn" id="menubtn" aria-label="Open menu" aria-haspopup="dialog" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <a class="brand" href="#today"><img src="logo.svg" alt=""><span>NIFTY Option Lab<small id="upd"></small></span></a>
 <nav class="tabs" aria-label="Sections"></nav>
 <button class="iconbtn" id="theme" title="Theme" aria-label="Change theme"></button>
@@ -565,6 +575,7 @@ select.sel,.btd,.tdkv div,.kv div,.calm{border-radius:4px!important}.calg span{b
 <footer>Paper trading 1 lot of NIFTY options a day on real NSE option prices, after Zerodha charges. For education and research only; not
 investment advice, and the author is not a SEBI-registered adviser. Nothing here places orders.</footer>
 </main>
+<dialog id="menu" aria-label="Menu"><div class="mhead"><span>All sections</span><button type="button" aria-label="Close menu" data-mclose>×</button></div><div id="mbody"></div></dialog>
 <dialog id="tradedlg" aria-labelledby="tdh"><div id="tdbody"></div></dialog>
 <div class="lastupd" id="lastupd" role="status"></div>
 <nav class="bnav" aria-label="Sections"></nav>
@@ -646,6 +657,26 @@ async function loadCrude() {
 }
 document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => show(b.dataset.v));
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+// ---------- side menu: every recommendation type (jumps to its Dashboard section) and every page
+const MREC = [["board", "Options · live board", "NIFTY, BANKNIFTY, SENSEX, stocks"], ["recent", "Options · recent trades", ""], ["intraday", "Intraday stocks", "buy 9:30, out by 15:10"],
+  ["swing", "Swing stocks", "hold 10 sessions"], ["momentum", "12-1 momentum", "hold 20 sessions"], ["oneaday", "One stock a day", "hold 5 sessions"],
+  ["results5", "Results jump · 5 days", ""], ["results", "Results jump · 10 days", ""], ["daily", "P&L by strategy", ""]];
+$("#mbody").innerHTML = `<div class="mgrp"><h3>Recommendations</h3>${MREC.map(([k, l, s]) => `<button type="button" data-mgo="${k}"><span>${l}</span><small>${s}</small></button>`).join("")}</div>
+  <div class="mgrp"><h3>Pages</h3>${views.map(([k, l]) => `<button type="button" data-mpage="${k}"><span>${l}</span></button>`).join("")}</div>`;
+$("#menubtn").onclick = () => $("#menu").showModal();
+$("#menu").addEventListener("click", e => {
+  const m = $("#menu");
+  if (e.target === m || e.target.closest("[data-mclose]")) return m.close();   // backdrop tap or ×
+  const g = e.target.closest("[data-mgo]"), pg = e.target.closest("[data-mpage]");
+  if (!g && !pg) return;
+  m.close();
+  if (pg) return show(pg.dataset.mpage);
+  show("today");
+  const id = g.dataset.mgo, el = document.getElementById("sec-" + id) || document.getElementById(id), b = el && el.querySelector("[data-sec]");
+  if (b && b.getAttribute("aria-expanded") !== "true") b.click();
+  // after show()'s re-render (60 ms); scroll by the real header height, which is taller on phones
+  if (el) setTimeout(() => scrollTo({top: el.getBoundingClientRect().top + scrollY - $("header.top").getBoundingClientRect().bottom - 8, behavior: reduceMotion() ? "auto" : "smooth"}), 150);
+});
 
 
 // ---------- EXIT VS HIGH: actual exit P&L vs selling at the trade's high (hindsight), from the backtest file
@@ -1157,7 +1188,7 @@ function liveBoard() {
     <div><div class="k">Open now</div><div class="v">${open}</div></div>
     <div><div class="k">Capital used · ${esc(fd(lastDay || ""))}</div><div class="v">${(() => { const c = ops.filter(t => t.signal_date === lastDay && t.take !== false)
       .reduce((a, t) => a + t.entry * t.qty, 0); return c ? inr(Math.round(c)) : "–"; })()}</div></div>${PER === "day" ? daySpark(ops.filter(t => t.signal_date === lastDay)) : ""}</div>${glance(ops, lastDay)}
-    <h2 style="margin-top:14px">Live board<span class="sub">Latest paper trade for each instrument · tap one to open the trade, › for all its trades</span></h2>
+    <h2 id="board" style="margin-top:14px">Live board<span class="sub">Latest paper trade for each instrument · tap one to open the trade, › for all its trades</span></h2>
     <div class="tools"><div class="seg" role="group" aria-label="Board view">${[["list", "List"], ["grid", "Grid"]].map(([k, l]) => `<button type="button" data-bv="${k}" aria-pressed="${boardView() === k}">${l}</button>`).join("")}</div>
     <label class="sr" for="bsort">Sort the board</label><select id="bsort" class="sel">${[["default", "Default order"], ["pnl", "P&L: high to low"], ["pnl_asc", "P&L: low to high"], ["name", "Name A–Z"], ["pri", "Priority first"]]
       .map(([k, l]) => `<option value="${k}"${BSORT === k ? " selected" : ""}>${l}</option>`).join("")}</select></div>`;
