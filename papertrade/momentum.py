@@ -39,7 +39,8 @@ def _sessions_since(con, day, last):
 
 def run(con, log=print):
     last, day = lab_paper.today_rows(con)
-    prev = sorted(glob.glob(os.path.join(PICKS, "mom-*.json")))
+    # an "extra" batch (added by hand) is tracked by the book but does not move the 20-session rebalance
+    prev = [p for p in sorted(glob.glob(os.path.join(PICKS, "mom-*.json"))) if not json.load(open(p, encoding="utf-8")).get("extra")]
     if prev:
         pday = datetime.date.fromisoformat(os.path.basename(prev[-1])[4:14])
         n = _sessions_since(con, pday, last)
