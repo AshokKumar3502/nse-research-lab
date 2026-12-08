@@ -1,8 +1,8 @@
 {
  "day": "2026-12-08",
  "index": "BANKNIFTY",
- "status": "open",
- "updated": "12:00",
+ "status": "closed",
+ "updated": "12:06",
  "rule": "BANKNIFTY 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.6644,
  "wide_ratio": 1.164,
@@ -10,8 +10,8 @@
  "range_high": 64668.9,
  "range_low": 64239.45,
  "step": 100,
- "index_last": 64274.15,
- "index_last_at": "11:59",
+ "index_last": 64201.85,
+ "index_last_at": "12:05",
  "near": [
   {
    "side": "CE",
@@ -40,8 +40,11 @@
  "vol_ratio": 3.32,
  "vol_ok": true,
  "take": true,
- "last": 987.95,
- "last_at": "2026-12-08 12:00",
+ "exit": 939.9,
+ "exit_at": "2026-12-08 12:05",
+ "last": 939.9,
+ "last_at": "2026-12-08 12:05",
+ "why": "SL: option back to its 9:15-9:45 low",
  "targets": [
   1284.53,
   1401.3,
@@ -422,9 +425,33 @@
   [
    "11:59",
    987.95
+  ],
+  [
+   "12:00",
+   964.5
+  ],
+  [
+   "12:01",
+   978.1
+  ],
+  [
+   "12:02",
+   979.0
+  ],
+  [
+   "12:03",
+   955.05
+  ],
+  [
+   "12:04",
+   946.85
+  ],
+  [
+   "12:05",
+   967.0
   ]
  ],
- "gross": -5394.0,
- "charges": 0.0,
- "net": -5394.0
+ "gross": -6835.5,
+ "charges": 102.58,
+ "net": -6938.08
 }
