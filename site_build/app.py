@@ -104,7 +104,7 @@ def collect():
                                 "close": pk["ref_close"], "sl": tr.get("sl", pk["stop"]) if tr else (
                                     pk["stop"] if pk.get("use_stop") or sw["session"] < "2026-11-23" else None),
                                 "sl_pct": pk["stop_pct"],
-                                "sl_frac": 0.20 if sw["session"] >= "2026-12-07" else None,   # papertrade.book.SWING_SL_FRAC
+                                "sl_frac": 0.20 if sw["session"] == "2026-12-07" else None,   # papertrade.book: 20% only for the 7 Dec picks
                                 "score": pk["score_pct"], "qty": int(50000 // pk["ref_close"]) if pk["ref_close"] else 0,
                                 "status": tr.get("status", "pending"), "entry": tr.get("entry"), "net": tr.get("net"),
                                 "gross": tr.get("gross"), "day": (tr.get("marks") or [{}])[-1].get("session"),
@@ -1428,7 +1428,9 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
   const sec = (id, title, sub, count, body) => secs.push({id, title, sub, count, body});
   const why = (lead, text) => `<details class="why banner warn"><summary><b>${lead}</b> <span class="muted">Why?</span></summary><p style="margin:6px 0 0">${text}</p></details>`;
   const swingCard = p => {
-    p = {...p, sl_frac: p.sl_frac ?? (D.swing_session >= "2026-12-07" ? 0.2 : null)};   // data built before the 20% stop lacks the field
+    p = {...p, sl_frac: D.swing_session === "2026-12-07" ? 0.2 : null, brk: D.swing_session >= "2026-12-08"};   // stop rule by pick date (papertrade.book)
+    const rule = p.sl_frac ? " · stop-loss " + (p.sl_frac * 100) + "% below the 9:30 buy price"
+      : p.brk ? " · stop-loss: if a day closes below the 20-day low" + (p.sl != null ? " (" + inr(p.sl) + ")" : "") + ", it sells at the next 9:15 open" : "";
     const val = p.status === "open" ? p.gross : p.net;
     const st = p.status === "pending" ? `<span class="pill p-info">Buy 9:30</span>` : p.status === "open" ? `<span class="pill p-warn">Day ${p.day}/10</span>` : `<span class="pill ${p.net >= 0 ? "p-up" : "p-dn"}">Closed</span>`;
     const res = p.status === "pending" ? "" : `<div class="row" style="margin-top:10px"><span class="muted" style="font-size:12.5px">${p.status === "open" ? "P&L now" : "Net P&L"}</span><span><span class="pnl ${cl(val)}">${sgn(val)}</span> <span class="${cl(val)}" style="font-size:12.5px">${pct(val, p.entry * (p.qty_held ?? p.qty))}</span></span></div>`;
@@ -1437,13 +1439,13 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
       ${p.status === "pending"
         ? `<div class="kv"><div>Last close<b>${inr(p.close)}</b></div><div>Stop-loss<b class="${p.sl != null || p.sl_frac ? "dn" : "muted"}">${p.sl != null ? inr(p.sl) : p.sl_frac ? "≈" + inr(p.close * (1 - p.sl_frac)) : "none"}</b></div><div>Qty / ₹50k<b>${p.qty}</b></div></div>
            <div class="ind" style="margin-top:8px">Buy at 9:30 on the next trading day</div>
-           <div class="ind" style="margin-top:6px">Target: none · exit: sells at the 10th session's close${p.sl_frac ? " · stop-loss " + (p.sl_frac * 100) + "% below the 9:30 buy price" : ""}</div>`
+           <div class="ind" style="margin-top:6px">Target: none · exit: sells at the 10th session's close${rule}</div>`
         : `<div class="kv"><div>Entry${p.entry_at ? " · " + esc(when(p.entry_at)) : ""}<b>${inr(p.entry)}</b></div><div>${p.status === "closed" ? "Exit" : "Now"}${p.last_at ? " · " + esc(tm(p.last_at)) : ""}<b>${inr(p.last ?? (p.status === "closed" ? p.exit : null))}</b></div><div>Stop-loss<b class="${p.sl != null ? "dn" : "muted"}">${p.sl != null ? inr(p.sl) : "none"}</b></div></div>
            <div class="ind" style="margin-top:6px">${p.qty_held ?? p.qty} shares${p.why ? " · " + esc(p.why) : ""}</div>
-           <div class="ind" style="margin-top:6px">Target: none · exit: sells at the 10th session's close${p.sl_frac ? " · stop-loss " + (p.sl_frac * 100) + "% below the 9:30 buy price" : ""}</div>`}${res}</div>`;
+           <div class="ind" style="margin-top:6px">Target: none · exit: sells at the 10th session's close${rule}</div>`}${res}</div>`;
   };
-  sec("swing", "Swing picks", `Picked after the close of ${fdl(D.swing_session)} · bought at 9:30 next day · hold 10 sessions · stop-loss 20% below the buy price, no target: sells at the 10th session's close · ₹50,000 each`, sw.length,
-    why("Why a 20% stop-loss and no target?", "Picks from 7 Dec 2026 on carry a safety stop 20% below the 9:30 buy price (earlier picks keep no stop). In the 2019–2026 test (13,195 trades) no stop made +₹56.8 lakh and a 20% stop +₹48.3 lakh; only 3.5% of trades hit it. Tighter stops did worse: 10% made +₹25.4 lakh and 2 ATR +₹24.6 lakh, because they sell near the bottom before the recovery. No stop reduced the worst trade or the deepest drawdown: a stock that opens far below the stop sells at that open. The 20% stop is a safety line, not an edge.")
+  sec("swing", "Swing picks", `Picked after the close of ${fdl(D.swing_session)} · bought at 9:30 next day · hold 10 sessions · stop-loss: a close below the 20-day low sells at the next open · no target: sells at the 10th session's close · ₹50,000 each`, sw.length,
+    why("Why this stop-loss and no target?", "From the 8 Dec 2026 picks the stop is a support break: the 20-day low (lowest price of the 20 sessions before the pick). Only a CLOSE below it counts, so an intraday dip that recovers does not sell; the trade then sells at the next 9:15 open. In the 2019–2026 test (13,114 trades) it made +₹48.9 lakh with the smallest drawdown of 10 stop rules (−₹8.9 lakh; no stop −₹9.6 lakh, 20% stop −₹10.3 lakh) and far fewer losses over ₹10,000 than the 20% stop (140 vs 454); 13.6% of trades hit it, typically 13% below the buy price. A sharp gap-down can still sell well below the level. The 7 Dec picks keep their 20% stop; earlier picks have none. No target: a fixed target cut the big winners in testing.")
     + (sw.length ? `<div class="grid">` + sw.map(swingCard).join("") + `</div>` : `<div class="empty">No swing picks today. ${esc(D.swing_status || "")}</div>`));
   if (it) {
     const lo = (it.effect || {}).long || {};

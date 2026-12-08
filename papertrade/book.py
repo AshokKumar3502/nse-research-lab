@@ -94,12 +94,26 @@ SWING_NO_STOP_FROM = datetime.date(2026, 11, 23)
 # From picks made after the close of 7 Dec 2026 a wide safety stop 20% below the 9:30 buy price (user's choice).
 # 2019-2026 test: +Rs 48.3 lakh vs +Rs 56.8 lakh with no stop, same worst trade and drawdown; 3.5% of trades stopped.
 SWING_SL_FRAC, SWING_STOP20_FROM = 0.20, datetime.date(2026, 12, 7)
+# From picks made after the close of 8 Dec 2026 the stop is a support break instead (user's choice): if a day CLOSES
+# below the 20-day low (lowest low of the 20 sessions up to the signal day) the trade sells at the next 9:15 open.
+# 2019-2026 test: +Rs 48.9 lakh, max drawdown -Rs 8.9 lakh (the smallest of 10 stop rules), 13.6% of trades stopped.
+SWING_BREAK_FROM = datetime.date(2026, 12, 8)
 
 
 def _sl_frac(p, kind, session):
     if p.get("sl_frac"):
         return float(p["sl_frac"])
-    return SWING_SL_FRAC if kind == "swing" and session >= SWING_STOP20_FROM else None
+    return SWING_SL_FRAC if kind == "swing" and SWING_STOP20_FROM <= session < SWING_BREAK_FROM else None
+
+
+def _break_level(con, p, kind, session):
+    """The 20-day low on the signal day's price basis (adjusted lows rescaled, so a split inside the window is fine)."""
+    if kind != "swing" or session < SWING_BREAK_FROM:
+        return None
+    r = con.execute("""SELECT min(adj_low), arg_max(close, date) / arg_max(adj_close, date) FROM
+                       (SELECT * FROM eq_daily WHERE sym_id = ? AND date <= ? ORDER BY date DESC LIMIT 20)""",
+                    [p["symbol"], session]).fetchone()
+    return round(float(r[0]) * float(r[1]), 2) if r and r[0] is not None and r[1] else None
 
 
 def _stop(p, kind, session):
@@ -127,6 +141,9 @@ def swing_trades(con, pattern="swing-*.json", kind="swing", tag="S"):
                  "sl": _stop(p, kind, session), "ref_close": float(p["ref_close"]), "status": "pending",
                  "entry_date": None, "entry": None, "qty": 0, "exit_date": None, "exit": None, "exit_reason": None,
                  "gross": 0.0, "charges": 0.0, "net": 0.0, "marks": [], "flag": None}
+            brk = _break_level(con, p, kind, session)
+            if brk:
+                t.update(sl=brk, sl_rule="close below 20-day low")
             if not bars:
                 trades.append(t)
                 continue
@@ -152,7 +169,8 @@ def swing_trades(con, pattern="swing-*.json", kind="swing", tag="S"):
                 t["sl"] = round(o0 * (1 - frac), 2)
             t.update(entry_date=str(d0), entry=round(o0, 2), qty=qty, status="open", entry_at="%s %s" % (d0, etime),
                      entry_low=round(float(low1), 2))
-            prev_val, sl = 0.0, (t["sl"] if t["sl"] is not None else float("-inf"))
+            prev_val, sl = 0.0, (t["sl"] if t["sl"] is not None and not brk else float("-inf"))
+            prev_close = None                     # last FINAL close (a live price never triggers the close rule)
             if bars[0][5] != bars[-1][5]:
                 t["flag"] = "bonus/split during the hold: prices after it are on a new basis"
             for k, row in enumerate(bars, 1):
@@ -161,7 +179,9 @@ def swing_trades(con, pattern="swing-*.json", kind="swing", tag="S"):
                 if k == 1:
                     l = low1                      # only prices from the entry time on count on day 1
                 exit_px, reason = None, None
-                if k == 1 and o0 <= sl:
+                if brk and prev_close is not None and prev_close < brk:
+                    exit_px, reason = o, "closed below the 20-day low: sold at the open"
+                elif k == 1 and o0 <= sl:
                     exit_px, reason = o0, "entered below SL"
                 elif l <= sl:
                     exit_px, reason = (min(o, sl) if k > 1 else sl), "SL hit"
@@ -172,6 +192,7 @@ def swing_trades(con, pattern="swing-*.json", kind="swing", tag="S"):
                 t["marks"].append({"date": str(d), "session": k, "close": round(c, 2), "mark": round(mark, 2),
                                    "at": at, "day_pnl": round(total - prev_val, 2), "total_pnl": round(total, 2)})
                 prev_val = total
+                prev_close = c if at == "15:30" else None
                 if exit_px is not None:
                     t.update(status="closed", exit_date=str(d), exit=round(exit_px, 2), exit_reason=reason)
                     break
