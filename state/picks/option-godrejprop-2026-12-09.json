@@ -1,8 +1,8 @@
 {
  "day": "2026-12-09",
  "index": "GODREJPROP",
- "status": "open",
- "updated": "10:20",
+ "status": "closed",
+ "updated": "10:26",
  "rule": "GODREJPROP 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.9144,
  "wide_ratio": 1.244,
@@ -10,8 +10,8 @@
  "range_high": 1909.9,
  "range_low": 1874.0,
  "step": 20,
- "index_last": 1845.0,
- "index_last_at": "10:20",
+ "index_last": 1837.7,
+ "index_last_at": "10:26",
  "near": [],
  "poke": {},
  "warn": [],
@@ -30,8 +30,11 @@
  "vol_ratio": 5.05,
  "vol_ok": null,
  "take": true,
- "last": 76.9,
- "last_at": "2026-12-09 10:20",
+ "exit": 82.25,
+ "exit_at": "2026-12-09 10:25",
+ "last": 82.25,
+ "last_at": "2026-12-09 10:25",
+ "why": "Target T3",
  "targets": [
   69.47,
   75.78,
@@ -47,10 +50,15 @@
    "t": 2,
    "at": "09:59",
    "price": 75.78
+  },
+  {
+   "t": 3,
+   "at": "10:25",
+   "price": 82.09
   }
  ],
- "opt_high": 79.1,
- "opt_high_at": "10:15",
+ "opt_high": 82.5,
+ "opt_high_at": "10:25",
  "path": [
   [
    "09:46",
@@ -187,9 +195,33 @@
   [
    "10:19",
    76.9
+  ],
+  [
+   "10:20",
+   76.9
+  ],
+  [
+   "10:21",
+   76.9
+  ],
+  [
+   "10:22",
+   76.9
+  ],
+  [
+   "10:23",
+   76.9
+  ],
+  [
+   "10:24",
+   76.9
+  ],
+  [
+   "10:25",
+   82.5
   ]
  ],
- "gross": 4468.75,
- "charges": 0.0,
- "net": 4468.75
+ "gross": 6207.5,
+ "charges": 94.08,
+ "net": 6113.42
 }
