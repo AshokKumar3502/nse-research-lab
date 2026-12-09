@@ -28,6 +28,10 @@ on:
         description: "Send sample instant alerts (GET READY + entry)"
         type: boolean
         default: false
+      pick:
+        description: "Send a sample PICK OF THE DAY entry alert"
+        type: boolean
+        default: false
       results:
         description: "Send sample results-jump 5-day swing alerts (picks, bought, sold)"
         type: boolean
@@ -66,7 +70,7 @@ jobs:
       - if: ${{ inputs.results }}
         run: python -m papertrade.results_jump --sample
       - if: ${{ !inputs.results }}
-        run: python -m optionlab.telegram_alerts ${{ inputs.reel_store && '--reel --no-send' || inputs.reel && '--reel --preview' || inputs.priority && '--sample-priority' || inputs.instant && '--sample-instant' || inputs.board && '--board' || inputs.targets && '--sample-targets' || (inputs.watchlist && '--watchlist' || (inputs.sample && '--sample' || '--test')) }}
+        run: python -m optionlab.telegram_alerts ${{ inputs.reel_store && '--reel --no-send' || inputs.reel && '--reel --preview' || inputs.pick && '--sample-pick' || inputs.priority && '--sample-priority' || inputs.instant && '--sample-instant' || inputs.board && '--board' || inputs.targets && '--sample-targets' || (inputs.watchlist && '--watchlist' || (inputs.sample && '--sample' || '--test')) }}
       - name: Keep a stored reel in the app list
         if: ${{ inputs.reel || inputs.reel_store }}
         run: |

@@ -427,6 +427,17 @@ if __name__ == "__main__":       # python -m optionlab.telegram_alerts --test  (
         ok += send_photo(board_card(rows, "SAMPLE · 10:30", total), "📊 SAMPLE live board" + chr(10) + chr(10).join(lines) + chr(10) + FOOT)
         print("sent %d of 4 priority samples" % ok)
         sys.exit(0 if ok == 4 else 1)
+    if "--sample-pick" in sys.argv:      # the 9:45 entry alert of the day's pick (made-up numbers)
+        d = {"day": "SAMPLE", "index": "PNB", "range_high": 100.4, "range_low": 98.9, "symbol": "PNB 101 CE", "side": "CE",
+             "strike": 101, "expiry": "2026-12-29", "lot": 8000, "entry": 3.2, "entry_at": "2026-12-11 09:49",
+             "sl_option": 2.55, "sl_index": 98.9, "status": "open", "take": True, "pick": True, "pick_ok": True,
+             "or_rvol": 3.32, "flow": 0.26, "targets": [3.52, 3.84, 4.16], "target_hits": [], "last": 3.2,
+             "last_at": "2026-12-11 09:49", "gross": 0.0}
+        send("SAMPLE (made-up numbers): how the PICK OF THE DAY entry alert looks from 11 Dec. Of the 6 stocks, the first "
+             "entry with opening volume above normal and order flow its way. A paper-test marker, not advice.")
+        ok = deliver("entry", dict(messages(d, set())).get("entry", ""), d)
+        print("sent" if ok else "NOT sent")
+        sys.exit(0 if ok else 1)
     if "--sample-instant" in sys.argv:   # the two instant alerts: GET READY (text) and the entry card (made-up numbers)
         w = {"day": "SAMPLE", "index": "NIFTY", "status": "waiting", "range_high": 25978.0, "range_low": 25890.0, "step": 50,
              "index_last": 25960.5, "index_last_at": "10:12"}
