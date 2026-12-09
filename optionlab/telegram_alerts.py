@@ -151,6 +151,8 @@ def deliver(event, text, doc):
         if event == "entry" and "take" in doc:
             cap = ("✅ TAKE · " if doc["take"] else "⛔ SKIP (low volume) · " if doc.get("vol_ok") is False
                    else "⛔ SKIP (3 trades already taken today) · ") + cap
+        if event == "entry" and doc.get("pick"):
+            cap = "🎯 PICK OF THE DAY · " + cap
         if event == "entry" and doc.get("vol_ratio"):
             cap += " · VOL %s %.1fx normal" % ("✓" if doc.get("vol_ok") else "✗", doc["vol_ratio"])
         if event == "status":
@@ -200,6 +202,9 @@ def messages(doc, sent):
         out = [(e, ("✅ TAKE (one of today's first 3)\n" if doc["take"] else "⛔ SKIP: low volume on the breakout\n"
                     if doc.get("vol_ok") is False else "⛔ SKIP: 3 trades already taken today\n") + t)
                if e == "entry" else (e, t) for e, t in out]
+    if doc.get("pick"):
+        out = [(e, "🎯 PICK OF THE DAY: first stock today with opening volume %.2fx normal and order flow %+.2f its way\n"
+                % (doc.get("or_rvol") or 0, doc.get("flow") or 0) + t) if e == "entry" else (e, t) for e, t in out]
     if doc.get("warn"):
         out = [(e, "⚠️ CAUTION: " + " · ".join(doc["warn"]) + "\n" + t) if e in ("near_high", "near_low", "entry") else (e, t) for e, t in out]
     if doc.get("priority"):

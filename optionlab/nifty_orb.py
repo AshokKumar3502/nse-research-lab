@@ -180,6 +180,53 @@ def take_rank(day, index, entry_at, priority):
     return max(n, taken)
 
 
+# PICK OF THE DAY (user's choice, from 11 Dec 2026): of the 6 stocks, the first entry whose 9:15-9:44 volume is above the
+# stock's 20-session median x 0.938 AND whose order flow 9:15..entry leans the trade's way (> 0.083). Thresholds fixed on
+# 2022-24; 2025-26 one-a-day avg +Rs 1,052 vs random +Rs 415 (model prices; combination chosen after seeing 2025-26, so
+# unproven). Order flow = sum(volume x (2C-H-L)/(H-L)) / volume of the stock's 1-minute candles, signed by the side.
+PICK_FROM = dt.date(2026, 12, 11)
+PICK_SET = ("RECLTD", "GODREJPROP", "PNB", "ABB", "DLF", "INDHOTEL")
+PICK_RVOL, PICK_FLOW = 0.938, 0.083
+
+
+def pick_check(index, day, idx, entry_ts, side):
+    """(or_rvol, flow, ok) for a stock entry, from candles before the entry minute; ok None if unknown."""
+    pre = [b for b in idx if b[0] < entry_ts]
+    rng = [b for b in pre if b[0].time() < RANGE_END]
+    hist = []
+    for lo_, hi_ in ((60, 31), (30, 1)):     # the history feed takes at most a month a call; 20 sessions need ~30 days+
+        try:
+            hist += minute.fetch_upstox(INDEXES[index]["key"], day - dt.timedelta(days=lo_), day - dt.timedelta(days=hi_))
+        except OSError:
+            pass
+    byd = {}
+    for r in hist:
+        if r[1].time() < RANGE_END:
+            byd[r[0]] = byd.get(r[0], 0.0) + float(r[6] or 0)
+    last = sorted(byd[d] for d in sorted(byd)[-20:])
+    med = (last[(len(last) - 1) // 2] + last[len(last) // 2]) / 2 if len(last) >= 15 else None
+    rvol = round(sum(b[5] for b in rng) / med, 3) if med else None
+    vol = sum(b[5] for b in pre)
+    flow = round((1 if side == "CE" else -1) * sum(b[5] * ((2 * b[4] - b[2] - b[3]) / (b[2] - b[3]) if b[2] > b[3] else 0)
+                                                    for b in pre) / vol, 3) if vol else None
+    ok = None if rvol is None or flow is None else bool(rvol > PICK_RVOL and flow > PICK_FLOW)
+    return rvol, flow, ok
+
+
+def pick_of_day(day):
+    """The instrument that is today's pick: the earliest entry (then INDEXES order) among the stocks passing pick_check."""
+    best = None
+    for n, ix in enumerate(PICK_SET):
+        try:
+            with open(_path(day, ix), encoding="utf-8") as fh:
+                d = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        if d.get("pick_ok") and d.get("entry_at") and (best is None or d["entry_at"] < best[0]):
+            best = (d["entry_at"], ix)
+    return best and best[1]
+
+
 def _path(day, index="NIFTY"):
     return os.path.join(PICKS, "option-%s-%s.json" % (INDEXES[index]["file"], day))
 
@@ -187,7 +234,7 @@ def _path(day, index="NIFTY"):
 def candles(key, day):
     if day < config.today_ist():               # a past day: the intraday feed only has today, use the history feed
         try:                                     # (expired option contracts are not in the history feed)
-            return sorted((r[1], float(r[2]), float(r[3]), float(r[4]), float(r[5])) for r in minute.fetch_upstox(key, day, day))
+            return sorted((r[1], float(r[2]), float(r[3]), float(r[4]), float(r[5]), float(r[6] or 0)) for r in minute.fetch_upstox(key, day, day))
         except OSError:
             return []
     minute._throttle()
@@ -196,7 +243,7 @@ def candles(key, day):
     for c in (doc.get("data") or {}).get("candles") or []:
         ts = dt.datetime.fromisoformat(c[0]).replace(tzinfo=None)
         if ts.date() == day:
-            out.append((ts, float(c[1]), float(c[2]), float(c[3]), float(c[4])))
+            out.append((ts, float(c[1]), float(c[2]), float(c[3]), float(c[4]), float(c[5] or 0)))
     return sorted(out)
 
 
@@ -334,6 +381,14 @@ def run(day=None, log=print, index="NIFTY"):
     else:                                    # breakout minute's volume vs normal; only the indices' decides TAKE (tested)
         r = vol_ratio(index, day, sig_ts.strftime("%H:%M"))
         doc.update(vol_ratio=r, vol_ok=(None if r is None else r >= VOL_MIN) if index in VOL_GROUP else None)
+    if index in PICK_SET and day >= PICK_FROM:
+        if "pick_ok" in old:
+            doc.update(or_rvol=old.get("or_rvol"), flow=old.get("flow"), pick_ok=old["pick_ok"])
+        else:
+            r, f, ok = pick_check(index, day, idx, entry_bar[0], side)
+            doc.update(or_rvol=r, flow=f, pick_ok=ok)
+        _save(doc, p)                        # so pick_of_day sees this entry
+        doc["pick"] = pick_of_day(day) == index
     doc["take"] = old["take"] if "take" in old else \
         doc.get("vol_ok") is not False and take_rank(day, index, doc["entry_at"], doc.get("priority")) < MAX_TAKE
     t3 = entry * (1 + T1 + 0.20)   # sell the whole lot at T3 (else the stop or 15:15)
@@ -399,6 +454,7 @@ def neutral_why(why):
 def trades():
     """Every option paper trade as paper-book rows (papertrade/book.py)."""
     out = []
+    picks = {}
     for index, ix in INDEXES.items():
       for f in sorted(glob.glob(os.path.join(PICKS, "option-%s-*.json" % ix["file"]))):
         with open(f, encoding="utf-8") as fh:
@@ -409,6 +465,8 @@ def trades():
                     "industry": "%s option · expiry %s" % (index, d["expiry"]), "signal_date": d["day"], "expiry": d["expiry"],
                     "sl_price": d.get("sl_option"), "path": d.get("path") or [], "near": d.get("near") or [],
                     "priority": bool(d.get("priority")), "take": d.get("take"),
+                    "pick": (picks.setdefault(d["day"], pick_of_day(d["day"])) == index) if "pick_ok" in d else None,
+                    "pick_ok": d.get("pick_ok"), "or_rvol": d.get("or_rvol"), "flow": d.get("flow"),
                     "entry_date": d["day"], "entry_at": d["entry_at"], "entry": d["entry"], "qty": d["lot"],
                     "sl": None, "sl_note": ("Rs %s" % d["sl_option"]) if d.get("sl_option") else "Index %s %s" % ("below" if d["side"] == "CE" else "above",
                                                             format(d["sl_index"], ",.2f")),
