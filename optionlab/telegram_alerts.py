@@ -148,7 +148,7 @@ def deliver(event, text, doc):
         cap = CAPTION[event].format(ix=doc.get("index", "NIFTY"), dot=dot, sym=doc.get("symbol", ""), res="PROFIT" if (doc.get("net") or 0) > 0 else "LOSS")
         if doc.get("priority") and event in ("range", "near_high", "near_low", "entry"):
             cap = "⭐ PRIORITY · " + cap
-        if event == "entry" and "take" in doc:
+        if event == "entry" and "take" in doc and not (doc.get("pick") and not doc["take"]):
             cap = ("✅ TAKE · " if doc["take"] else "⛔ SKIP (low volume) · " if doc.get("vol_ok") is False
                    else "⛔ SKIP (3 trades already taken today) · ") + cap
         if event == "entry" and doc.get("pick"):
@@ -195,16 +195,26 @@ def _rs(x):
     return ("+" if x > 0 else "-" if x < 0 else "") + "Rs " + format(abs(round(x)), ",")
 
 
+def _ticks(doc):
+    """Info only (they do not change the pick): NIFTY with the trade, entry before 10:00."""
+    m = doc.get("nifty_move")
+    if m is None and "early" not in doc:
+        return ""
+    from .nifty_orb import PICK_MKT
+    nm = "NIFTY with the trade %s (%+.2f%%)" % ("✓" if m > PICK_MKT else "✗", m) if m is not None else "NIFTY move unknown"
+    return "Info: %s · before 10:00 %s\n" % (nm, "✓" if doc.get("early") else "✗")
+
+
 def messages(doc, sent):
     """The messages due for this trade document, given the event names already sent. Returns [(event, text)]."""
     out = _messages(doc, sent)
-    if "take" in doc:
+    if "take" in doc and not (doc.get("pick") and not doc["take"]):    # the pick never reads SKIP
         out = [(e, ("✅ TAKE (one of today's first 3)\n" if doc["take"] else "⛔ SKIP: low volume on the breakout\n"
                     if doc.get("vol_ok") is False else "⛔ SKIP: 3 trades already taken today\n") + t)
                if e == "entry" else (e, t) for e, t in out]
     if doc.get("pick"):
         out = [(e, "🎯 PICK OF THE DAY: first stock today with opening volume %.2fx normal and order flow %+.2f its way\n"
-                % (doc.get("or_rvol") or 0, doc.get("flow") or 0) + t) if e == "entry" else (e, t) for e, t in out]
+                % (doc.get("or_rvol") or 0, doc.get("flow") or 0) + _ticks(doc) + t) if e == "entry" else (e, t) for e, t in out]
     if doc.get("warn"):
         out = [(e, "⚠️ CAUTION: " + " · ".join(doc["warn"]) + "\n" + t) if e in ("near_high", "near_low", "entry") else (e, t) for e, t in out]
     if doc.get("priority"):
@@ -431,7 +441,7 @@ if __name__ == "__main__":       # python -m optionlab.telegram_alerts --test  (
         d = {"day": "SAMPLE", "index": "PNB", "range_high": 100.4, "range_low": 98.9, "symbol": "PNB 101 CE", "side": "CE",
              "strike": 101, "expiry": "2026-12-29", "lot": 8000, "entry": 3.2, "entry_at": "2026-12-11 09:49",
              "sl_option": 2.55, "sl_index": 98.9, "status": "open", "take": True, "pick": True, "pick_ok": True,
-             "or_rvol": 3.32, "flow": 0.26, "targets": [3.52, 3.84, 4.16], "target_hits": [], "last": 3.2,
+             "or_rvol": 3.32, "flow": 0.26, "nifty_move": 0.21, "early": True, "targets": [3.52, 3.84, 4.16], "target_hits": [], "last": 3.2,
              "last_at": "2026-12-11 09:49", "gross": 0.0}
         send("SAMPLE (made-up numbers): how the PICK OF THE DAY entry alert looks from 11 Dec. Of the 6 stocks, the first "
              "entry with opening volume above normal and order flow its way. A paper-test marker, not advice.")

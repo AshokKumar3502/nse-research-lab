@@ -187,6 +187,15 @@ def take_rank(day, index, entry_at, priority):
 PICK_FROM = dt.date(2026, 12, 11)
 PICK_SET = ("RECLTD", "GODREJPROP", "PNB", "ABB", "DLF", "INDHOTEL")
 PICK_RVOL, PICK_FLOW = 0.938, 0.083
+# info ticks only (do not change the pick; 2022-26 tests): NIFTY moved > 0.088% the trade's way from its 9:15 open to the
+# candle before entry (all trades +419 vs -99 in 2025-26, adds nothing on top of the pick), and entry before 10:00
+PICK_MKT = 0.088
+
+
+def nifty_move(day, entry_ts, side):
+    """NIFTY 50 % move from its 9:15 open to the last candle before entry, signed by the side (None if unknown)."""
+    pre = [b for b in candles(INDEX_KEY, day) if b[0] < entry_ts]
+    return round((1 if side == "CE" else -1) * (pre[-1][4] / pre[0][1] - 1) * 100, 3) if pre and pre[0][1] else None
 
 
 def pick_check(index, day, idx, entry_ts, side):
@@ -387,6 +396,11 @@ def run(day=None, log=print, index="NIFTY"):
         else:
             r, f, ok = pick_check(index, day, idx, entry_bar[0], side)
             doc.update(or_rvol=r, flow=f, pick_ok=ok)
+        if "nifty_move" in old:
+            doc["nifty_move"] = old["nifty_move"]
+        else:
+            doc["nifty_move"] = nifty_move(day, entry_bar[0], side)
+        doc["early"] = doc["entry_at"][11:] < "10:00"
         _save(doc, p)                        # so pick_of_day sees this entry
         doc["pick"] = pick_of_day(day) == index
     doc["take"] = old["take"] if "take" in old else \
@@ -467,6 +481,7 @@ def trades():
                     "priority": bool(d.get("priority")), "take": d.get("take"),
                     "pick": (picks.setdefault(d["day"], pick_of_day(d["day"])) == index) if "pick_ok" in d else None,
                     "pick_ok": d.get("pick_ok"), "or_rvol": d.get("or_rvol"), "flow": d.get("flow"),
+                    "nifty_move": d.get("nifty_move"), "early": d.get("early"),
                     "entry_date": d["day"], "entry_at": d["entry_at"], "entry": d["entry"], "qty": d["lot"],
                     "sl": None, "sl_note": ("Rs %s" % d["sl_option"]) if d.get("sl_option") else "Index %s %s" % ("below" if d["side"] == "CE" else "above",
                                                             format(d["sl_index"], ",.2f")),

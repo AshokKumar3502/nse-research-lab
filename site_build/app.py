@@ -1433,8 +1433,10 @@ const kindPill = t => t.kind === "optbuy" ? `<span class="pill p-warn">Option bu
   : t.kind === "option" ? `<span class="pill p-warn">Option</span>` : t.kind === "swing" ? `<span class="pill p-info">Swing</span>`
   : `<span class="pill ${t.side === "long" ? "p-up" : "p-dn"}">${t.side === "long" ? "Buy" : "Sell"}</span>`;
 const IXT = {RECLTD: "REC Ltd", GODREJPROP: "Godrej Prop", INDHOTEL: "Indian Hotels", JINDALSTEL: "Jindal Steel", BSE: "BSE Ltd", ADANIENT: "Adani Ent", DIXON: "Dixon", PNB: "PNB", LAURUSLABS: "Laurus Labs", BAJFINANCE: "Bajaj Finance", RBLBANK: "RBL Bank", DLF: "DLF", ABB: "ABB", POLYCAB: "Polycab"};
-const tk = t => (t && t.pick ? `<span class="pill p-gold" title="First of the 6 stocks today with opening volume above normal and order flow its way (paper test from 11 Dec 2026)">🎯 Pick of the day</span>` : "")
-  + (!t || t.take == null ? "" : t.take ? `<span class="pill p-info">Take</span>` : `<span class="pill p-mute">Skip</span>`);
+const tk = t => (t && t.pick ? `<span class="pill p-gold" title="First of the 6 stocks today with opening volume above normal and order flow its way (paper test from 11 Dec 2026)">🎯 Pick of the day</span>`
+    + (t.nifty_move != null ? `<span class="pill ${t.nifty_move > 0.088 ? "p-up" : "p-mute"}" title="Info only: NIFTY's move from 9:15 to the entry, the trade's way (${t.nifty_move > 0 ? "+" : ""}${t.nifty_move}%)">NIFTY ${t.nifty_move > 0.088 ? "with ✓" : "not with ✗"}</span>` : "")
+    + (t.early != null ? `<span class="pill ${t.early ? "p-up" : "p-mute"}" title="Info only: entry time">${t.early ? "Before 10:00 ✓" : "After 10:00"}</span>` : "") : "")
+  + (!t || t.take == null || (t.pick && !t.take) ? "" : t.take ? `<span class="pill p-info">Take</span>` : `<span class="pill p-mute">Skip</span>`);
 const ixOf = t => t.index || (/^SENSEX/.test(t.symbol || "") ? "SENSEX" : "NIFTY");
 const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.addEventListener("click", e => {
