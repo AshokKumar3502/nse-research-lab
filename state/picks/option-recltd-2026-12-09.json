@@ -1,8 +1,8 @@
 {
  "day": "2026-12-09",
  "index": "RECLTD",
- "status": "waiting",
- "updated": "12:00",
+ "status": "open",
+ "updated": "12:07",
  "rule": "RECLTD 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.2115,
  "wide_ratio": 1.02,
@@ -10,8 +10,8 @@
  "range_high": 297.15,
  "range_low": 293.55,
  "step": 5,
- "index_last": 294.55,
- "index_last_at": "12:00",
+ "index_last": 293.45,
+ "index_last_at": "12:07",
  "near": [
   {
    "side": "CE",
@@ -19,12 +19,53 @@
    "price": 297.1,
    "edge": 297.15,
    "strike": 295
+  },
+  {
+   "side": "PE",
+   "at": "12:05",
+   "price": 293.75,
+   "edge": 293.55,
+   "strike": 295
   }
  ],
  "poke": {
   "high": "09:46"
  },
- "warn": [],
+ "warn": [
+  "Already broke the other side at 09:46 (fake-out risk)"
+ ],
  "slots_used": 1,
- "note": "Watching for a breakout until 13:00"
+ "side": "PE",
+ "strike": 295,
+ "expiry": "2026-12-29",
+ "symbol": "RECLTD 295 PE",
+ "lot": 1575,
+ "key": "NSE_FO|132443",
+ "signal_at": "2026-12-09 12:05",
+ "entry_at": "2026-12-09 12:06",
+ "entry": 7.2,
+ "sl_index": 297.15,
+ "sl_option": 5.7,
+ "vol_ratio": 5.74,
+ "vol_ok": null,
+ "take": true,
+ "last": 7.2,
+ "last_at": "2026-12-09 12:07",
+ "targets": [
+  7.92,
+  8.64,
+  9.36
+ ],
+ "target_hits": [],
+ "opt_high": 7.2,
+ "opt_high_at": "12:06",
+ "path": [
+  [
+   "12:06",
+   7.2
+  ]
+ ],
+ "gross": 0.0,
+ "charges": 0.0,
+ "net": 0.0
 }
