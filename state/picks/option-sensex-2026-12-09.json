@@ -2,7 +2,29 @@
  "day": "2026-12-09",
  "index": "SENSEX",
  "status": "waiting",
- "updated": "09:40",
+ "updated": "09:47",
  "rule": "SENSEX 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
- "note": "The range builds from 9:15 to 9:45"
+ "range_width": 0.4276,
+ "wide_ratio": 0.848,
+ "priority": false,
+ "range_high": 84886.01,
+ "range_low": 84523.06,
+ "step": 100,
+ "index_last": 84864.75,
+ "index_last_at": "09:47",
+ "near": [
+  {
+   "side": "CE",
+   "at": "09:46",
+   "price": 84850.72,
+   "edge": 84886.01,
+   "strike": 84900
+  }
+ ],
+ "poke": {
+  "high": "09:46"
+ },
+ "warn": [],
+ "slots_used": 1,
+ "note": "Watching for a breakout until 13:00"
 }
