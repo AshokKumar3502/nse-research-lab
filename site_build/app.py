@@ -109,7 +109,8 @@ def collect():
                                 "status": tr.get("status", "pending"), "entry": tr.get("entry"), "net": tr.get("net"),
                                 "gross": tr.get("gross"), "day": (tr.get("marks") or [{}])[-1].get("session"),
                                 "entry_at": tr.get("entry_at"), "last": tr.get("last"), "last_at": tr.get("last_at"),
-                                "qty_held": tr.get("qty"), "exit": tr.get("exit"), "why": tr.get("exit_reason")})
+                                "qty_held": tr.get("qty"), "exit": tr.get("exit"), "why": tr.get("exit_reason"),
+                                "star": tr.get("star", pk.get("star")), "top3": tr.get("top3", pk.get("top3"))})
     intraday_today = None
     if it:
         rows = []
@@ -150,7 +151,8 @@ def build():
     os.makedirs(os.path.join(DOCS, "data"), exist_ok=True)
     with open(os.path.join(DOCS, "data", "app.json"), "w", encoding="utf-8") as fh:
         json.dump(data, fh, default=str)
-    names_s = ", ".join(r["symbol"] for r in data["swing_today"][:5])
+    top3 = sorted((r for r in data["swing_today"] if r.get("star")), key=lambda r: r.get("top3") or 9)
+    names_s = ("★ " + ", ".join(r["symbol"] for r in top3) + " · all: " if top3 else "") + ", ".join(r["symbol"] for r in data["swing_today"][:5])
     it = data["intraday_today"] or {}
     names_i = ", ".join(r["symbol"] for r in it.get("rows", []) if r["side"] == "long")[:80]
     # the Android app shows each message id once (android/.../NotifyWorker.java)
@@ -1287,10 +1289,13 @@ function swBatch(d) {
     const v = t.status === "closed" ? t.net : t.status === "open" ? t.gross : null;
     const st = t.status === "pending" ? `<span class="pill p-info">Buy 9:30</span>` : t.status === "open" ? `<span class="pill p-warn">Day ${ms.length}/${t.hold}</span>`
       : `<span class="pill ${t.net >= 0 ? "p-up" : "p-dn"}" title="${esc(t.exit_reason || "")}">${/SL|below/.test(t.exit_reason || "") ? "Stopped" : "Closed"}</span>`;
-    return `<tr><th scope="row"><b>${esc(t.symbol)}</b><div class="d">${t.entry != null ? "In " + inr(t.entry) + " · " + t.qty + " sh" : "not bought yet"}</div></th>
+    return `<tr><th scope="row"><b>${t.star ? `<span title="Top 3 (paper test, unproven): most distribution days + best past results when the model picked this stock">★</span> ` : ""}${esc(t.symbol)}</b><div class="d">${t.entry != null ? "In " + inr(t.entry) + " · " + t.qty + " sh" : "not bought yet"}</div></th>
       <td>${st}</td>${cells}<td class="r ${cl(v)}"><b>${v == null ? "–" : sgn(v)}</b><div class="d">${v == null || !t.entry ? "" : pct(v, t.entry * t.qty)}</div></td></tr>`;
   }).join("");
   const totRow = `<tr><th scope="row"><b>All ${ts.length}</b><div class="d">total P&L</div></th><td></td>${tot.map(v => `<td class="r ${cl(v)}"><b>${v == null ? "" : sgn(v)}</b></td>`).join("")}<td></td></tr>`;
+  const st3 = ts.filter(t => t.star);
+  const tot3 = Array.from({length: hold}, (_, i) => dates[i] && st3.length ? st3.reduce((a, t) => a + (pnlAt(t, i) ?? 0), 0) : null);
+  const top3Row = st3.length ? `<tr><th scope="row"><b>★ Top 3</b><div class="d">${st3.map(t => esc(t.symbol)).join(", ")}</div></th><td></td>${tot3.map(v => `<td class="r ${cl(v)}"><b>${v == null ? "" : sgn(v)}</b></td>`).join("")}<td></td></tr>` : "";
   const dayRow = `<tr><th scope="row">Day change</th><td></td>${tot.map((v, i) => { const c = v == null ? null : v - (i ? tot[i - 1] : 0); return `<td class="r ${cl(c)}">${c == null ? "" : sgn(c)}</td>`; }).join("")}<td></td></tr>`;
   const open = ts.filter(t => t.status === "open").length, done = ts.filter(t => t.status === "closed").length;
   const vals = ts.filter(t => t.status !== "pending").map(t => t.status === "closed" ? t.net : t.gross);
@@ -1298,7 +1303,7 @@ function swBatch(d) {
   return `<p class="sumline">Picked after the close of ${esc(fdl(d))}${bought ? " · bought " + esc(fd(bought.entry_date)) + " 9:30" : " · buys at 9:30 next session"} · ${open} open, ${done} closed`
     + (vals.length ? ` · ${vals.filter(v => v > 0).length} up, ${vals.filter(v => v < 0).length} down · <b class="${cl(sum)}">${sgn(sum)}</b> on ₹${(ts.length * 50000).toLocaleString("en-IN")}` : "") + `</p>
     <div class="list" style="overflow-x:auto"><table><caption class="sr">Swing picks of ${esc(fdl(d))}, P&L at each session's close</caption>
-    <thead><tr><th scope="col">Stock</th><th scope="col">Status</th>${head}<th scope="col" class="r">Now / net</th></tr></thead><tbody>${rows}${totRow}${dayRow}</tbody></table></div>
+    <thead><tr><th scope="col">Stock</th><th scope="col">Status</th>${head}<th scope="col" class="r">Now / net</th></tr></thead><tbody>${rows}${totRow}${top3Row}${dayRow}</tbody></table></div>
     <p class="muted" style="font-size:12px;margin-top:6px">Each cell: P&L at that day's close (price below; a time means today's live price). Charges come off when a trade closes: the last column is after charges for closed trades.</p>`;
 }
 document.addEventListener("click", e => {
@@ -1518,7 +1523,7 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
     const st = p.status === "pending" ? `<span class="pill p-info">Buy 9:30</span>` : p.status === "open" ? `<span class="pill p-warn">Day ${p.day}/10</span>` : `<span class="pill ${p.net >= 0 ? "p-up" : "p-dn"}">Closed</span>`;
     const res = p.status === "pending" ? "" : `<div class="row" style="margin-top:10px"><span class="muted" style="font-size:12.5px">${p.status === "open" ? "P&L now" : "Net P&L"}</span><span><span class="pnl ${cl(val)}">${sgn(val)}</span> <span class="${cl(val)}" style="font-size:12.5px">${pct(val, p.entry * (p.qty_held ?? p.qty))}</span></span></div>`;
     return `<div class="card pick ${p.status !== "pending" ? (val >= 0 ? "win" : "loss") : ""}">
-      <div class="row"><div><span class="rank">#${p.rank}</span> <span class="sym">${esc(p.symbol)}</span><div class="ind">${esc(p.industry || "")}</div></div>${st}</div>
+      <div class="row"><div><span class="rank">#${p.rank}</span> <span class="sym">${esc(p.symbol)}</span>${p.star ? ` <span class="pill p-gold" title="Top 3 (paper test, unproven): most distribution days + best past results when the model picked this stock">★ Top 3</span>` : ""}<div class="ind">${esc(p.industry || "")}</div></div>${st}</div>
       ${p.status === "pending"
         ? `<div class="kv"><div>Last close<b>${inr(p.close)}</b></div><div>Stop-loss<b class="${p.sl != null || p.sl_frac ? "dn" : "muted"}">${p.sl != null ? inr(p.sl) : p.sl_frac ? "≈" + inr(p.close * (1 - p.sl_frac)) : "none"}</b></div><div>Qty / ₹50k<b>${p.qty}</b></div></div>
            <div class="ind" style="margin-top:8px">Buy at 9:30 on the next trading day</div>

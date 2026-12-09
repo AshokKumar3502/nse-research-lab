@@ -56,6 +56,10 @@ def run(con, hold=10, k=10, capital=portfolio.CAPITAL, log=print):
                      "shares_per_lakh": qty, "value_per_lakh": round(qty * float(r.adj_close)),
                      "hold_sessions": hold, "ret_20_pct": round(float(r.ret_20) * 100, 1),
                      "rs_industry_20_pct": round(float(r.rs_industry_20) * 100, 1) if pd.notna(r.rs_industry_20) else None})
+    from . import star
+    marks = star.mark(con, plan, last)       # the top-3 stars (a paper test): distribution days + own past picks
+    for p_ in plan:
+        p_.update(marks.get(p_["symbol"], {}))
     rules = {"sector_leaders": [x for x in model.picks(day.assign(pred=day.pred), "rule_sector_leaders", 5).sym_id],
              "results_jump": list(day[(day.days_since_result == 0) & (day.result_ret >= 0.04)
                                       & (day.result_turn_mult >= 2) & (day.result_close_loc >= 0.75)

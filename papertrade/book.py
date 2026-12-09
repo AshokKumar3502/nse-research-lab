@@ -130,6 +130,10 @@ def swing_trades(con, pattern="swing-*.json", kind="swing", tag="S"):
     for path in sorted(glob.glob(os.path.join(PICKS, pattern))):
         doc = _load(path)
         session = datetime.date.fromisoformat(doc["session"])
+        stars = {}
+        if kind == "swing" and doc.get("picks") and "star" not in doc["picks"][0]:
+            from swing import star       # pick files made before the stars: score them now (data to the signal day only)
+            stars = star.mark(con, doc["picks"], session)
         for rank, p in enumerate(doc.get("picks", []), 1):
             hold = int(p.get("hold_sessions", 10))
             bars = con.execute("""SELECT date, open, high, low, close, adj_factor FROM eq_daily
@@ -141,6 +145,9 @@ def swing_trades(con, pattern="swing-*.json", kind="swing", tag="S"):
                  "sl": _stop(p, kind, session), "ref_close": float(p["ref_close"]), "status": "pending",
                  "entry_date": None, "entry": None, "qty": 0, "exit_date": None, "exit": None, "exit_reason": None,
                  "gross": 0.0, "charges": 0.0, "net": 0.0, "marks": [], "flag": None}
+            if kind == "swing":
+                sv = stars.get(p["symbol"]) or p
+                t.update(star=bool(sv.get("star")), top3=sv.get("top3"), dist_days=sv.get("dist_days"), own_hist=sv.get("own_hist"))
             brk = _break_level(con, p, kind, session)
             if brk:
                 t.update(sl=brk, sl_rule="close below 20-day low")
