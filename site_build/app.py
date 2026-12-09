@@ -1259,7 +1259,56 @@ async function openIx(ix) {
       <div class="tdkv" style="margin-top:8px"><div>Trades<b>${S.trades}</b></div><div>Win rate<b>${S.win_pct}%</b></div><div>Net P&L<b class="${cl(S.net)}">${sgn(S.net)}</b></div><div>Avg capital<b>${inr(S.capital_avg)}</b></div></div>`;
   } catch (e) { $("#ixbt").innerHTML = `<span class="muted">No backtest for this instrument.</span>`; }
 }
+// ---------- SWING: every pick date, each stock's P&L at each of its 10 sessions
+let SWSEL = null;
+const swDates = () => [...new Set((D.trades || []).filter(t => t.kind === "swing").map(t => t.signal_date))].sort().reverse();
+function swBatch(d) {
+  const ts = (D.trades || []).filter(t => t.kind === "swing" && t.signal_date === d).sort((a, b) => (a.rank || 0) - (b.rank || 0));
+  if (!ts.length) return `<div class="empty">No swing picks on this date.</div>`;
+  const hold = Math.max(...ts.map(t => t.hold || 10));
+  const dates = [...new Set(ts.flatMap(t => (t.marks || []).map(m => m.date)))].sort();
+  const pnlAt = (t, i) => {                 // P&L (before charges) at the close of session i+1; a sold trade keeps its result
+    const ms = t.marks || [];
+    if (ms[i]) return ms[i].total_pnl;
+    return t.status === "closed" && ms.length ? ms[ms.length - 1].total_pnl : null;
+  };
+  const tot = Array.from({length: hold}, (_, i) => dates[i] ? ts.reduce((a, t) => a + (pnlAt(t, i) ?? 0), 0) : null);
+  const head = Array.from({length: hold}, (_, i) => `<th scope="col" class="r">Day ${i + 1}<div class="d">${dates[i] ? esc(fd(dates[i])) : "–"}</div></th>`).join("");
+  const rows = ts.map(t => {
+    const ms = t.marks || [];
+    const cells = Array.from({length: hold}, (_, i) => {
+      const m = ms[i];
+      if (m) {
+        const live = m.at && m.at !== "15:30";
+        return `<td class="r ${cl(m.total_pnl)}">${sgn(m.total_pnl)}<div class="d">${inr(m.mark)}${live ? " · " + esc(m.at) : ""}</div></td>`;
+      }
+      return `<td class="r muted">${t.status === "closed" ? "sold" : "·"}</td>`;
+    }).join("");
+    const v = t.status === "closed" ? t.net : t.status === "open" ? t.gross : null;
+    const st = t.status === "pending" ? `<span class="pill p-info">Buy 9:30</span>` : t.status === "open" ? `<span class="pill p-warn">Day ${ms.length}/${t.hold}</span>`
+      : `<span class="pill ${t.net >= 0 ? "p-up" : "p-dn"}" title="${esc(t.exit_reason || "")}">${/SL|below/.test(t.exit_reason || "") ? "Stopped" : "Closed"}</span>`;
+    return `<tr><th scope="row"><b>${esc(t.symbol)}</b><div class="d">${t.entry != null ? "In " + inr(t.entry) + " · " + t.qty + " sh" : "not bought yet"}</div></th>
+      <td>${st}</td>${cells}<td class="r ${cl(v)}"><b>${v == null ? "–" : sgn(v)}</b><div class="d">${v == null || !t.entry ? "" : pct(v, t.entry * t.qty)}</div></td></tr>`;
+  }).join("");
+  const totRow = `<tr><th scope="row"><b>All ${ts.length}</b><div class="d">total P&L</div></th><td></td>${tot.map(v => `<td class="r ${cl(v)}"><b>${v == null ? "" : sgn(v)}</b></td>`).join("")}<td></td></tr>`;
+  const dayRow = `<tr><th scope="row">Day change</th><td></td>${tot.map((v, i) => { const c = v == null ? null : v - (i ? tot[i - 1] : 0); return `<td class="r ${cl(c)}">${c == null ? "" : sgn(c)}</td>`; }).join("")}<td></td></tr>`;
+  const open = ts.filter(t => t.status === "open").length, done = ts.filter(t => t.status === "closed").length;
+  const vals = ts.filter(t => t.status !== "pending").map(t => t.status === "closed" ? t.net : t.gross);
+  const sum = vals.reduce((a, v) => a + v, 0), bought = ts.find(t => t.entry_date);
+  return `<p class="sumline">Picked after the close of ${esc(fdl(d))}${bought ? " · bought " + esc(fd(bought.entry_date)) + " 9:30" : " · buys at 9:30 next session"} · ${open} open, ${done} closed`
+    + (vals.length ? ` · ${vals.filter(v => v > 0).length} up, ${vals.filter(v => v < 0).length} down · <b class="${cl(sum)}">${sgn(sum)}</b> on ₹${(ts.length * 50000).toLocaleString("en-IN")}` : "") + `</p>
+    <div class="list" style="overflow-x:auto"><table><caption class="sr">Swing picks of ${esc(fdl(d))}, P&L at each session's close</caption>
+    <thead><tr><th scope="col">Stock</th><th scope="col">Status</th>${head}<th scope="col" class="r">Now / net</th></tr></thead><tbody>${rows}${totRow}${dayRow}</tbody></table></div>
+    <p class="muted" style="font-size:12px;margin-top:6px">Each cell: P&L at that day's close (price below; a time means today's live price). Charges come off when a trade closes: the last column is after charges for closed trades.</p>`;
+}
 document.addEventListener("click", e => {
+  const sd = e.target.closest && e.target.closest("[data-swd]");
+  if (sd) {
+    SWSEL = sd.dataset.swd;
+    sd.parentElement.querySelectorAll("[data-swd]").forEach(b => b.setAttribute("aria-pressed", b === sd));
+    $("#swbatch").innerHTML = swBatch(SWSEL);
+    return;
+  }
   const b = e.target.closest && e.target.closest("[data-ix]");
   if (b) { e.stopPropagation(); e.preventDefault(); openIx(b.dataset.ix); return; }
   const pb = e.target.closest && e.target.closest("[data-per]");
@@ -1477,7 +1526,21 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
   };
   sec("swing", "Swing picks", `Picked after the close of ${fdl(D.swing_session)} · bought at 9:30 next day · hold 10 sessions · stop-loss: a close below the 20-day low sells at the next open · no target: sells at the 10th session's close · ₹50,000 each`, sw.length,
     why("Why this stop-loss and no target?", "From the 8 Dec 2026 picks the stop is a support break: the 20-day low (lowest price of the 20 sessions before the pick). Only a CLOSE below it counts, so an intraday dip that recovers does not sell; the trade then sells at the next 9:15 open. In the 2019–2026 test (13,114 trades) it made +₹48.9 lakh with the smallest drawdown of 10 stop rules (−₹8.9 lakh; no stop −₹9.6 lakh, 20% stop −₹10.3 lakh) and far fewer losses over ₹10,000 than the 20% stop (140 vs 454); 13.6% of trades hit it, typically 13% below the buy price. A sharp gap-down can still sell well below the level. The 7 Dec picks keep their 20% stop; earlier picks have none. No target: a fixed target cut the big winners in testing.")
-    + (sw.length ? `<div class="grid">` + sw.map(swingCard).join("") + `</div>` : `<div class="empty">No swing picks today. ${esc(D.swing_status || "")}</div>`));
+    + (sw.length ? `<div class="grid">` + sw.map(swingCard).join("") + `</div>` : `<div class="empty">No swing picks today. ${esc(D.swing_status || "")}</div>`)
+    + (() => {
+      const ds = swDates();
+      if (!ds.length) return "";
+      const started = ds.find(d => (D.trades || []).some(t => t.kind === "swing" && t.signal_date === d && t.status !== "pending"));
+      if (!ds.includes(SWSEL)) SWSEL = started || ds[0];
+      const lab = d => {
+        const ts = (D.trades || []).filter(t => t.kind === "swing" && t.signal_date === d);
+        const k = Math.max(0, ...ts.map(t => (t.marks || []).length));
+        return ts.every(t => t.status === "closed") ? "done" : k ? "day " + k : "new";
+      };
+      return `<h3 style="margin:18px 0 8px">Every pick date <span class="muted" style="font-weight:400;font-size:13px">· tap a date to see its 10 stocks day by day</span></h3>
+        <div class="seg" role="group" aria-label="Pick date">${ds.map(d => `<button type="button" data-swd="${d}" aria-pressed="${d === SWSEL}">${esc(fd(d))}<span class="n">${lab(d)}</span></button>`).join("")}</div>
+        <div id="swbatch" style="margin-top:10px">${swBatch(SWSEL)}</div>`;
+    })());
   if (it) {
     const lo = (it.effect || {}).long || {};
     const side = s => {
