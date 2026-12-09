@@ -443,7 +443,7 @@ if __name__ == "__main__":       # python -m optionlab.telegram_alerts --test  (
              "sl_option": 2.55, "sl_index": 98.9, "status": "open", "take": True, "pick": True, "pick_ok": True,
              "or_rvol": 3.32, "flow": 0.26, "nifty_move": 0.21, "early": True, "targets": [3.52, 3.84, 4.16], "target_hits": [], "last": 3.2,
              "last_at": "2026-12-11 09:49", "gross": 0.0}
-        send("SAMPLE (made-up numbers): how the PICK OF THE DAY entry alert looks from 11 Dec. Of the 6 stocks, the first "
+        send("SAMPLE (made-up numbers): how the PICK OF THE DAY entry alert looks from 10 Dec. Of the 6 stocks, the first "
              "entry with opening volume above normal and order flow its way. A paper-test marker, not advice.")
         ok = deliver("entry", dict(messages(d, set())).get("entry", ""), d)
         print("sent" if ok else "NOT sent")

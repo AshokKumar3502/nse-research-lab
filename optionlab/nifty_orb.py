@@ -180,11 +180,11 @@ def take_rank(day, index, entry_at, priority):
     return max(n, taken)
 
 
-# PICK OF THE DAY (user's choice, from 11 Dec 2026): of the 6 stocks, the first entry whose 9:15-9:44 volume is above the
+# PICK OF THE DAY (user's choice, from 10 Dec 2026): of the 6 stocks, the first entry whose 9:15-9:44 volume is above the
 # stock's 20-session median x 0.938 AND whose order flow 9:15..entry leans the trade's way (> 0.083). Thresholds fixed on
 # 2022-24; 2025-26 one-a-day avg +Rs 1,052 vs random +Rs 415 (model prices; combination chosen after seeing 2025-26, so
 # unproven). Order flow = sum(volume x (2C-H-L)/(H-L)) / volume of the stock's 1-minute candles, signed by the side.
-PICK_FROM = dt.date(2026, 12, 11)
+PICK_FROM = dt.date(2026, 12, 10)
 PICK_SET = ("RECLTD", "GODREJPROP", "PNB", "ABB", "DLF", "INDHOTEL")
 PICK_RVOL, PICK_FLOW = 0.938, 0.083
 # info ticks only (do not change the pick; 2022-26 tests): NIFTY moved > 0.088% the trade's way from its 9:15 open to the
@@ -198,23 +198,32 @@ def nifty_move(day, entry_ts, side):
     return round((1 if side == "CE" else -1) * (pre[-1][4] / pre[0][1] - 1) * 100, 3) if pre and pre[0][1] else None
 
 
+_ORMED = {}
+
+
+def open_rvol(index, day, bars):
+    """9:15-9:44 volume in these 1-minute bars / the median of the previous 20 sessions' (None if unknown)."""
+    if (index, day) not in _ORMED:
+        hist = []
+        for lo_, hi_ in ((60, 31), (30, 1)):     # the history feed takes at most a month a call; 20 sessions need ~30 days+
+            try:
+                hist += minute.fetch_upstox(INDEXES[index]["key"], day - dt.timedelta(days=lo_), day - dt.timedelta(days=hi_))
+            except OSError:
+                pass
+        byd = {}
+        for r in hist:
+            if r[1].time() < RANGE_END:
+                byd[r[0]] = byd.get(r[0], 0.0) + float(r[6] or 0)
+        last = sorted(byd[d] for d in sorted(byd)[-20:])
+        _ORMED[(index, day)] = (last[(len(last) - 1) // 2] + last[len(last) // 2]) / 2 if len(last) >= 15 else None
+    med = _ORMED[(index, day)]
+    return round(sum(b[5] for b in bars if b[0].time() < RANGE_END) / med, 3) if med else None
+
+
 def pick_check(index, day, idx, entry_ts, side):
     """(or_rvol, flow, ok) for a stock entry, from candles before the entry minute; ok None if unknown."""
     pre = [b for b in idx if b[0] < entry_ts]
-    rng = [b for b in pre if b[0].time() < RANGE_END]
-    hist = []
-    for lo_, hi_ in ((60, 31), (30, 1)):     # the history feed takes at most a month a call; 20 sessions need ~30 days+
-        try:
-            hist += minute.fetch_upstox(INDEXES[index]["key"], day - dt.timedelta(days=lo_), day - dt.timedelta(days=hi_))
-        except OSError:
-            pass
-    byd = {}
-    for r in hist:
-        if r[1].time() < RANGE_END:
-            byd[r[0]] = byd.get(r[0], 0.0) + float(r[6] or 0)
-    last = sorted(byd[d] for d in sorted(byd)[-20:])
-    med = (last[(len(last) - 1) // 2] + last[len(last) // 2]) / 2 if len(last) >= 15 else None
-    rvol = round(sum(b[5] for b in rng) / med, 3) if med else None
+    rvol = open_rvol(index, day, pre)
     vol = sum(b[5] for b in pre)
     flow = round((1 if side == "CE" else -1) * sum(b[5] * ((2 * b[4] - b[2] - b[3]) / (b[2] - b[3]) if b[2] > b[3] else 0)
                                                     for b in pre) / vol, 3) if vol else None

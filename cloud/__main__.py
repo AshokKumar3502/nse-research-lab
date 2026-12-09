@@ -242,6 +242,8 @@ def morning():
         if last is None or last < prev or (last_fo is not None and last_fo < prev):
             log("warehouse ends %s (F&O %s), before %s: syncing first" % (last, last_fo, prev))
             sync()
+    wait_until(9, 16, 15)
+    _step("9:16 Telegram system check", lambda: __import__("optionlab.pick_alerts", fromlist=["morning_check"]).morning_check(log=log))
     wait_until(9, 30, 30)
     con = db.connect(read_only=True)
     doc = _step("intraday picks", lambda: live.score(con, "09:30", 5, log=log))
@@ -284,6 +286,17 @@ def _git_push(paths, message):
     log("git push failed (will retry next cycle)")
 
 
+def _mark_pick(docs):
+    """After all instruments ran: only the day's real pick keeps pick=True (several can enter in the same minute)."""
+    from optionlab import nifty_orb
+    day = next((d["day"] for d in docs if d.get("day")), None)
+    if day:
+        best = nifty_orb.pick_of_day(day)
+        for d in docs:
+            if "pick" in d:
+                d["pick"] = d.get("index") == best
+
+
 def live(every_min=10, until=(15, 20)):
     """Every 10 minutes in market hours: today's 1-minute prices for every open or pending paper trade ->
     paper book (SL checks, P&L) -> docs/data/live.json, which the app reads without a site rebuild."""
@@ -314,17 +327,22 @@ def live(every_min=10, until=(15, 20)):
         bars = fetch_today(keys, today)
         if not bars.empty:
             store.upsert("minute_bars", bars, ["date", "symbol", "ts"])
-        from optionlab import nifty_orb, telegram_alerts
+        from optionlab import nifty_orb, pick_alerts, telegram_alerts
         docs = []
         for index in nifty_orb.INDEXES:
             try:
                 docs.append(nifty_orb.run(log=log, index=index))
             except Exception as e:     # noqa: BLE001
                 log("%s option: %s" % (index.lower(), e))
+        _mark_pick(docs)
         try:
             telegram_alerts.board(docs, log=log)       # one card for all instruments, every 10 minutes
         except Exception as e:     # noqa: BLE001
             log("telegram board: %s" % e)
+        try:
+            pick_alerts.update(docs, log=log, ten_min=True)     # the pick of the day: no pick yet / its P&L
+        except Exception as e:     # noqa: BLE001
+            log("telegram pick feed: %s" % e)
         paper_update(db.connect(read_only=True), log=log)
         data = collect()
         os.makedirs(os.path.join(REPO, "docs", "data"), exist_ok=True)
@@ -340,24 +358,34 @@ def live(every_min=10, until=(15, 20)):
     if datetime.datetime.now(config.IST).time() > stop:
         log("after %s: no live updates today (the evening job settles the day)" % stop.strftime("%H:%M"))
         return
-    from optionlab import nifty_orb, telegram_alerts
+    from optionlab import nifty_orb, pick_alerts, telegram_alerts
     seen = {}
 
     def watch():
         """Every minute between the 10-minute cycles (9:45-15:16): each instrument's rule (stop-loss, targets);
         True when a trade opened or closed, so the app is refreshed at once. Telegram gets one board every 10 minutes."""
         changed = False
+        docs = []
         for index in nifty_orb.INDEXES:
             try:
                 doc = nifty_orb.run(log=lambda *a: None, index=index)
-                # instant Telegram: "ready to enter" near the range edge, and the entry card; the rest is on the board
-                telegram_alerts.notify(doc, log=log, status=False, only=("near_high", "near_low", "entry"))
+                docs.append(doc)
                 if seen.get(index) not in (None, doc.get("status")) and doc.get("status") in ("open", "closed"):
                     log("%s: %s -> %s" % (index, seen[index], doc["status"]))
                     changed = True
                 seen[index] = doc.get("status")
             except Exception as e:     # noqa: BLE001
                 log("watch %s: %s" % (index, e))
+        _mark_pick(docs)
+        for doc in docs:      # instant Telegram: "ready to enter" near the range edge, and the entry card; the rest is on the board
+            try:
+                telegram_alerts.notify(doc, log=log, status=False, only=("near_high", "near_low", "entry"))
+            except Exception as e:     # noqa: BLE001
+                log("notify %s: %s" % (doc.get("index"), e))
+        try:
+            pick_alerts.update(docs, log=log)      # GET READY for a possible pick, the pick's result
+        except Exception as e:     # noqa: BLE001
+            log("telegram pick feed: %s" % e)
         return changed
 
     while True:

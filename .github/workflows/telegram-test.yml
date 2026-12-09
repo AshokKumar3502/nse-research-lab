@@ -28,6 +28,10 @@ on:
         description: "Send sample instant alerts (GET READY + entry)"
         type: boolean
         default: false
+      pickfeed:
+        description: "Send the sample PICK OF THE DAY feed (9:16 check, no pick yet, GET READY, pick, P&L, result)"
+        type: boolean
+        default: false
       pick:
         description: "Send a sample PICK OF THE DAY entry alert"
         type: boolean
@@ -69,7 +73,9 @@ jobs:
       - run: pip install -r requirements.txt
       - if: ${{ inputs.results }}
         run: python -m papertrade.results_jump --sample
-      - if: ${{ !inputs.results }}
+      - if: ${{ inputs.pickfeed }}
+        run: python -m optionlab.pick_alerts --sample
+      - if: ${{ !inputs.results && !inputs.pickfeed }}
         run: python -m optionlab.telegram_alerts ${{ inputs.reel_store && '--reel --no-send' || inputs.reel && '--reel --preview' || inputs.pick && '--sample-pick' || inputs.priority && '--sample-priority' || inputs.instant && '--sample-instant' || inputs.board && '--board' || inputs.targets && '--sample-targets' || (inputs.watchlist && '--watchlist' || (inputs.sample && '--sample' || '--test')) }}
       - name: Keep a stored reel in the app list
         if: ${{ inputs.reel || inputs.reel_store }}
