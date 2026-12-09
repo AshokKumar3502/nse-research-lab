@@ -1,0 +1,23 @@
+{
+ "session": "2026-12-09",
+ "rule": "sensex-squeeze",
+ "title": "SENSEX squeeze straddle (looser)",
+ "index": "SENSEX",
+ "expiry": "2026-12-17",
+ "lot": 20,
+ "hold": 4,
+ "why": "5-day vol / 20-day vol 0.47, IV 15.2%, IV rank 64",
+ "iv": 0.1521,
+ "legs": [
+  {
+   "strike": 84500.0,
+   "type": "CE",
+   "entry": 905.6
+  },
+  {
+   "strike": 84500.0,
+   "type": "PE",
+   "entry": 615.25
+  }
+ ]
+}

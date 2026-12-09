@@ -1,0 +1,187 @@
+{
+ "session": "2026-12-09",
+ "made_at": "2026-12-09 18:47 IST",
+ "status": "VALIDATED",
+ "review": {
+  "verdict": "KEEP",
+  "problems": [],
+  "mean_pct": 0.907,
+  "t_offset0": 2.3
+ },
+ "regime": {
+  "nifty_above_ma200": true,
+  "breadth_ma50_pct": 63.6,
+  "exposure": 1.0
+ },
+ "model_backtest": {
+  "mean_pct": 1.0307,
+  "t": 2.3,
+  "win_days_pct": 57.4,
+  "verdict": "EDGE",
+  "years": {
+   "2019": 0.051,
+   "2020": 2.203,
+   "2021": 2.208,
+   "2022": -0.254,
+   "2023": 1.75,
+   "2024": 1.409,
+   "2025": -0.385,
+   "2026": 1.342
+  }
+ },
+ "tested_rule": "Buy at the next open, sell at the close of the 10th session. The 2-ATR stop is shown for reference only: in the test it lowered results (+0.66% vs +1.03% a period).",
+ "per_capital": 100000.0,
+ "picks": [
+  {
+   "symbol": "INOXWIND",
+   "industry": "Construction",
+   "score_pct": 1.5,
+   "ref_close": 51.31,
+   "stop": 47.93,
+   "stop_pct": -6.58,
+   "use_stop": false,
+   "shares_per_lakh": 194,
+   "value_per_lakh": 9954,
+   "hold_sessions": 10,
+   "ret_20_pct": -23.1,
+   "rs_industry_20_pct": -21.9
+  },
+  {
+   "symbol": "CUPID",
+   "industry": "Financial Services",
+   "score_pct": 1.25,
+   "ref_close": 469.5,
+   "stop": 434.64,
+   "stop_pct": -7.42,
+   "use_stop": false,
+   "shares_per_lakh": 21,
+   "value_per_lakh": 9860,
+   "hold_sessions": 10,
+   "ret_20_pct": 36.9,
+   "rs_industry_20_pct": 34.4
+  },
+  {
+   "symbol": "MARSONS",
+   "industry": "Oil Gas & Consumable Fuels",
+   "score_pct": 1.13,
+   "ref_close": 174.51,
+   "stop": 153.51,
+   "stop_pct": -12.04,
+   "use_stop": false,
+   "shares_per_lakh": 57,
+   "value_per_lakh": 9947,
+   "hold_sessions": 10,
+   "ret_20_pct": 13.3,
+   "rs_industry_20_pct": 12.2
+  },
+  {
+   "symbol": "RAYMOND",
+   "industry": "Realty",
+   "score_pct": 1.12,
+   "ref_close": 1351.9,
+   "stop": 1224.99,
+   "stop_pct": -9.39,
+   "use_stop": false,
+   "shares_per_lakh": 7,
+   "value_per_lakh": 9463,
+   "hold_sessions": 10,
+   "ret_20_pct": 23.9,
+   "rs_industry_20_pct": 19.1
+  },
+  {
+   "symbol": "TANLA",
+   "industry": "Information Technology",
+   "score_pct": 1.07,
+   "ref_close": 669.1,
+   "stop": 604.1,
+   "stop_pct": -9.71,
+   "use_stop": false,
+   "shares_per_lakh": 14,
+   "value_per_lakh": 9367,
+   "hold_sessions": 10,
+   "ret_20_pct": 3.2,
+   "rs_industry_20_pct": -4.3
+  },
+  {
+   "symbol": "LTTS",
+   "industry": "Information Technology",
+   "score_pct": 1.05,
+   "ref_close": 4555.6,
+   "stop": 4306.01,
+   "stop_pct": -5.48,
+   "use_stop": false,
+   "shares_per_lakh": 2,
+   "value_per_lakh": 9111,
+   "hold_sessions": 10,
+   "ret_20_pct": 8.4,
+   "rs_industry_20_pct": 1.0
+  },
+  {
+   "symbol": "AARTIPHARM",
+   "industry": "Healthcare",
+   "score_pct": 0.99,
+   "ref_close": 1098.2,
+   "stop": 1012.59,
+   "stop_pct": -7.8,
+   "use_stop": false,
+   "shares_per_lakh": 9,
+   "value_per_lakh": 9884,
+   "hold_sessions": 10,
+   "ret_20_pct": 19.2,
+   "rs_industry_20_pct": 14.0
+  },
+  {
+   "symbol": "EQUITASBNK",
+   "industry": "Capital Goods",
+   "score_pct": 0.94,
+   "ref_close": 48.78,
+   "stop": 44.56,
+   "stop_pct": -8.65,
+   "use_stop": false,
+   "shares_per_lakh": 205,
+   "value_per_lakh": 10000,
+   "hold_sessions": 10,
+   "ret_20_pct": -13.0,
+   "rs_industry_20_pct": -17.7
+  },
+  {
+   "symbol": "SYMBIOTEC",
+   "industry": "UNKNOWN",
+   "score_pct": 0.86,
+   "ref_close": 1562.4,
+   "stop": 1442.34,
+   "stop_pct": -7.68,
+   "use_stop": false,
+   "shares_per_lakh": 6,
+   "value_per_lakh": 9374,
+   "hold_sessions": 10,
+   "ret_20_pct": 0.5,
+   "rs_industry_20_pct": null
+  },
+  {
+   "symbol": "SAILIFE",
+   "industry": "Healthcare",
+   "score_pct": 0.86,
+   "ref_close": 2004.2,
+   "stop": 1894.09,
+   "stop_pct": -5.49,
+   "use_stop": false,
+   "shares_per_lakh": 4,
+   "value_per_lakh": 8017,
+   "hold_sessions": 10,
+   "ret_20_pct": 9.1,
+   "rs_industry_20_pct": 3.9
+  }
+ ],
+ "rules_today": {
+  "sector_leaders": [
+   "HMAAGRO",
+   "CYIENT",
+   "ICIL",
+   "TATACHEM",
+   "KITEX"
+  ],
+  "results_jump": []
+ },
+ "universe": 494
+}
