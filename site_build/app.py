@@ -116,12 +116,12 @@ def collect():
         for side in ("long", "short"):
             for pk in it.get(side, []):
                 tr = by_id.get("I-%s-%s-%s" % (it["day"], side[0].upper(), pk["symbol"]), {})
-                rows.append({"side": side, "symbol": pk["symbol"], "ref": pk["ref_price"], "sl": pk["stop"],
+                rows.append({"side": side, "symbol": pk["symbol"], "ref": pk["ref_price"], "sl": tr.get("sl", pk["stop"]),
                              "entry": tr.get("entry"), "exit": tr.get("exit"), "status": tr.get("status", "pending"),
                              "net": tr.get("net"), "why": tr.get("exit_reason"), "time": tr.get("exit_time"),
                              "gross": tr.get("gross"), "qty": tr.get("qty"), "entry_at": tr.get("entry_at"),
                              "last": tr.get("last"), "last_at": tr.get("last_at")})
-        intraday_today = {"day": it["day"], "made_at": it.get("made_at"), "rows": rows,
+        intraday_today = {"day": it["day"], "made_at": it.get("made_at"), "made_late": it.get("made_late", False), "rows": rows,
                           "leverage": it.get("leverage", 5), "effect": it.get("leverage_effect", {}),
                           "blocked": it.get("blocked", {})}
     m = os.path.join(config.DATA, "models")
@@ -1550,11 +1550,11 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
         <span class="${cl(tot)} num">${rows.some(x => x.status !== "pending") ? sgn(tot) : ""}</span></h3>` + (rows.length ? rows.map(x => `
         <div class="li"><div><span class="s">${esc(x.symbol)}</span>
           <div class="d">Entry ${esc(tm(x.entry_at) || "9:30")} ${inr(x.entry ?? x.ref)} → ${x.status === "closed" ? "exit" : "now"} ${esc(tm(x.last_at) || x.time || "")} ${inr(x.last ?? x.exit)}</div>
-          <div class="d">SL ${inr(x.sl)}${x.qty ? " · " + x.qty + " sh" : ""}${x.why ? " · " + esc(x.why.startsWith("SL") ? "SL hit" : "squared off") : ""}</div></div>
+          <div class="d">SL ${x.sl == null ? "5% from the buy price" : inr(x.sl)}${x.qty ? " · " + x.qty + " sh" : ""}${x.why ? " · " + esc(x.why.startsWith("SL") ? "SL hit" : "squared off") : ""}</div></div>
         <div class="r ${cl(x.status === "closed" ? x.net : x.gross)}">${x.status === "pending" ? "waiting" : sgn(x.status === "closed" ? x.net : x.gross)}
           <div class="d" style="font-weight:600">${x.status === "open" ? "open" : x.status === "closed" ? "closed" : ""}</div></div></div>`).join("") : `<div class="li"><div class="d">${esc((it.blocked || {})[s] || "No picks")}</div></div>`) + `</div>`;
     };
-    sec("intraday", "Intraday", `${fdl(it.day)} · picked and bought at 9:30 · square off by 15:10 · ₹50,000 each`, (it.rows || []).length,
+    sec("intraday", "Intraday", `${fdl(it.day)} · picked and bought at 9:30 · ${it.day >= "2026-12-09" ? "stop-loss 5% from the buy price (long below, short above) · " : ""}square off by 15:10 · ₹50,000 each${it.made_late ? " · picked after the close from the 9:15–9:30 candles (the morning run missed it)" : ""}`, (it.rows || []).length,
       why("Paper only — no proven edge.", `In the 2022–2026 test the long picks averaged ${lo.backtest_pct_per_day_on_exposure ?? "–"}% a day after charges; at ${it.leverage}x leverage that is about ${lo.pct_per_day_on_capital ?? "–"}% of capital a day. Leverage multiplies losses as well as gains.`)
       + `<div class="cols">${side("long")}${side("short")}</div>`);
   }

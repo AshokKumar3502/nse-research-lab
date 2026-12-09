@@ -232,9 +232,15 @@ def morning():
         prev = config.today_ist() - datetime.timedelta(days=1)
         while prev.weekday() >= 5:
             prev -= datetime.timedelta(days=1)
-        last = db.connect(read_only=True).execute("SELECT max(date) FROM eq_daily").fetchone()[0]
-        if last is None or last < prev:
-            log("warehouse ends %s, before %s: syncing first" % (last, prev))
+        c = db.connect(read_only=True)
+        last = c.execute("SELECT max(date) FROM eq_daily").fetchone()[0]
+        try:      # NSE's F&O file can come out after the evening job: without it there is no F&O list -> no picks
+            last_fo = c.execute("SELECT max(date) FROM fo_futures").fetchone()[0]
+        except Exception:     # noqa: BLE001 - no F&O table yet
+            last_fo = None
+        c.close()
+        if last is None or last < prev or (last_fo is not None and last_fo < prev):
+            log("warehouse ends %s (F&O %s), before %s: syncing first" % (last, last_fo, prev))
             sync()
     wait_until(9, 30, 30)
     con = db.connect(read_only=True)
@@ -461,6 +467,24 @@ def main(argv):
             log("weekend: nothing to do")
             return 0
         live()
+        return 0
+    if cmd == "intraday-late":
+        # a morning that made no intraday picks: score the latest day from its stored 9:15-9:30 candles (no look-ahead),
+        # then paper trades and the site; nothing else
+        from intraday import live as ilive
+        from papertrade.book import update as paper_update
+        from site_build.build import build as site_build
+        prepare()
+        con = db.connect(read_only=True)
+        day = con.execute("SELECT max(date) FROM minute_bars WHERE symbol = 'NIFTY 50'").fetchone()[0]
+        if os.path.exists(os.path.join(config.DATA, "picks", "intraday-%s.json" % day)):
+            log("intraday picks for %s already exist" % day)
+        else:
+            _step("late intraday picks", lambda: ilive.score(con, "09:30", 5, day=day, log=log, stored=True))
+        con.close()
+        _step("paper trades", lambda: paper_update(db.connect(read_only=True), log=log))
+        _step("site", site_build)
+        persist()
         return 0
     if cmd == "site":
         # rebuild and publish the app only (after an app change): no sync, picks, paper-book update or done marker

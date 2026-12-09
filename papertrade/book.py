@@ -207,6 +207,11 @@ def swing_trades(con, pattern="swing-*.json", kind="swing", tag="S"):
     return trades
 
 
+# From 9 Dec 2026 the intraday stop is 5% from the 9:30 buy (sell) price for both sides (user's choice); earlier days keep
+# the opening-window low / high stop they were traded with.
+INTRA_SL_PCT, INTRA_SL5_FROM = 0.05, datetime.date(2026, 12, 9)
+
+
 def intraday_trades(con):
     trades = []
     for path in sorted(glob.glob(os.path.join(PICKS, "intraday-*.json"))):
@@ -225,10 +230,14 @@ def intraday_trades(con):
                                         AND ts::TIME < TIME '15:10' ORDER BY ts""",
                                    [p["symbol"], day, t_dec]).fetchall()
                 if not bars:
+                    if day >= INTRA_SL5_FROM:
+                        t["sl"] = None             # set from the buy price once bought
                     trades.append(t)
                     continue
                 entry = float(bars[0][1])          # the plan's prices are on this same 1-minute scale
                 qty = int(STAKE // entry)
+                if day >= INTRA_SL5_FROM:
+                    t["sl"] = round(entry * (1 - INTRA_SL_PCT if side == "long" else 1 + INTRA_SL_PCT), 2)
                 sl = t["sl"]
                 exit_px, reason, at = None, None, None
                 for ts, o, h, l, c in bars:

@@ -50,7 +50,9 @@ def fetch_today(keys, day, workers=6):
     return pd.DataFrame(rows, columns=minute.COLS)
 
 
-def score(con, t="09:30", k=5, day=None, log=print):
+def score(con, t="09:30", k=5, day=None, log=print, stored=False):
+    """stored=True: a missed morning, scored later from the day's candles already in minute_bars (the features use
+    only the candles before t and earlier days, so nothing after the decision time is seen)."""
     day = day or config.today_ist()
     tag = t.replace(":", "")
     mdir = os.path.join(config.DATA, model.MODEL_DIR_NAME)
@@ -62,18 +64,23 @@ def score(con, t="09:30", k=5, day=None, log=print):
     uni = [r[0] for r in con.execute(
         "SELECT symbol FROM fo_universe WHERE date = (SELECT max(date) FROM fo_universe)").fetchall()]
     keys, missing = minute.resolve_keys(["NIFTY 50"] + uni, log)
-    log("live %s: fetching today's candles for %d symbols" % (day, len(keys)))
-    today = fetch_today(keys, day)
-    if today.empty:
-        raise SystemExit("Upstox returned no candles for %s (holiday, or before 09:15?)" % day)
-    # keep today's candles so the paper trades can be entered right away (the evening sync replaces them)
-    from warehouse import store
-    store.upsert("minute_bars", today, ["date", "symbol", "ts"])
-    con.register("today_df", today)
-    con.execute("""CREATE OR REPLACE TEMP VIEW bars_live AS
-                   SELECT * FROM minute_bars WHERE date >= DATE '%s' - INTERVAL 45 DAY AND date < DATE '%s'
-                   UNION ALL SELECT * FROM today_df""" % (day, day))
-    f = features.build(con, t, bars="bars_live", start=day, end=day)
+    if stored:
+        bars = "minute_bars"
+        log("intraday %s: scoring from the stored candles" % day)
+    else:
+        log("live %s: fetching today's candles for %d symbols" % (day, len(keys)))
+        today = fetch_today(keys, day)
+        if today.empty:
+            raise SystemExit("Upstox returned no candles for %s (holiday, or before 09:15?)" % day)
+        # keep today's candles so the paper trades can be entered right away (the evening sync replaces them)
+        from warehouse import store
+        store.upsert("minute_bars", today, ["date", "symbol", "ts"])
+        con.register("today_df", today)
+        con.execute("""CREATE OR REPLACE TEMP VIEW bars_live AS
+                       SELECT * FROM minute_bars WHERE date >= DATE '%s' - INTERVAL 45 DAY AND date < DATE '%s'
+                       UNION ALL SELECT * FROM today_df""" % (day, day))
+        bars = "bars_live"
+    f = features.build(con, t, bars=bars, start=day, end=day)
     if f.empty:
         raise SystemExit("no feature rows for %s: is the opening window complete (now past %s)?" % (day, t))
     import lightgbm
@@ -103,7 +110,7 @@ def score(con, t="09:30", k=5, day=None, log=print):
            "status": "VALIDATED" if validated else "PAPER ONLY: the walk-forward test has not shown an edge",
            "model_report": {"from": rep.get("from"), "to": rep.get("to"), "best": rep.get("best")},
            "universe": len(f), "missing_keys": missing, "long": pack(longs, "long"), "short": pack(shorts, "short"),
-           "blocked": {}, "per_capital": PER_CAPITAL, "leverage": LEVERAGE,
+           "blocked": {}, "per_capital": PER_CAPITAL, "leverage": LEVERAGE, "made_late": bool(stored),
            "leverage_effect": {side: {"backtest_pct_per_day_on_exposure": (strat.get("model_%s_stop" % side) or {}).get("mean_pct"),
                                       "pct_per_day_on_capital": round(((strat.get("model_%s_stop" % side) or {}).get("mean_pct") or 0)
                                                                       * LEVERAGE, 3)}
