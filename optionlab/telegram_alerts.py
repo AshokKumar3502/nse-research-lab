@@ -252,7 +252,8 @@ def _messages(doc, sent):
     return out
 
 
-NAMES = {"NIFTY": "NIFTY 50", "SENSEX": "SENSEX", "BANKNIFTY": "BANKNIFTY", "GODREJPROP": "Godrej Prop", "BSE": "BSE Ltd", "RECLTD": "REC Ltd"}
+NAMES = {"NIFTY": "NIFTY 50", "SENSEX": "SENSEX", "BANKNIFTY": "BANKNIFTY", "GODREJPROP": "Godrej Prop", "BSE": "BSE Ltd", "RECLTD": "REC Ltd",
+         "PNB": "PNB", "ABB": "ABB", "DLF": "DLF", "INDHOTEL": "Indian Hotels"}
 
 
 def board_rows(docs):

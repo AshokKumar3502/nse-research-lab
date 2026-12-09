@@ -80,6 +80,20 @@ INDEXES = {
     "RECLTD": {"key": "NSE_EQ|INE020B01018", "step": 5, "segment": "NSE_FO", "name": "REC LIMITED",
                "sl_from": dt.date(2026, 12, 1), "start": dt.date(2026, 12, 1), "file": "recltd",
                "list": minute.INSTRUMENTS_URL, "id": "OC"},
+    # back from 10 Dec 2026 (user's choice): with REC and Godrej, the stocks whose 2023-26 backtest stays positive after
+    # removing the model's buyer bias, positive every year, with a drawdown under Rs 65k a lot
+    "PNB": {"key": "NSE_EQ|INE160A01022", "step": 1, "segment": "NSE_FO", "name": "PUNJAB NATIONAL BANK",
+            "sl_from": dt.date(2026, 12, 10), "start": dt.date(2026, 12, 10), "file": "pnb",
+            "list": minute.INSTRUMENTS_URL, "id": "OP"},
+    "ABB": {"key": "NSE_EQ|INE117A01022", "step": 100, "segment": "NSE_FO", "name": "ABB INDIA LIMITED",
+            "sl_from": dt.date(2026, 12, 10), "start": dt.date(2026, 12, 10), "file": "abb",
+            "list": minute.INSTRUMENTS_URL, "id": "OW"},
+    "DLF": {"key": "NSE_EQ|INE271C01023", "step": 10, "segment": "NSE_FO", "name": "DLF LIMITED",
+            "sl_from": dt.date(2026, 12, 10), "start": dt.date(2026, 12, 10), "file": "dlf",
+            "list": minute.INSTRUMENTS_URL, "id": "OQ"},
+    "INDHOTEL": {"key": "NSE_EQ|INE053A01029", "step": 10, "segment": "NSE_FO", "name": "THE INDIAN HOTELS CO. LTD",
+            "sl_from": dt.date(2026, 12, 10), "start": dt.date(2026, 12, 10), "file": "indhotel",
+            "list": minute.INSTRUMENTS_URL, "id": "OH"},
 }
 
 

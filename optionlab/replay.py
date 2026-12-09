@@ -46,6 +46,14 @@ IX = {"NIFTY": {"lot": LOT, "step": STEP, "out": OUT, "file": "nifty", "first": 
               "file": "bse", "first": dt.date(2024, 12, 2), "symbol": "BSE", "name": "BSE Ltd"},
       "RECLTD": {"lot": 1675, "step": 5, "out": os.path.join(config.ROOT, "docs", "data", "backtest-recltd.json"),
                  "file": "recltd", "first": dt.date(2022, 1, 3), "symbol": "RECLTD", "name": "REC Ltd"},
+      "PNB": {"lot": 8000, "step": 1, "out": os.path.join(config.ROOT, "docs", "data", "backtest-pnb.json"),
+              "file": "pnb", "first": dt.date(2022, 1, 3), "symbol": "PNB", "name": "Punjab National Bank"},
+      "ABB": {"lot": 125, "step": 100, "out": os.path.join(config.ROOT, "docs", "data", "backtest-abb.json"),
+              "file": "abb", "first": dt.date(2022, 1, 3), "symbol": "ABB", "name": "ABB"},
+      "DLF": {"lot": 950, "step": 10, "out": os.path.join(config.ROOT, "docs", "data", "backtest-dlf.json"),
+              "file": "dlf", "first": dt.date(2022, 1, 3), "symbol": "DLF", "name": "DLF"},
+      "INDHOTEL": {"lot": 1000, "step": 10, "out": os.path.join(config.ROOT, "docs", "data", "backtest-indhotel.json"),
+              "file": "indhotel", "first": dt.date(2022, 1, 3), "symbol": "INDHOTEL", "name": "Indian Hotels"},
 }
 SNAP = [1, 1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 10]
 
@@ -503,7 +511,7 @@ def build(months=6, log=print, index="NIFTY", rows=None):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--months", type=int, default=6)
-    ap.add_argument("--index", default="nifty", choices=["nifty", "sensex", "bse", "adanient", "banknifty", "dixon", "lauruslabs", "dlf", "abb", "recltd", "godrejprop", "indhotel", "jindalstel", "all"])
+    ap.add_argument("--index", default="nifty", choices=["nifty", "sensex", "bse", "adanient", "banknifty", "dixon", "lauruslabs", "dlf", "abb", "recltd", "godrejprop", "indhotel", "jindalstel", "pnb", "all"])
     ap.add_argument("--extend", action="store_true", help="add only the new days to the existing files")
     a = ap.parse_args()
     for ix in (list(IX) if a.index == "all" else [a.index.upper()]):
