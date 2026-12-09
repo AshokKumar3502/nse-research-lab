@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09 18:47 IST",
+ "built": "2026-12-09 23:33 IST",
  "stake": 50000.0,
  "last_session": "2026-12-09",
  "summary": {
@@ -14,14 +14,14 @@
    "win_pct": 72.5
   },
   "intraday": {
-   "trades": 70,
-   "closed": 70,
+   "trades": 80,
+   "closed": 80,
    "open": 0,
    "pending": 0,
-   "realised": 16077.12,
+   "realised": 17880.53,
    "unrealised": 0,
    "invested_open": 0,
-   "win_pct": 35.7
+   "win_pct": 38.8
   },
   "option": {
    "trades": 46,
@@ -84,14 +84,14 @@
    "win_pct": null
   },
   "all": {
-   "trades": 280,
-   "closed": 156,
+   "trades": 290,
+   "closed": 166,
    "open": 113,
    "pending": 11,
-   "realised": 142363.18,
+   "realised": 144166.59,
    "unrealised": 180231.57,
    "invested_open": 5580283.34,
-   "win_pct": 48.1
+   "win_pct": 48.8
   }
  },
  "daily": [
@@ -280,16 +280,16 @@
   {
    "date": "2026-12-09",
    "swing": 36457.81,
-   "intraday": 0.0,
+   "intraday": 2320.7,
    "option": -1978.0,
    "results": 0.0,
    "results5": 0.0,
    "oneaday": 6.64,
    "momentum": 1919.87,
    "optbuy": 0.0,
-   "charges": 1640.72,
-   "net": 34765.6,
-   "cumulative": 322594.75
+   "charges": 2158.01,
+   "net": 36569.01,
+   "cumulative": 324398.16
   }
  ],
  "trades": [
@@ -16049,6 +16049,346 @@
    "entry_at": "2026-12-07 09:30",
    "last": 4076.1,
    "last_at": "2026-12-07 15:09"
+  },
+  {
+   "id": "I-2026-12-09-L-FORCEMOT",
+   "kind": "intraday",
+   "side": "long",
+   "symbol": "FORCEMOT",
+   "rank": 1,
+   "signal_date": "2026-12-09",
+   "sl": 22619.5,
+   "status": "closed",
+   "entry_date": "2026-12-09",
+   "entry": 23810.0,
+   "qty": 2,
+   "exit_date": "2026-12-09",
+   "exit": 24110.0,
+   "exit_reason": "squared off 15:10",
+   "exit_time": "15:09",
+   "gross": 600.0,
+   "charges": 50.5,
+   "net": 549.5,
+   "marks": [
+    {
+     "date": "2026-12-09",
+     "session": 1,
+     "close": 24110.0,
+     "mark": 24110.0,
+     "day_pnl": 600.0,
+     "total_pnl": 600.0
+    }
+   ],
+   "flag": null,
+   "entry_at": "2026-12-09 09:30",
+   "last": 24110.0,
+   "last_at": "2026-12-09 15:09"
+  },
+  {
+   "id": "I-2026-12-09-L-ETERNAL",
+   "kind": "intraday",
+   "side": "long",
+   "symbol": "ETERNAL",
+   "rank": 2,
+   "signal_date": "2026-12-09",
+   "sl": 374.11,
+   "status": "closed",
+   "entry_date": "2026-12-09",
+   "entry": 393.8,
+   "qty": 126,
+   "exit_date": "2026-12-09",
+   "exit": 402.3,
+   "exit_reason": "squared off 15:10",
+   "exit_time": "15:09",
+   "gross": 1071.0,
+   "charges": 52.62,
+   "net": 1018.38,
+   "marks": [
+    {
+     "date": "2026-12-09",
+     "session": 1,
+     "close": 402.3,
+     "mark": 402.3,
+     "day_pnl": 1071.0,
+     "total_pnl": 1071.0
+    }
+   ],
+   "flag": null,
+   "entry_at": "2026-12-09 09:30",
+   "last": 402.3,
+   "last_at": "2026-12-09 15:09"
+  },
+  {
+   "id": "I-2026-12-09-L-INDUSINDBK",
+   "kind": "intraday",
+   "side": "long",
+   "symbol": "INDUSINDBK",
+   "rank": 3,
+   "signal_date": "2026-12-09",
+   "sl": 919.55,
+   "status": "closed",
+   "entry_date": "2026-12-09",
+   "entry": 967.95,
+   "qty": 51,
+   "exit_date": "2026-12-09",
+   "exit": 973.3,
+   "exit_reason": "squared off 15:10",
+   "exit_time": "15:09",
+   "gross": 272.85,
+   "charges": 52.35,
+   "net": 220.5,
+   "marks": [
+    {
+     "date": "2026-12-09",
+     "session": 1,
+     "close": 973.3,
+     "mark": 973.3,
+     "day_pnl": 272.85,
+     "total_pnl": 272.85
+    }
+   ],
+   "flag": null,
+   "entry_at": "2026-12-09 09:30",
+   "last": 973.3,
+   "last_at": "2026-12-09 15:09"
+  },
+  {
+   "id": "I-2026-12-09-L-KPITTECH",
+   "kind": "intraday",
+   "side": "long",
+   "symbol": "KPITTECH",
+   "rank": 4,
+   "signal_date": "2026-12-09",
+   "sl": 528.77,
+   "status": "closed",
+   "entry_date": "2026-12-09",
+   "entry": 556.6,
+   "qty": 89,
+   "exit_date": "2026-12-09",
+   "exit": 588.7,
+   "exit_reason": "squared off 15:10",
+   "exit_time": "15:09",
+   "gross": 2856.9,
+   "charges": 52.53,
+   "net": 2804.37,
+   "marks": [
+    {
+     "date": "2026-12-09",
+     "session": 1,
+     "close": 588.7,
+     "mark": 588.7,
+     "day_pnl": 2856.9,
+     "total_pnl": 2856.9
+    }
+   ],
+   "flag": null,
+   "entry_at": "2026-12-09 09:30",
+   "last": 588.7,
+   "last_at": "2026-12-09 15:09"
+  },
+  {
+   "id": "I-2026-12-09-L-JSWENERGY",
+   "kind": "intraday",
+   "side": "long",
+   "symbol": "JSWENERGY",
+   "rank": 5,
+   "signal_date": "2026-12-09",
+   "sl": 463.74,
+   "status": "closed",
+   "entry_date": "2026-12-09",
+   "entry": 488.15,
+   "qty": 102,
+   "exit_date": "2026-12-09",
+   "exit": 481.7,
+   "exit_reason": "squared off 15:10",
+   "exit_time": "15:09",
+   "gross": -657.9,
+   "charges": 52.8,
+   "net": -710.7,
+   "marks": [
+    {
+     "date": "2026-12-09",
+     "session": 1,
+     "close": 481.7,
+     "mark": 481.7,
+     "day_pnl": -657.9,
+     "total_pnl": -657.9
+    }
+   ],
+   "flag": null,
+   "entry_at": "2026-12-09 09:30",
+   "last": 481.7,
+   "last_at": "2026-12-09 15:09"
+  },
+  {
+   "id": "I-2026-12-09-S-NAVINFLUOR",
+   "kind": "intraday",
+   "side": "short",
+   "symbol": "NAVINFLUOR",
+   "rank": 1,
+   "signal_date": "2026-12-09",
+   "sl": 12014.1,
+   "status": "closed",
+   "entry_date": "2026-12-09",
+   "entry": 11442.0,
+   "qty": 4,
+   "exit_date": "2026-12-09",
+   "exit": 11605.0,
+   "exit_reason": "squared off 15:10",
+   "exit_time": "15:09",
+   "gross": -652.0,
+   "charges": 48.53,
+   "net": -700.53,
+   "marks": [
+    {
+     "date": "2026-12-09",
+     "session": 1,
+     "close": 11605.0,
+     "mark": 11605.0,
+     "day_pnl": -652.0,
+     "total_pnl": -652.0
+    }
+   ],
+   "flag": null,
+   "entry_at": "2026-12-09 09:30",
+   "last": 11605.0,
+   "last_at": "2026-12-09 15:09"
+  },
+  {
+   "id": "I-2026-12-09-S-GODREJPROP",
+   "kind": "intraday",
+   "side": "short",
+   "symbol": "GODREJPROP",
+   "rank": 2,
+   "signal_date": "2026-12-09",
+   "sl": 1980.72,
+   "status": "closed",
+   "entry_date": "2026-12-09",
+   "entry": 1886.4,
+   "qty": 26,
+   "exit_date": "2026-12-09",
+   "exit": 1848.6,
+   "exit_reason": "squared off 15:10",
+   "exit_time": "15:09",
+   "gross": 982.8,
+   "charges": 52.01,
+   "net": 930.79,
+   "marks": [
+    {
+     "date": "2026-12-09",
+     "session": 1,
+     "close": 1848.6,
+     "mark": 1848.6,
+     "day_pnl": 982.8,
+     "total_pnl": 982.8
+    }
+   ],
+   "flag": null,
+   "entry_at": "2026-12-09 09:30",
+   "last": 1848.6,
+   "last_at": "2026-12-09 15:09"
+  },
+  {
+   "id": "I-2026-12-09-S-TATAELXSI",
+   "kind": "intraday",
+   "side": "short",
+   "symbol": "TATAELXSI",
+   "rank": 3,
+   "signal_date": "2026-12-09",
+   "sl": 4198.64,
+   "status": "closed",
+   "entry_date": "2026-12-09",
+   "entry": 3998.7,
+   "qty": 12,
+   "exit_date": "2026-12-09",
+   "exit": 4178.0,
+   "exit_reason": "squared off 15:10",
+   "exit_time": "15:09",
+   "gross": -2151.6,
+   "charges": 50.89,
+   "net": -2202.49,
+   "marks": [
+    {
+     "date": "2026-12-09",
+     "session": 1,
+     "close": 4178.0,
+     "mark": 4178.0,
+     "day_pnl": -2151.6,
+     "total_pnl": -2151.6
+    }
+   ],
+   "flag": null,
+   "entry_at": "2026-12-09 09:30",
+   "last": 4178.0,
+   "last_at": "2026-12-09 15:09"
+  },
+  {
+   "id": "I-2026-12-09-S-KALYANKJIL",
+   "kind": "intraday",
+   "side": "short",
+   "symbol": "KALYANKJIL",
+   "rank": 4,
+   "signal_date": "2026-12-09",
+   "sl": 751.17,
+   "status": "closed",
+   "entry_date": "2026-12-09",
+   "entry": 715.4,
+   "qty": 69,
+   "exit_date": "2026-12-09",
+   "exit": 712.65,
+   "exit_reason": "squared off 15:10",
+   "exit_time": "15:09",
+   "gross": 189.75,
+   "charges": 52.35,
+   "net": 137.4,
+   "marks": [
+    {
+     "date": "2026-12-09",
+     "session": 1,
+     "close": 712.65,
+     "mark": 712.65,
+     "day_pnl": 189.75,
+     "total_pnl": 189.75
+    }
+   ],
+   "flag": null,
+   "entry_at": "2026-12-09 09:30",
+   "last": 712.65,
+   "last_at": "2026-12-09 15:09"
+  },
+  {
+   "id": "I-2026-12-09-S-MOTILALOFS",
+   "kind": "intraday",
+   "side": "short",
+   "symbol": "MOTILALOFS",
+   "rank": 5,
+   "signal_date": "2026-12-09",
+   "sl": 1338.12,
+   "status": "closed",
+   "entry_date": "2026-12-09",
+   "entry": 1274.4,
+   "qty": 39,
+   "exit_date": "2026-12-09",
+   "exit": 1279.3,
+   "exit_reason": "squared off 15:10",
+   "exit_time": "15:09",
+   "gross": -191.1,
+   "charges": 52.71,
+   "net": -243.81,
+   "marks": [
+    {
+     "date": "2026-12-09",
+     "session": 1,
+     "close": 1279.3,
+     "mark": 1279.3,
+     "day_pnl": -191.1,
+     "total_pnl": -191.1
+    }
+   ],
+   "flag": null,
+   "entry_at": "2026-12-09 09:30",
+   "last": 1279.3,
+   "last_at": "2026-12-09 15:09"
   },
   {
    "id": "O-2026-11-20",

@@ -1,0 +1,164 @@
+{
+ "day": "2026-12-09",
+ "decision_time": "09:30",
+ "made_at": "23:33:29 IST",
+ "status": "PAPER ONLY: the walk-forward test has not shown an edge",
+ "model_report": {
+  "from": "2022-01-03",
+  "to": "2026-11-19",
+  "best": {
+   "strategy": "model_short_close",
+   "verdict": "NO EDGE"
+  }
+ },
+ "universe": 218,
+ "missing_keys": [],
+ "long": [
+  {
+   "symbol": "FORCEMOT",
+   "side": "long",
+   "score": 0.16,
+   "ref_price": 23825.0,
+   "stop": 23775.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 4,
+   "exposure_per_lakh": 95300,
+   "risk_to_stop_rs_per_lakh": 200,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "ETERNAL",
+   "side": "long",
+   "score": 0.154,
+   "ref_price": 393.65,
+   "stop": 381.5,
+   "flat_by": "15:10",
+   "shares_per_lakh": 254,
+   "exposure_per_lakh": 99987,
+   "risk_to_stop_rs_per_lakh": 3086,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "INDUSINDBK",
+   "side": "long",
+   "score": 0.152,
+   "ref_price": 967.25,
+   "stop": 937.55,
+   "flat_by": "15:10",
+   "shares_per_lakh": 103,
+   "exposure_per_lakh": 99627,
+   "risk_to_stop_rs_per_lakh": 3059,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "KPITTECH",
+   "side": "long",
+   "score": 0.139,
+   "ref_price": 556.7,
+   "stop": 553.05,
+   "flat_by": "15:10",
+   "shares_per_lakh": 179,
+   "exposure_per_lakh": 99649,
+   "risk_to_stop_rs_per_lakh": 653,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "JSWENERGY",
+   "side": "long",
+   "score": 0.105,
+   "ref_price": 488.05,
+   "stop": 487.55,
+   "flat_by": "15:10",
+   "shares_per_lakh": 204,
+   "exposure_per_lakh": 99562,
+   "risk_to_stop_rs_per_lakh": 102,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  }
+ ],
+ "short": [
+  {
+   "symbol": "NAVINFLUOR",
+   "side": "short",
+   "score": -0.394,
+   "ref_price": 11450.0,
+   "stop": 11860.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 8,
+   "exposure_per_lakh": 91600,
+   "risk_to_stop_rs_per_lakh": 3280,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "GODREJPROP",
+   "side": "short",
+   "score": -0.228,
+   "ref_price": 1886.5,
+   "stop": 1909.9,
+   "flat_by": "15:10",
+   "shares_per_lakh": 53,
+   "exposure_per_lakh": 99984,
+   "risk_to_stop_rs_per_lakh": 1240,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "TATAELXSI",
+   "side": "short",
+   "score": -0.216,
+   "ref_price": 3998.7,
+   "stop": 4010.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 25,
+   "exposure_per_lakh": 99968,
+   "risk_to_stop_rs_per_lakh": 283,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "KALYANKJIL",
+   "side": "short",
+   "score": -0.204,
+   "ref_price": 715.15,
+   "stop": 722.8,
+   "flat_by": "15:10",
+   "shares_per_lakh": 139,
+   "exposure_per_lakh": 99406,
+   "risk_to_stop_rs_per_lakh": 1063,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "MOTILALOFS",
+   "side": "short",
+   "score": -0.203,
+   "ref_price": 1274.4,
+   "stop": 1275.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 78,
+   "exposure_per_lakh": 99403,
+   "risk_to_stop_rs_per_lakh": 47,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  }
+ ],
+ "blocked": {},
+ "per_capital": 100000.0,
+ "leverage": 5.0,
+ "made_late": true,
+ "leverage_effect": {
+  "long": {
+   "backtest_pct_per_day_on_exposure": -0.1823,
+   "pct_per_day_on_capital": -0.911
+  },
+  "short": {
+   "backtest_pct_per_day_on_exposure": -0.0584,
+   "pct_per_day_on_capital": -0.292
+  }
+ }
+}
