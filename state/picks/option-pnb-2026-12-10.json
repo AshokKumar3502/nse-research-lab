@@ -1,8 +1,8 @@
 {
  "day": "2026-12-10",
  "index": "PNB",
- "status": "open",
- "updated": "11:30",
+ "status": "closed",
+ "updated": "11:34",
  "rule": "PNB 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.1694,
  "wide_ratio": 1.006,
@@ -10,8 +10,8 @@
  "range_high": 154.84,
  "range_low": 153.05,
  "step": 1,
- "index_last": 154.05,
- "index_last_at": "11:30",
+ "index_last": 154.55,
+ "index_last_at": "11:34",
  "near": [],
  "poke": {},
  "warn": [],
@@ -36,8 +36,11 @@
  "early": true,
  "pick": false,
  "take": true,
- "last": 4.01,
- "last_at": "2026-12-10 11:30",
+ "exit": 3.81,
+ "exit_at": "2026-12-10 11:33",
+ "last": 3.81,
+ "last_at": "2026-12-10 11:33",
+ "why": "SL: option back to its 9:15-9:45 low",
  "targets": [
   4.96,
   5.41,
@@ -462,9 +465,25 @@
   [
    "11:29",
    4.01
+  ],
+  [
+   "11:30",
+   3.99
+  ],
+  [
+   "11:31",
+   3.99
+  ],
+  [
+   "11:32",
+   3.99
+  ],
+  [
+   "11:33",
+   3.78
   ]
  ],
- "gross": -4000.0,
- "charges": 0.0,
- "net": -4000.0
+ "gross": -5600.0,
+ "charges": 106.28,
+ "net": -5706.28
 }
