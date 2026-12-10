@@ -1,0 +1,164 @@
+{
+ "day": "2026-12-10",
+ "decision_time": "09:30",
+ "made_at": "09:30:58 IST",
+ "status": "PAPER ONLY: the walk-forward test has not shown an edge",
+ "model_report": {
+  "from": "2022-01-03",
+  "to": "2026-11-19",
+  "best": {
+   "strategy": "model_short_close",
+   "verdict": "NO EDGE"
+  }
+ },
+ "universe": 218,
+ "missing_keys": [],
+ "long": [
+  {
+   "symbol": "SYRMA",
+   "side": "long",
+   "score": 0.371,
+   "ref_price": 1727.5,
+   "stop": 1652.2,
+   "flat_by": "15:10",
+   "shares_per_lakh": 57,
+   "exposure_per_lakh": 98468,
+   "risk_to_stop_rs_per_lakh": 4292,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "KPITTECH",
+   "side": "long",
+   "score": 0.197,
+   "ref_price": 574.85,
+   "stop": 572.6,
+   "flat_by": "15:10",
+   "shares_per_lakh": 173,
+   "exposure_per_lakh": 99449,
+   "risk_to_stop_rs_per_lakh": 389,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "BDL",
+   "side": "long",
+   "score": 0.149,
+   "ref_price": 1164.0,
+   "stop": 1127.5,
+   "flat_by": "15:10",
+   "shares_per_lakh": 85,
+   "exposure_per_lakh": 98940,
+   "risk_to_stop_rs_per_lakh": 3102,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "HAL",
+   "side": "long",
+   "score": 0.126,
+   "ref_price": 5605.0,
+   "stop": 5450.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 17,
+   "exposure_per_lakh": 95285,
+   "risk_to_stop_rs_per_lakh": 2635,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "ZYDUSLIFE",
+   "side": "long",
+   "score": 0.112,
+   "ref_price": 1247.6,
+   "stop": 1230.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 80,
+   "exposure_per_lakh": 99808,
+   "risk_to_stop_rs_per_lakh": 1408,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  }
+ ],
+ "short": [
+  {
+   "symbol": "SAIL",
+   "side": "short",
+   "score": -0.637,
+   "ref_price": 153.97,
+   "stop": 156.7,
+   "flat_by": "15:10",
+   "shares_per_lakh": 649,
+   "exposure_per_lakh": 99927,
+   "risk_to_stop_rs_per_lakh": 1772,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "SWIGGY",
+   "side": "short",
+   "score": -0.548,
+   "ref_price": 183.34,
+   "stop": 186.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 545,
+   "exposure_per_lakh": 99920,
+   "risk_to_stop_rs_per_lakh": 1450,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "ETERNAL",
+   "side": "short",
+   "score": -0.283,
+   "ref_price": 403.55,
+   "stop": 410.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 247,
+   "exposure_per_lakh": 99677,
+   "risk_to_stop_rs_per_lakh": 1593,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "DATAPATTNS",
+   "side": "short",
+   "score": -0.243,
+   "ref_price": 4757.2,
+   "stop": 4775.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 21,
+   "exposure_per_lakh": 99901,
+   "risk_to_stop_rs_per_lakh": 374,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "MPHASIS",
+   "side": "short",
+   "score": -0.241,
+   "ref_price": 2442.5,
+   "stop": 2487.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 40,
+   "exposure_per_lakh": 97700,
+   "risk_to_stop_rs_per_lakh": 1780,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  }
+ ],
+ "blocked": {},
+ "per_capital": 100000.0,
+ "leverage": 5.0,
+ "made_late": false,
+ "leverage_effect": {
+  "long": {
+   "backtest_pct_per_day_on_exposure": -0.1823,
+   "pct_per_day_on_capital": -0.911
+  },
+  "short": {
+   "backtest_pct_per_day_on_exposure": -0.0584,
+   "pct_per_day_on_capital": -0.292
+  }
+ }
+}
