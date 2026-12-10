@@ -1,5 +1,5 @@
 {
- "built": "2026-12-10 12:53 IST",
+ "built": "2026-12-10 12:57 IST",
  "stake": 50000.0,
  "last_session": "2026-12-09",
  "summary": {
@@ -9,7 +9,7 @@
    "open": 100,
    "pending": 0,
    "realised": 123631.23,
-   "unrealised": 109598.72,
+   "unrealised": 116815.25,
    "invested_open": 4958567.85,
    "win_pct": 72.5
   },
@@ -19,18 +19,18 @@
    "open": 9,
    "pending": 0,
    "realised": 15333.38,
-   "unrealised": -3402.87,
+   "unrealised": -3527.79,
    "invested_open": 437341.23,
    "win_pct": 38.3
   },
   "option": {
-   "trades": 60,
+   "trades": 61,
    "closed": 58,
-   "open": 2,
+   "open": 3,
    "pending": 0,
    "realised": -28943.63,
-   "unrealised": 162.5,
-   "invested_open": 28275.0,
+   "unrealised": -2765.75,
+   "invested_open": 48506.25,
    "win_pct": 39.7
   },
   "results": {
@@ -59,7 +59,7 @@
    "open": 3,
    "pending": 0,
    "realised": 0,
-   "unrealised": 420.09,
+   "unrealised": 374.19,
    "invested_open": 149559.26,
    "win_pct": null
   },
@@ -69,7 +69,7 @@
    "open": 20,
    "pending": 0,
    "realised": 0,
-   "unrealised": 45226.07,
+   "unrealised": 44998.13,
    "invested_open": 986043.58,
    "win_pct": null
   },
@@ -84,13 +84,13 @@
    "win_pct": null
   },
   "all": {
-   "trades": 314,
+   "trades": 315,
    "closed": 179,
-   "open": 135,
+   "open": 136,
    "pending": 0,
    "realised": 110020.98,
-   "unrealised": 152004.51,
-   "invested_open": 6590203.92,
+   "unrealised": 155894.03,
+   "invested_open": 6610435.17,
    "win_pct": 46.4
   }
  },
@@ -293,17 +293,17 @@
   },
   {
    "date": "2026-12-10",
-   "swing": -18134.91,
-   "intraday": -5897.11,
-   "option": -499.5,
+   "swing": -10918.38,
+   "intraday": -6022.03,
+   "option": -3427.75,
    "results": 0.0,
    "results5": 0.0,
-   "oneaday": 41.75,
-   "momentum": -6893.53,
+   "oneaday": -4.15,
+   "momentum": -7121.47,
    "optbuy": 0.0,
    "charges": 320.67,
-   "net": -31703.97,
-   "cumulative": 262025.49
+   "net": -27814.45,
+   "cumulative": 265915.01
   }
  ],
  "trades": [
@@ -5173,9 +5173,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 2548.1,
+   "gross": 3303.4,
    "charges": 63.16,
-   "net": 2484.94,
+   "net": 3240.24,
    "marks": [
     {
      "date": "2026-11-27",
@@ -5261,11 +5261,11 @@
     {
      "date": "2026-12-10",
      "session": 10,
-     "close": 316.2,
-     "mark": 316.2,
-     "at": "12:53",
-     "day_pnl": 3768.2,
-     "total_pnl": 2548.1
+     "close": 320.75,
+     "mark": 320.75,
+     "at": "12:57",
+     "day_pnl": 4523.5,
+     "total_pnl": 3303.4
     }
    ],
    "flag": null,
@@ -5275,8 +5275,8 @@
    "own_hist": null,
    "entry_at": "2026-11-27 09:30",
    "entry_low": 291.2,
-   "last": 316.2,
-   "last_at": "2026-12-10 12:53"
+   "last": 320.75,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-26-INOXWIND",
@@ -5296,9 +5296,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -2280.95,
+   "gross": -2290.26,
    "charges": 63.19,
-   "net": -2344.14,
+   "net": -2353.45,
    "marks": [
     {
      "date": "2026-11-27",
@@ -5384,11 +5384,11 @@
     {
      "date": "2026-12-10",
      "session": 10,
-     "close": 51.21,
-     "mark": 51.21,
-     "at": "12:53",
-     "day_pnl": -93.1,
-     "total_pnl": -2280.95
+     "close": 51.2,
+     "mark": 51.2,
+     "at": "12:57",
+     "day_pnl": -102.41,
+     "total_pnl": -2290.26
     }
    ],
    "flag": null,
@@ -5398,8 +5398,8 @@
    "own_hist": -203.0,
    "entry_at": "2026-11-27 09:30",
    "entry_low": 53.26,
-   "last": 51.21,
-   "last_at": "2026-12-10 12:53"
+   "last": 51.2,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-26-THERMAX",
@@ -5419,9 +5419,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 77.4,
+   "gross": 41.4,
    "charges": 61.65,
-   "net": 15.75,
+   "net": -20.25,
    "marks": [
     {
      "date": "2026-11-27",
@@ -5507,11 +5507,11 @@
     {
      "date": "2026-12-10",
      "session": 10,
-     "close": 2703.0,
-     "mark": 2703.0,
-     "at": "12:53",
-     "day_pnl": -289.8,
-     "total_pnl": 77.4
+     "close": 2701.0,
+     "mark": 2701.0,
+     "at": "12:57",
+     "day_pnl": -325.8,
+     "total_pnl": 41.4
     }
    ],
    "flag": null,
@@ -5521,8 +5521,8 @@
    "own_hist": -210.0,
    "entry_at": "2026-11-27 09:30",
    "entry_low": 2685.2,
-   "last": 2703.0,
-   "last_at": "2026-12-10 12:53"
+   "last": 2701.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-26-PIIND",
@@ -5542,9 +5542,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -183.0,
+   "gross": -243.0,
    "charges": 61.62,
-   "net": -244.62,
+   "net": -304.62,
    "marks": [
     {
      "date": "2026-11-27",
@@ -5630,11 +5630,11 @@
     {
      "date": "2026-12-10",
      "session": 10,
-     "close": 1612.1,
-     "mark": 1612.1,
-     "at": "12:53",
-     "day_pnl": 267.0,
-     "total_pnl": -183.0
+     "close": 1610.1,
+     "mark": 1610.1,
+     "at": "12:57",
+     "day_pnl": 207.0,
+     "total_pnl": -243.0
     }
    ],
    "flag": null,
@@ -5644,8 +5644,8 @@
    "own_hist": null,
    "entry_at": "2026-11-27 09:30",
    "entry_low": 1604.7,
-   "last": 1612.1,
-   "last_at": "2026-12-10 12:53"
+   "last": 1610.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-26-CUPID",
@@ -5755,7 +5755,7 @@
      "session": 10,
      "close": 465.75,
      "mark": 465.75,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -498.75,
      "total_pnl": 12209.4
     }
@@ -5768,7 +5768,7 @@
    "entry_at": "2026-11-27 09:30",
    "entry_low": 373.65,
    "last": 465.75,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-26-MARSONS",
@@ -5878,7 +5878,7 @@
      "session": 10,
      "close": 173.57,
      "mark": 173.57,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -302.68,
      "total_pnl": 5982.76
     }
@@ -5891,7 +5891,7 @@
    "entry_at": "2026-11-27 09:30",
    "entry_low": 152.0,
    "last": 173.57,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-26-HEGAM",
@@ -5911,9 +5911,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 14261.04,
+   "gross": 14217.54,
    "charges": 63.13,
-   "net": 14197.91,
+   "net": 14154.41,
    "marks": [
     {
      "date": "2026-11-27",
@@ -5999,11 +5999,11 @@
     {
      "date": "2026-12-10",
      "session": 10,
-     "close": 368.8,
-     "mark": 368.8,
-     "at": "12:53",
-     "day_pnl": -113.1,
-     "total_pnl": 14261.04
+     "close": 368.55,
+     "mark": 368.55,
+     "at": "12:57",
+     "day_pnl": -156.6,
+     "total_pnl": 14217.54
     }
    ],
    "flag": null,
@@ -6013,8 +6013,8 @@
    "own_hist": -515.0,
    "entry_at": "2026-11-27 09:30",
    "entry_low": 285.1,
-   "last": 368.8,
-   "last_at": "2026-12-10 12:53"
+   "last": 368.55,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-26-RAYMOND",
@@ -6034,9 +6034,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 952.0,
+   "gross": 1088.0,
    "charges": 62.79,
-   "net": 889.21,
+   "net": 1025.21,
    "marks": [
     {
      "date": "2026-11-27",
@@ -6122,11 +6122,11 @@
     {
      "date": "2026-12-10",
      "session": 10,
-     "close": 1263.9,
-     "mark": 1263.9,
-     "at": "12:53",
-     "day_pnl": -3520.0,
-     "total_pnl": 952.0
+     "close": 1267.3,
+     "mark": 1267.3,
+     "at": "12:57",
+     "day_pnl": -3384.0,
+     "total_pnl": 1088.0
     }
    ],
    "flag": null,
@@ -6136,8 +6136,8 @@
    "own_hist": -1053.0,
    "entry_at": "2026-11-27 09:30",
    "entry_low": 1236.4,
-   "last": 1263.9,
-   "last_at": "2026-12-10 12:53"
+   "last": 1267.3,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-26-JSLL",
@@ -6157,9 +6157,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -1864.85,
+   "gross": -1812.0,
    "charges": 62.88,
-   "net": -1927.73,
+   "net": -1874.88,
    "marks": [
     {
      "date": "2026-11-27",
@@ -6245,11 +6245,11 @@
     {
      "date": "2026-12-10",
      "session": 10,
-     "close": 316.7,
-     "mark": 316.7,
-     "at": "12:53",
-     "day_pnl": -853.15,
-     "total_pnl": -1864.85
+     "close": 317.05,
+     "mark": 317.05,
+     "at": "12:57",
+     "day_pnl": -800.3,
+     "total_pnl": -1812.0
     }
    ],
    "flag": null,
@@ -6259,8 +6259,8 @@
    "own_hist": null,
    "entry_at": "2026-11-27 09:30",
    "entry_low": 322.7,
-   "last": 316.7,
-   "last_at": "2026-12-10 12:53"
+   "last": 317.05,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-26-SUNSHINE",
@@ -6280,9 +6280,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 5649.75,
+   "gross": 5719.5,
    "charges": 62.67,
-   "net": 5587.08,
+   "net": 5656.83,
    "marks": [
     {
      "date": "2026-11-27",
@@ -6368,11 +6368,11 @@
     {
      "date": "2026-12-10",
      "session": 10,
-     "close": 593.0,
-     "mark": 593.0,
-     "at": "12:53",
-     "day_pnl": -1157.85,
-     "total_pnl": 5649.75
+     "close": 593.75,
+     "mark": 593.75,
+     "at": "12:57",
+     "day_pnl": -1088.1,
+     "total_pnl": 5719.5
     }
    ],
    "flag": null,
@@ -6382,8 +6382,8 @@
    "own_hist": null,
    "entry_at": "2026-11-27 09:30",
    "entry_low": 526.1,
-   "last": 593.0,
-   "last_at": "2026-12-10 12:53"
+   "last": 593.75,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-27-KEC",
@@ -6403,9 +6403,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 1735.95,
+   "gross": 2477.6,
    "charges": 63.02,
-   "net": 1672.93,
+   "net": 2414.58,
    "marks": [
     {
      "date": "2026-11-30",
@@ -6482,11 +6482,11 @@
     {
      "date": "2026-12-10",
      "session": 9,
-     "close": 316.2,
-     "mark": 316.2,
-     "at": "12:53",
-     "day_pnl": 3700.1,
-     "total_pnl": 1735.95
+     "close": 320.75,
+     "mark": 320.75,
+     "at": "12:57",
+     "day_pnl": 4441.75,
+     "total_pnl": 2477.6
     }
    ],
    "flag": null,
@@ -6496,8 +6496,8 @@
    "own_hist": null,
    "entry_at": "2026-11-30 09:30",
    "entry_low": 293.2,
-   "last": 316.2,
-   "last_at": "2026-12-10 12:53"
+   "last": 320.75,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-27-INOXWIND",
@@ -6517,9 +6517,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -2521.44,
+   "gross": -2530.71,
    "charges": 63.23,
-   "net": -2584.67,
+   "net": -2593.94,
    "marks": [
     {
      "date": "2026-11-30",
@@ -6596,11 +6596,11 @@
     {
      "date": "2026-12-10",
      "session": 9,
-     "close": 51.21,
-     "mark": 51.21,
-     "at": "12:53",
-     "day_pnl": -92.7,
-     "total_pnl": -2521.44
+     "close": 51.2,
+     "mark": 51.2,
+     "at": "12:57",
+     "day_pnl": -101.97,
+     "total_pnl": -2530.71
     }
    ],
    "flag": null,
@@ -6610,8 +6610,8 @@
    "own_hist": -203.0,
    "entry_at": "2026-11-30 09:30",
    "entry_low": 53.4,
-   "last": 51.21,
-   "last_at": "2026-12-10 12:53"
+   "last": 51.2,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-27-PIIND",
@@ -6631,9 +6631,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 34.1,
+   "gross": -27.9,
    "charges": 63.16,
-   "net": -29.06,
+   "net": -91.06,
    "marks": [
     {
      "date": "2026-11-30",
@@ -6710,11 +6710,11 @@
     {
      "date": "2026-12-10",
      "session": 9,
-     "close": 1612.1,
-     "mark": 1612.1,
-     "at": "12:53",
-     "day_pnl": 275.9,
-     "total_pnl": 34.1
+     "close": 1610.1,
+     "mark": 1610.1,
+     "at": "12:57",
+     "day_pnl": 213.9,
+     "total_pnl": -27.9
     }
    ],
    "flag": null,
@@ -6724,8 +6724,8 @@
    "own_hist": null,
    "entry_at": "2026-11-30 09:30",
    "entry_low": 1610.0,
-   "last": 1612.1,
-   "last_at": "2026-12-10 12:53"
+   "last": 1610.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-27-THERMAX",
@@ -6745,9 +6745,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -522.0,
+   "gross": -558.0,
    "charges": 62.31,
-   "net": -584.31,
+   "net": -620.31,
    "marks": [
     {
      "date": "2026-11-30",
@@ -6824,11 +6824,11 @@
     {
      "date": "2026-12-10",
      "session": 9,
-     "close": 2703.0,
-     "mark": 2703.0,
-     "at": "12:53",
-     "day_pnl": -289.8,
-     "total_pnl": -522.0
+     "close": 2701.0,
+     "mark": 2701.0,
+     "at": "12:57",
+     "day_pnl": -325.8,
+     "total_pnl": -558.0
     }
    ],
    "flag": null,
@@ -6838,8 +6838,8 @@
    "own_hist": -210.0,
    "entry_at": "2026-11-30 09:30",
    "entry_low": 2722.3,
-   "last": 2703.0,
-   "last_at": "2026-12-10 12:53"
+   "last": 2701.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-27-RAYMOND",
@@ -6859,9 +6859,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -2038.7,
+   "gross": -1912.9,
    "charges": 61.9,
-   "net": -2100.6,
+   "net": -1974.8,
    "marks": [
     {
      "date": "2026-11-30",
@@ -6938,11 +6938,11 @@
     {
      "date": "2026-12-10",
      "session": 9,
-     "close": 1263.9,
-     "mark": 1263.9,
-     "at": "12:53",
-     "day_pnl": -3256.0,
-     "total_pnl": -2038.7
+     "close": 1267.3,
+     "mark": 1267.3,
+     "at": "12:57",
+     "day_pnl": -3130.2,
+     "total_pnl": -1912.9
     }
    ],
    "flag": null,
@@ -6952,8 +6952,8 @@
    "own_hist": -1053.0,
    "entry_at": "2026-11-30 09:30",
    "entry_low": 1281.1,
-   "last": 1263.9,
-   "last_at": "2026-12-10 12:53"
+   "last": 1267.3,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-27-MARSONS",
@@ -7054,7 +7054,7 @@
      "session": 9,
      "close": 173.57,
      "mark": 173.57,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -301.74,
      "total_pnl": 5790.84
     }
@@ -7067,7 +7067,7 @@
    "entry_at": "2026-11-30 09:30",
    "entry_low": 151.11,
    "last": 173.57,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-27-HEGAM",
@@ -7087,9 +7087,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 12806.1,
+   "gross": 12763.6,
    "charges": 63.11,
-   "net": 12742.99,
+   "net": 12700.49,
    "marks": [
     {
      "date": "2026-11-30",
@@ -7166,11 +7166,11 @@
     {
      "date": "2026-12-10",
      "session": 9,
-     "close": 368.8,
-     "mark": 368.8,
-     "at": "12:53",
-     "day_pnl": -110.5,
-     "total_pnl": 12806.1
+     "close": 368.55,
+     "mark": 368.55,
+     "at": "12:57",
+     "day_pnl": -153.0,
+     "total_pnl": 12763.6
     }
    ],
    "flag": null,
@@ -7180,8 +7180,8 @@
    "own_hist": -515.0,
    "entry_at": "2026-11-30 09:30",
    "entry_low": 276.16,
-   "last": 368.8,
-   "last_at": "2026-12-10 12:53"
+   "last": 368.55,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-27-STYLEBAAZA",
@@ -7201,9 +7201,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 7793.95,
+   "gross": 7726.05,
    "charges": 63.03,
-   "net": 7730.92,
+   "net": 7663.02,
    "marks": [
     {
      "date": "2026-11-30",
@@ -7280,11 +7280,11 @@
     {
      "date": "2026-12-10",
      "session": 9,
-     "close": 594.0,
-     "mark": 594.0,
-     "at": "12:53",
-     "day_pnl": -184.3,
-     "total_pnl": 7793.95
+     "close": 593.3,
+     "mark": 593.3,
+     "at": "12:57",
+     "day_pnl": -252.2,
+     "total_pnl": 7726.05
     }
    ],
    "flag": null,
@@ -7294,8 +7294,8 @@
    "own_hist": null,
    "entry_at": "2026-11-30 09:30",
    "entry_low": 512.0,
-   "last": 594.0,
-   "last_at": "2026-12-10 12:53"
+   "last": 593.3,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-27-KPITTECH",
@@ -7315,9 +7315,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 4881.6,
+   "gross": 5145.6,
    "charges": 63.22,
-   "net": 4818.38,
+   "net": 5082.38,
    "marks": [
     {
      "date": "2026-11-30",
@@ -7394,11 +7394,11 @@
     {
      "date": "2026-12-10",
      "session": 9,
-     "close": 571.6,
-     "mark": 571.6,
-     "at": "12:53",
-     "day_pnl": -1574.4,
-     "total_pnl": 4881.6
+     "close": 574.35,
+     "mark": 574.35,
+     "at": "12:57",
+     "day_pnl": -1310.4,
+     "total_pnl": 5145.6
     }
    ],
    "flag": null,
@@ -7408,8 +7408,8 @@
    "own_hist": 638.0,
    "entry_at": "2026-11-30 09:30",
    "entry_low": 517.15,
-   "last": 571.6,
-   "last_at": "2026-12-10 12:53"
+   "last": 574.35,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-27-CUPID",
@@ -7510,7 +7510,7 @@
      "session": 9,
      "close": 465.75,
      "mark": 465.75,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -453.75,
      "total_pnl": 6606.6
     }
@@ -7523,7 +7523,7 @@
    "entry_at": "2026-11-30 09:30",
    "entry_low": 409.8,
    "last": 465.75,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-30-SYMBIOTEC",
@@ -7543,9 +7543,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -313.6,
+   "gross": -256.0,
    "charges": 62.65,
-   "net": -376.25,
+   "net": -318.65,
    "marks": [
     {
      "date": "2026-12-01",
@@ -7613,11 +7613,11 @@
     {
      "date": "2026-12-10",
      "session": 8,
-     "close": 1536.3,
-     "mark": 1536.3,
-     "at": "12:53",
-     "day_pnl": -835.2,
-     "total_pnl": -313.6
+     "close": 1538.1,
+     "mark": 1538.1,
+     "at": "12:57",
+     "day_pnl": -777.6,
+     "total_pnl": -256.0
     }
    ],
    "flag": null,
@@ -7627,8 +7627,8 @@
    "own_hist": null,
    "entry_at": "2026-12-01 09:30",
    "entry_low": 1537.1,
-   "last": 1536.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 1538.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-30-RAYMOND",
@@ -7648,9 +7648,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -744.8,
+   "gross": -615.6,
    "charges": 61.87,
-   "net": -806.67,
+   "net": -677.47,
    "marks": [
     {
      "date": "2026-12-01",
@@ -7718,11 +7718,11 @@
     {
      "date": "2026-12-10",
      "session": 8,
-     "close": 1263.9,
-     "mark": 1263.9,
-     "at": "12:53",
-     "day_pnl": -3344.0,
-     "total_pnl": -744.8
+     "close": 1267.3,
+     "mark": 1267.3,
+     "at": "12:57",
+     "day_pnl": -3214.8,
+     "total_pnl": -615.6
     }
    ],
    "flag": null,
@@ -7732,8 +7732,8 @@
    "own_hist": -1053.0,
    "entry_at": "2026-12-01 09:30",
    "entry_low": 1265.0,
-   "last": 1263.9,
-   "last_at": "2026-12-10 12:53"
+   "last": 1267.3,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-30-CUPID",
@@ -7825,7 +7825,7 @@
      "session": 8,
      "close": 465.75,
      "mark": 465.75,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -438.75,
      "total_pnl": 4720.95
     }
@@ -7838,7 +7838,7 @@
    "entry_at": "2026-12-01 09:30",
    "entry_low": 415.1,
    "last": 465.75,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-30-PIIND",
@@ -7858,9 +7858,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -930.0,
+   "gross": -990.0,
    "charges": 62.45,
-   "net": -992.45,
+   "net": -1052.45,
    "marks": [
     {
      "date": "2026-12-01",
@@ -7928,11 +7928,11 @@
     {
      "date": "2026-12-10",
      "session": 8,
-     "close": 1612.1,
-     "mark": 1612.1,
-     "at": "12:53",
-     "day_pnl": 267.0,
-     "total_pnl": -930.0
+     "close": 1610.1,
+     "mark": 1610.1,
+     "at": "12:57",
+     "day_pnl": 207.0,
+     "total_pnl": -990.0
     }
    ],
    "flag": null,
@@ -7942,8 +7942,8 @@
    "own_hist": null,
    "entry_at": "2026-12-01 09:30",
    "entry_low": 1629.0,
-   "last": 1612.1,
-   "last_at": "2026-12-10 12:53"
+   "last": 1610.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-30-INOXWIND",
@@ -7963,9 +7963,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -2766.0,
+   "gross": -2775.22,
    "charges": 63.21,
-   "net": -2829.21,
+   "net": -2838.43,
    "marks": [
     {
      "date": "2026-12-01",
@@ -8033,11 +8033,11 @@
     {
      "date": "2026-12-10",
      "session": 8,
-     "close": 51.21,
-     "mark": 51.21,
-     "at": "12:53",
-     "day_pnl": -92.2,
-     "total_pnl": -2766.0
+     "close": 51.2,
+     "mark": 51.2,
+     "at": "12:57",
+     "day_pnl": -101.42,
+     "total_pnl": -2775.22
     }
    ],
    "flag": null,
@@ -8047,8 +8047,8 @@
    "own_hist": -203.0,
    "entry_at": "2026-12-01 09:30",
    "entry_low": 53.2,
-   "last": 51.21,
-   "last_at": "2026-12-10 12:53"
+   "last": 51.2,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-30-KEC",
@@ -8068,9 +8068,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 3447.6,
+   "gross": 4216.55,
    "charges": 63.22,
-   "net": 3384.38,
+   "net": 4153.33,
    "marks": [
     {
      "date": "2026-12-01",
@@ -8138,11 +8138,11 @@
     {
      "date": "2026-12-10",
      "session": 8,
-     "close": 316.2,
-     "mark": 316.2,
-     "at": "12:53",
-     "day_pnl": 3836.3,
-     "total_pnl": 3447.6
+     "close": 320.75,
+     "mark": 320.75,
+     "at": "12:57",
+     "day_pnl": 4605.25,
+     "total_pnl": 4216.55
     }
    ],
    "flag": null,
@@ -8152,8 +8152,8 @@
    "own_hist": null,
    "entry_at": "2026-12-01 09:30",
    "entry_low": 293.15,
-   "last": 316.2,
-   "last_at": "2026-12-10 12:53"
+   "last": 320.75,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-30-FEDERALBNK",
@@ -8173,9 +8173,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -2146.5,
+   "gross": -2126.25,
    "charges": 62.87,
-   "net": -2209.37,
+   "net": -2189.12,
    "marks": [
     {
      "date": "2026-12-01",
@@ -8243,11 +8243,11 @@
     {
      "date": "2026-12-10",
      "session": 8,
-     "close": 352.05,
-     "mark": 352.05,
-     "at": "12:53",
-     "day_pnl": -209.25,
-     "total_pnl": -2146.5
+     "close": 352.2,
+     "mark": 352.2,
+     "at": "12:57",
+     "day_pnl": -189.0,
+     "total_pnl": -2126.25
     }
    ],
    "flag": null,
@@ -8257,8 +8257,8 @@
    "own_hist": null,
    "entry_at": "2026-12-01 09:30",
    "entry_low": 360.65,
-   "last": 352.05,
-   "last_at": "2026-12-10 12:53"
+   "last": 352.2,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-30-PARAGMILK",
@@ -8278,9 +8278,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 6703.2,
+   "gross": 6748.8,
    "charges": 63.19,
-   "net": 6640.01,
+   "net": 6685.61,
    "marks": [
     {
      "date": "2026-12-01",
@@ -8348,11 +8348,11 @@
     {
      "date": "2026-12-10",
      "session": 8,
-     "close": 372.8,
-     "mark": 372.8,
-     "at": "12:53",
-     "day_pnl": 874.0,
-     "total_pnl": 6703.2
+     "close": 373.1,
+     "mark": 373.1,
+     "at": "12:57",
+     "day_pnl": 919.6,
+     "total_pnl": 6748.8
     }
    ],
    "flag": null,
@@ -8362,8 +8362,8 @@
    "own_hist": -480.0,
    "entry_at": "2026-12-01 09:30",
    "entry_low": 319.45,
-   "last": 372.8,
-   "last_at": "2026-12-10 12:53"
+   "last": 373.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-30-PRESTIGE",
@@ -8383,9 +8383,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -1746.9,
+   "gross": -1946.7,
    "charges": 62.46,
-   "net": -1809.36,
+   "net": -2009.16,
    "marks": [
     {
      "date": "2026-12-01",
@@ -8453,11 +8453,11 @@
     {
      "date": "2026-12-10",
      "session": 8,
-     "close": 1761.5,
-     "mark": 1761.5,
-     "at": "12:53",
-     "day_pnl": -337.5,
-     "total_pnl": -1746.9
+     "close": 1754.1,
+     "mark": 1754.1,
+     "at": "12:57",
+     "day_pnl": -537.3,
+     "total_pnl": -1946.7
     }
    ],
    "flag": null,
@@ -8467,8 +8467,8 @@
    "own_hist": 2575.0,
    "entry_at": "2026-12-01 09:30",
    "entry_low": 1795.0,
-   "last": 1761.5,
-   "last_at": "2026-12-10 12:53"
+   "last": 1754.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-11-30-PAYTM",
@@ -8488,9 +8488,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -3726.0,
+   "gross": -3728.7,
    "charges": 62.88,
-   "net": -3788.88,
+   "net": -3791.58,
    "marks": [
     {
      "date": "2026-12-01",
@@ -8558,11 +8558,11 @@
     {
      "date": "2026-12-10",
      "session": 8,
-     "close": 1702.1,
-     "mark": 1702.1,
-     "at": "12:53",
-     "day_pnl": -429.3,
-     "total_pnl": -3726.0
+     "close": 1702.0,
+     "mark": 1702.0,
+     "at": "12:57",
+     "day_pnl": -432.0,
+     "total_pnl": -3728.7
     }
    ],
    "flag": null,
@@ -8572,8 +8572,8 @@
    "own_hist": 2265.0,
    "entry_at": "2026-12-01 09:30",
    "entry_low": 1793.3,
-   "last": 1702.1,
-   "last_at": "2026-12-10 12:53"
+   "last": 1702.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-01-KEC",
@@ -8593,9 +8593,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 3718.0,
+   "gross": 4486.95,
    "charges": 62.92,
-   "net": 3655.08,
+   "net": 4424.03,
    "marks": [
     {
      "date": "2026-12-02",
@@ -8654,11 +8654,11 @@
     {
      "date": "2026-12-10",
      "session": 7,
-     "close": 316.2,
-     "mark": 316.2,
-     "at": "12:53",
-     "day_pnl": 3836.3,
-     "total_pnl": 3718.0
+     "close": 320.75,
+     "mark": 320.75,
+     "at": "12:57",
+     "day_pnl": 4605.25,
+     "total_pnl": 4486.95
     }
    ],
    "flag": null,
@@ -8668,8 +8668,8 @@
    "own_hist": null,
    "entry_at": "2026-12-02 09:30",
    "entry_low": 290.35,
-   "last": 316.2,
-   "last_at": "2026-12-10 12:53"
+   "last": 320.75,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-01-THERMAX",
@@ -8689,9 +8689,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -108.0,
+   "gross": -144.0,
    "charges": 61.85,
-   "net": -169.85,
+   "net": -205.85,
    "marks": [
     {
      "date": "2026-12-02",
@@ -8750,11 +8750,11 @@
     {
      "date": "2026-12-10",
      "session": 7,
-     "close": 2703.0,
-     "mark": 2703.0,
-     "at": "12:53",
-     "day_pnl": -289.8,
-     "total_pnl": -108.0
+     "close": 2701.0,
+     "mark": 2701.0,
+     "at": "12:57",
+     "day_pnl": -325.8,
+     "total_pnl": -144.0
     }
    ],
    "flag": null,
@@ -8764,8 +8764,8 @@
    "own_hist": -210.0,
    "entry_at": "2026-12-02 09:30",
    "entry_low": 2665.0,
-   "last": 2703.0,
-   "last_at": "2026-12-10 12:53"
+   "last": 2701.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-01-SSWL",
@@ -8785,9 +8785,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -2123.0,
+   "gross": -2150.5,
    "charges": 62.75,
-   "net": -2185.75,
+   "net": -2213.25,
    "marks": [
     {
      "date": "2026-12-02",
@@ -8846,11 +8846,11 @@
     {
      "date": "2026-12-10",
      "session": 7,
-     "close": 431.3,
-     "mark": 431.3,
-     "at": "12:53",
-     "day_pnl": -44.0,
-     "total_pnl": -2123.0
+     "close": 431.05,
+     "mark": 431.05,
+     "at": "12:57",
+     "day_pnl": -71.5,
+     "total_pnl": -2150.5
     }
    ],
    "flag": null,
@@ -8860,8 +8860,8 @@
    "own_hist": null,
    "entry_at": "2026-12-02 09:30",
    "entry_low": 439.0,
-   "last": 431.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 431.05,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-01-INOXWIND",
@@ -8881,9 +8881,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -2075.7,
+   "gross": -2085.05,
    "charges": 63.19,
-   "net": -2138.89,
+   "net": -2148.24,
    "marks": [
     {
      "date": "2026-12-02",
@@ -8942,11 +8942,11 @@
     {
      "date": "2026-12-10",
      "session": 7,
-     "close": 51.21,
-     "mark": 51.21,
-     "at": "12:53",
-     "day_pnl": -93.5,
-     "total_pnl": -2075.7
+     "close": 51.2,
+     "mark": 51.2,
+     "at": "12:57",
+     "day_pnl": -102.85,
+     "total_pnl": -2085.05
     }
    ],
    "flag": null,
@@ -8956,8 +8956,8 @@
    "own_hist": -203.0,
    "entry_at": "2026-12-02 09:30",
    "entry_low": 52.91,
-   "last": 51.21,
-   "last_at": "2026-12-10 12:53"
+   "last": 51.2,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-01-SYMBIOTEC",
@@ -8977,9 +8977,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -1602.7,
+   "gross": -1546.9,
    "charges": 62.38,
-   "net": -1665.08,
+   "net": -1609.28,
    "marks": [
     {
      "date": "2026-12-02",
@@ -9038,11 +9038,11 @@
     {
      "date": "2026-12-10",
      "session": 7,
-     "close": 1536.3,
-     "mark": 1536.3,
-     "at": "12:53",
-     "day_pnl": -809.1,
-     "total_pnl": -1602.7
+     "close": 1538.1,
+     "mark": 1538.1,
+     "at": "12:57",
+     "day_pnl": -753.3,
+     "total_pnl": -1546.9
     }
    ],
    "flag": null,
@@ -9052,8 +9052,8 @@
    "own_hist": null,
    "entry_at": "2026-12-02 09:30",
    "entry_low": 1528.2,
-   "last": 1536.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 1538.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-01-RAYMOND",
@@ -9073,9 +9073,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -2294.0,
+   "gross": -2168.2,
    "charges": 62.19,
-   "net": -2356.19,
+   "net": -2230.39,
    "marks": [
     {
      "date": "2026-12-02",
@@ -9134,11 +9134,11 @@
     {
      "date": "2026-12-10",
      "session": 7,
-     "close": 1263.9,
-     "mark": 1263.9,
-     "at": "12:53",
-     "day_pnl": -3256.0,
-     "total_pnl": -2294.0
+     "close": 1267.3,
+     "mark": 1267.3,
+     "at": "12:57",
+     "day_pnl": -3130.2,
+     "total_pnl": -2168.2
     }
    ],
    "flag": null,
@@ -9148,8 +9148,8 @@
    "own_hist": -1053.0,
    "entry_at": "2026-12-02 09:30",
    "entry_low": 1311.6,
-   "last": 1263.9,
-   "last_at": "2026-12-10 12:53"
+   "last": 1267.3,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-01-WELSPUNLIV",
@@ -9169,9 +9169,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 283.8,
+   "gross": 206.4,
    "charges": 63.01,
-   "net": 220.79,
+   "net": 143.39,
    "marks": [
     {
      "date": "2026-12-02",
@@ -9230,11 +9230,11 @@
     {
      "date": "2026-12-10",
      "session": 7,
-     "close": 291.2,
-     "mark": 291.2,
-     "at": "12:53",
-     "day_pnl": -120.4,
-     "total_pnl": 283.8
+     "close": 290.75,
+     "mark": 290.75,
+     "at": "12:57",
+     "day_pnl": -197.8,
+     "total_pnl": 206.4
     }
    ],
    "flag": null,
@@ -9244,8 +9244,8 @@
    "own_hist": -21.0,
    "entry_at": "2026-12-02 09:30",
    "entry_low": 284.25,
-   "last": 291.2,
-   "last_at": "2026-12-10 12:53"
+   "last": 290.75,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-01-PIIND",
@@ -9265,9 +9265,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -987.0,
+   "gross": -1047.0,
    "charges": 62.51,
-   "net": -1049.51,
+   "net": -1109.51,
    "marks": [
     {
      "date": "2026-12-02",
@@ -9326,11 +9326,11 @@
     {
      "date": "2026-12-10",
      "session": 7,
-     "close": 1612.1,
-     "mark": 1612.1,
-     "at": "12:53",
-     "day_pnl": 267.0,
-     "total_pnl": -987.0
+     "close": 1610.1,
+     "mark": 1610.1,
+     "at": "12:57",
+     "day_pnl": 207.0,
+     "total_pnl": -1047.0
     }
    ],
    "flag": null,
@@ -9340,8 +9340,8 @@
    "own_hist": null,
    "entry_at": "2026-12-02 09:30",
    "entry_low": 1618.3,
-   "last": 1612.1,
-   "last_at": "2026-12-10 12:53"
+   "last": 1610.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-01-CUPID",
@@ -9424,7 +9424,7 @@
      "session": 7,
      "close": 465.75,
      "mark": 465.75,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -427.5,
      "total_pnl": 3499.8
     }
@@ -9437,7 +9437,7 @@
    "entry_at": "2026-12-02 09:30",
    "entry_low": 425.4,
    "last": 465.75,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-01-KPITTECH",
@@ -9457,9 +9457,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 4721.5,
+   "gross": 4982.75,
    "charges": 62.77,
-   "net": 4658.73,
+   "net": 4919.98,
    "marks": [
     {
      "date": "2026-12-02",
@@ -9518,11 +9518,11 @@
     {
      "date": "2026-12-10",
      "session": 7,
-     "close": 571.6,
-     "mark": 571.6,
-     "at": "12:53",
-     "day_pnl": -1558.0,
-     "total_pnl": 4721.5
+     "close": 574.35,
+     "mark": 574.35,
+     "at": "12:57",
+     "day_pnl": -1296.75,
+     "total_pnl": 4982.75
     }
    ],
    "flag": null,
@@ -9532,8 +9532,8 @@
    "own_hist": 638.0,
    "entry_at": "2026-12-02 09:30",
    "entry_low": 514.05,
-   "last": 571.6,
-   "last_at": "2026-12-10 12:53"
+   "last": 574.35,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-02-RAYMOND",
@@ -9553,9 +9553,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -2123.8,
+   "gross": -1998.0,
    "charges": 61.99,
-   "net": -2185.79,
+   "net": -2059.99,
    "marks": [
     {
      "date": "2026-12-03",
@@ -9605,11 +9605,11 @@
     {
      "date": "2026-12-10",
      "session": 6,
-     "close": 1263.9,
-     "mark": 1263.9,
-     "at": "12:53",
-     "day_pnl": -3256.0,
-     "total_pnl": -2123.8
+     "close": 1267.3,
+     "mark": 1267.3,
+     "at": "12:57",
+     "day_pnl": -3130.2,
+     "total_pnl": -1998.0
     }
    ],
    "flag": null,
@@ -9619,8 +9619,8 @@
    "own_hist": -1053.0,
    "entry_at": "2026-12-03 09:30",
    "entry_low": 1286.6,
-   "last": 1263.9,
-   "last_at": "2026-12-10 12:53"
+   "last": 1267.3,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-02-SYMBIOTEC",
@@ -9640,9 +9640,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -569.6,
+   "gross": -512.0,
    "charges": 62.94,
-   "net": -632.54,
+   "net": -574.94,
    "marks": [
     {
      "date": "2026-12-03",
@@ -9692,11 +9692,11 @@
     {
      "date": "2026-12-10",
      "session": 6,
-     "close": 1536.3,
-     "mark": 1536.3,
-     "at": "12:53",
-     "day_pnl": -835.2,
-     "total_pnl": -569.6
+     "close": 1538.1,
+     "mark": 1538.1,
+     "at": "12:57",
+     "day_pnl": -777.6,
+     "total_pnl": -512.0
     }
    ],
    "flag": null,
@@ -9706,8 +9706,8 @@
    "own_hist": null,
    "entry_at": "2026-12-03 09:30",
    "entry_low": 1527.0,
-   "last": 1536.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 1538.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-02-CUPID",
@@ -9781,7 +9781,7 @@
      "session": 6,
      "close": 465.75,
      "mark": 465.75,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -438.75,
      "total_pnl": 4662.45
     }
@@ -9794,7 +9794,7 @@
    "entry_at": "2026-12-03 09:30",
    "entry_low": 425.05,
    "last": 465.75,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-02-RATNAVEER",
@@ -9868,7 +9868,7 @@
      "session": 6,
      "close": 474.45,
      "mark": 474.45,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -49.05,
      "total_pnl": 2076.45
     }
@@ -9881,7 +9881,7 @@
    "entry_at": "2026-12-03 09:30",
    "entry_low": 451.65,
    "last": 474.45,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-02-SSWL",
@@ -9901,9 +9901,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -2205.5,
+   "gross": -2233.0,
    "charges": 62.84,
-   "net": -2268.34,
+   "net": -2295.84,
    "marks": [
     {
      "date": "2026-12-03",
@@ -9953,11 +9953,11 @@
     {
      "date": "2026-12-10",
      "session": 6,
-     "close": 431.3,
-     "mark": 431.3,
-     "at": "12:53",
-     "day_pnl": -44.0,
-     "total_pnl": -2205.5
+     "close": 431.05,
+     "mark": 431.05,
+     "at": "12:57",
+     "day_pnl": -71.5,
+     "total_pnl": -2233.0
     }
    ],
    "flag": null,
@@ -9967,8 +9967,8 @@
    "own_hist": null,
    "entry_at": "2026-12-03 09:30",
    "entry_low": 447.7,
-   "last": 431.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 431.05,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-02-THERMAX",
@@ -9988,9 +9988,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -2811.8,
+   "gross": -2845.8,
    "charges": 61.85,
-   "net": -2873.65,
+   "net": -2907.65,
    "marks": [
     {
      "date": "2026-12-03",
@@ -10040,11 +10040,11 @@
     {
      "date": "2026-12-10",
      "session": 6,
-     "close": 2703.0,
-     "mark": 2703.0,
-     "at": "12:53",
-     "day_pnl": -273.7,
-     "total_pnl": -2811.8
+     "close": 2701.0,
+     "mark": 2701.0,
+     "at": "12:57",
+     "day_pnl": -307.7,
+     "total_pnl": -2845.8
     }
    ],
    "flag": null,
@@ -10054,8 +10054,8 @@
    "own_hist": -210.0,
    "entry_at": "2026-12-03 09:30",
    "entry_low": 2797.0,
-   "last": 2703.0,
-   "last_at": "2026-12-10 12:53"
+   "last": 2701.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-02-INOXWIND",
@@ -10075,9 +10075,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -2120.18,
+   "gross": -2129.52,
    "charges": 63.17,
-   "net": -2183.35,
+   "net": -2192.69,
    "marks": [
     {
      "date": "2026-12-03",
@@ -10127,11 +10127,11 @@
     {
      "date": "2026-12-10",
      "session": 6,
-     "close": 51.21,
-     "mark": 51.21,
-     "at": "12:53",
-     "day_pnl": -93.4,
-     "total_pnl": -2120.18
+     "close": 51.2,
+     "mark": 51.2,
+     "at": "12:57",
+     "day_pnl": -102.74,
+     "total_pnl": -2129.52
     }
    ],
    "flag": null,
@@ -10141,8 +10141,8 @@
    "own_hist": -203.0,
    "entry_at": "2026-12-03 09:30",
    "entry_low": 52.5,
-   "last": 51.21,
-   "last_at": "2026-12-10 12:53"
+   "last": 51.2,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-02-INDOMIM",
@@ -10162,9 +10162,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 2581.2,
+   "gross": 2667.6,
    "charges": 62.87,
-   "net": 2518.33,
+   "net": 2604.73,
    "marks": [
     {
      "date": "2026-12-03",
@@ -10214,11 +10214,11 @@
     {
      "date": "2026-12-10",
      "session": 6,
-     "close": 1451.6,
-     "mark": 1451.6,
-     "at": "12:53",
-     "day_pnl": 644.4,
-     "total_pnl": 2581.2
+     "close": 1454.0,
+     "mark": 1454.0,
+     "at": "12:57",
+     "day_pnl": 730.8,
+     "total_pnl": 2667.6
     }
    ],
    "flag": null,
@@ -10228,8 +10228,8 @@
    "own_hist": null,
    "entry_at": "2026-12-03 09:30",
    "entry_low": 1365.3,
-   "last": 1451.6,
-   "last_at": "2026-12-10 12:53"
+   "last": 1454.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-02-IGIL",
@@ -10249,9 +10249,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -2146.25,
+   "gross": -2201.8,
    "charges": 62.81,
-   "net": -2209.06,
+   "net": -2264.61,
    "marks": [
     {
      "date": "2026-12-03",
@@ -10301,11 +10301,11 @@
     {
      "date": "2026-12-10",
      "session": 6,
-     "close": 470.1,
-     "mark": 470.1,
-     "at": "12:53",
-     "day_pnl": -1742.25,
-     "total_pnl": -2146.25
+     "close": 469.55,
+     "mark": 469.55,
+     "at": "12:57",
+     "day_pnl": -1797.8,
+     "total_pnl": -2201.8
     }
    ],
    "flag": null,
@@ -10315,8 +10315,8 @@
    "own_hist": null,
    "entry_at": "2026-12-03 09:30",
    "entry_low": 489.0,
-   "last": 470.1,
-   "last_at": "2026-12-10 12:53"
+   "last": 469.55,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-02-PARAGMILK",
@@ -10336,9 +10336,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 5180.0,
+   "gross": 5224.4,
    "charges": 63.23,
-   "net": 5116.77,
+   "net": 5161.17,
    "marks": [
     {
      "date": "2026-12-03",
@@ -10388,11 +10388,11 @@
     {
      "date": "2026-12-10",
      "session": 6,
-     "close": 372.8,
-     "mark": 372.8,
-     "at": "12:53",
-     "day_pnl": 851.0,
-     "total_pnl": 5180.0
+     "close": 373.1,
+     "mark": 373.1,
+     "at": "12:57",
+     "day_pnl": 895.4,
+     "total_pnl": 5224.4
     }
    ],
    "flag": null,
@@ -10402,8 +10402,8 @@
    "own_hist": -480.0,
    "entry_at": "2026-12-03 09:30",
    "entry_low": 334.3,
-   "last": 372.8,
-   "last_at": "2026-12-10 12:53"
+   "last": 373.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-03-CUPID",
@@ -10468,7 +10468,7 @@
      "session": 5,
      "close": 465.75,
      "mark": 465.75,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -435.0,
      "total_pnl": 4071.6
     }
@@ -10481,7 +10481,7 @@
    "entry_at": "2026-12-04 09:30",
    "entry_low": 430.0,
    "last": 465.75,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-03-INOXWIND",
@@ -10501,9 +10501,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -1088.7,
+   "gross": -1098.25,
    "charges": 63.23,
-   "net": -1151.93,
+   "net": -1161.48,
    "marks": [
     {
      "date": "2026-12-04",
@@ -10544,11 +10544,11 @@
     {
      "date": "2026-12-10",
      "session": 5,
-     "close": 51.21,
-     "mark": 51.21,
-     "at": "12:53",
-     "day_pnl": -95.5,
-     "total_pnl": -1088.7
+     "close": 51.2,
+     "mark": 51.2,
+     "at": "12:57",
+     "day_pnl": -105.05,
+     "total_pnl": -1098.25
     }
    ],
    "flag": null,
@@ -10558,8 +10558,8 @@
    "own_hist": -203.0,
    "entry_at": "2026-12-04 09:30",
    "entry_low": 51.5,
-   "last": 51.21,
-   "last_at": "2026-12-10 12:53"
+   "last": 51.2,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-03-RAYMOND",
@@ -10579,9 +10579,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -1649.2,
+   "gross": -1520.0,
    "charges": 62.88,
-   "net": -1712.08,
+   "net": -1582.88,
    "marks": [
     {
      "date": "2026-12-04",
@@ -10622,11 +10622,11 @@
     {
      "date": "2026-12-10",
      "session": 5,
-     "close": 1263.9,
-     "mark": 1263.9,
-     "at": "12:53",
-     "day_pnl": -3344.0,
-     "total_pnl": -1649.2
+     "close": 1267.3,
+     "mark": 1267.3,
+     "at": "12:57",
+     "day_pnl": -3214.8,
+     "total_pnl": -1520.0
     }
    ],
    "flag": null,
@@ -10636,8 +10636,8 @@
    "own_hist": -1053.0,
    "entry_at": "2026-12-04 09:30",
    "entry_low": 1299.0,
-   "last": 1263.9,
-   "last_at": "2026-12-10 12:53"
+   "last": 1267.3,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-03-SYMBIOTEC",
@@ -10657,9 +10657,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 9.6,
+   "gross": 67.2,
    "charges": 62.29,
-   "net": -52.69,
+   "net": 4.91,
    "marks": [
     {
      "date": "2026-12-04",
@@ -10700,11 +10700,11 @@
     {
      "date": "2026-12-10",
      "session": 5,
-     "close": 1536.3,
-     "mark": 1536.3,
-     "at": "12:53",
-     "day_pnl": -835.2,
-     "total_pnl": 9.6
+     "close": 1538.1,
+     "mark": 1538.1,
+     "at": "12:57",
+     "day_pnl": -777.6,
+     "total_pnl": 67.2
     }
    ],
    "flag": null,
@@ -10714,8 +10714,8 @@
    "own_hist": null,
    "entry_at": "2026-12-04 09:30",
    "entry_low": 1503.0,
-   "last": 1536.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 1538.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-03-INOXGREEN",
@@ -10735,9 +10735,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 2821.0,
+   "gross": 3089.45,
    "charges": 63.23,
-   "net": 2757.77,
+   "net": 3026.22,
    "marks": [
     {
      "date": "2026-12-04",
@@ -10778,11 +10778,11 @@
     {
      "date": "2026-12-10",
      "session": 5,
-     "close": 116.08,
-     "mark": 116.08,
-     "at": "12:53",
-     "day_pnl": -627.9,
-     "total_pnl": 2821.0
+     "close": 116.67,
+     "mark": 116.67,
+     "at": "12:57",
+     "day_pnl": -359.45,
+     "total_pnl": 3089.45
     }
    ],
    "flag": null,
@@ -10792,8 +10792,8 @@
    "own_hist": -537.0,
    "entry_at": "2026-12-04 09:30",
    "entry_low": 109.05,
-   "last": 116.08,
-   "last_at": "2026-12-10 12:53"
+   "last": 116.67,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-03-PIIND",
@@ -10813,9 +10813,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -774.0,
+   "gross": -834.0,
    "charges": 62.27,
-   "net": -836.27,
+   "net": -896.27,
    "marks": [
     {
      "date": "2026-12-04",
@@ -10856,11 +10856,11 @@
     {
      "date": "2026-12-10",
      "session": 5,
-     "close": 1612.1,
-     "mark": 1612.1,
-     "at": "12:53",
-     "day_pnl": 267.0,
-     "total_pnl": -774.0
+     "close": 1610.1,
+     "mark": 1610.1,
+     "at": "12:57",
+     "day_pnl": 207.0,
+     "total_pnl": -834.0
     }
    ],
    "flag": null,
@@ -10870,8 +10870,8 @@
    "own_hist": null,
    "entry_at": "2026-12-04 09:30",
    "entry_low": 1616.8,
-   "last": 1612.1,
-   "last_at": "2026-12-10 12:53"
+   "last": 1610.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-03-KEC",
@@ -10891,9 +10891,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 5460.0,
+   "gross": 6256.25,
    "charges": 63.09,
-   "net": 5396.91,
+   "net": 6193.16,
    "marks": [
     {
      "date": "2026-12-04",
@@ -10934,11 +10934,11 @@
     {
      "date": "2026-12-10",
      "session": 5,
-     "close": 316.2,
-     "mark": 316.2,
-     "at": "12:53",
-     "day_pnl": 3972.5,
-     "total_pnl": 5460.0
+     "close": 320.75,
+     "mark": 320.75,
+     "at": "12:57",
+     "day_pnl": 4768.75,
+     "total_pnl": 6256.25
     }
    ],
    "flag": null,
@@ -10948,8 +10948,8 @@
    "own_hist": null,
    "entry_at": "2026-12-04 09:30",
    "entry_low": 281.15,
-   "last": 316.2,
-   "last_at": "2026-12-10 12:53"
+   "last": 320.75,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-03-LAURUSLABS",
@@ -10969,9 +10969,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 3630.9,
+   "gross": 3733.5,
    "charges": 61.41,
-   "net": 3569.49,
+   "net": 3672.09,
    "marks": [
     {
      "date": "2026-12-04",
@@ -11012,11 +11012,11 @@
     {
      "date": "2026-12-10",
      "session": 5,
-     "close": 2736.4,
-     "mark": 2736.4,
-     "at": "12:53",
-     "day_pnl": 397.1,
-     "total_pnl": 3630.9
+     "close": 2741.8,
+     "mark": 2741.8,
+     "at": "12:57",
+     "day_pnl": 499.7,
+     "total_pnl": 3733.5
     }
    ],
    "flag": null,
@@ -11026,8 +11026,8 @@
    "own_hist": 1547.0,
    "entry_at": "2026-12-04 09:30",
    "entry_low": 2545.3,
-   "last": 2736.4,
-   "last_at": "2026-12-10 12:53"
+   "last": 2741.8,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-03-OLAELEC",
@@ -11047,9 +11047,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 7842.78,
+   "gross": 7825.95,
    "charges": 63.22,
-   "net": 7779.56,
+   "net": 7762.73,
    "marks": [
     {
      "date": "2026-12-04",
@@ -11090,11 +11090,11 @@
     {
      "date": "2026-12-10",
      "session": 5,
-     "close": 34.36,
-     "mark": 34.36,
-     "at": "12:53",
-     "day_pnl": 656.37,
-     "total_pnl": 7842.78
+     "close": 34.35,
+     "mark": 34.35,
+     "at": "12:57",
+     "day_pnl": 639.54,
+     "total_pnl": 7825.95
     }
    ],
    "flag": null,
@@ -11104,8 +11104,8 @@
    "own_hist": -3175.0,
    "entry_at": "2026-12-04 09:30",
    "entry_low": 29.31,
-   "last": 34.36,
-   "last_at": "2026-12-10 12:53"
+   "last": 34.35,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-03-SSWL",
@@ -11125,9 +11125,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -1685.6,
+   "gross": -1713.6,
    "charges": 63.22,
-   "net": -1748.82,
+   "net": -1776.82,
    "marks": [
     {
      "date": "2026-12-04",
@@ -11168,11 +11168,11 @@
     {
      "date": "2026-12-10",
      "session": 5,
-     "close": 431.3,
-     "mark": 431.3,
-     "at": "12:53",
-     "day_pnl": -44.8,
-     "total_pnl": -1685.6
+     "close": 431.05,
+     "mark": 431.05,
+     "at": "12:57",
+     "day_pnl": -72.8,
+     "total_pnl": -1713.6
     }
    ],
    "flag": null,
@@ -11182,8 +11182,8 @@
    "own_hist": null,
    "entry_at": "2026-12-04 09:30",
    "entry_low": 433.65,
-   "last": 431.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 431.05,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-04-INOXWIND",
@@ -11203,9 +11203,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -1003.8,
+   "gross": -1013.36,
    "charges": 63.19,
-   "net": -1066.99,
+   "net": -1076.55,
    "marks": [
     {
      "date": "2026-12-07",
@@ -11237,11 +11237,11 @@
     {
      "date": "2026-12-10",
      "session": 4,
-     "close": 51.21,
-     "mark": 51.21,
-     "at": "12:53",
-     "day_pnl": -95.6,
-     "total_pnl": -1003.8
+     "close": 51.2,
+     "mark": 51.2,
+     "at": "12:57",
+     "day_pnl": -105.16,
+     "total_pnl": -1013.36
     }
    ],
    "flag": null,
@@ -11251,8 +11251,8 @@
    "own_hist": -203.0,
    "entry_at": "2026-12-07 09:30",
    "entry_low": 50.8,
-   "last": 51.21,
-   "last_at": "2026-12-10 12:53"
+   "last": 51.2,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-04-KEC",
@@ -11272,9 +11272,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 5220.0,
+   "gross": 6011.7,
    "charges": 63.01,
-   "net": 5156.99,
+   "net": 5948.69,
    "marks": [
     {
      "date": "2026-12-07",
@@ -11306,11 +11306,11 @@
     {
      "date": "2026-12-10",
      "session": 4,
-     "close": 316.2,
-     "mark": 316.2,
-     "at": "12:53",
-     "day_pnl": 3949.8,
-     "total_pnl": 5220.0
+     "close": 320.75,
+     "mark": 320.75,
+     "at": "12:57",
+     "day_pnl": 4741.5,
+     "total_pnl": 6011.7
     }
    ],
    "flag": null,
@@ -11320,8 +11320,8 @@
    "own_hist": null,
    "entry_at": "2026-12-07 09:30",
    "entry_low": 283.0,
-   "last": 316.2,
-   "last_at": "2026-12-10 12:53"
+   "last": 320.75,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-04-SYMBIOTEC",
@@ -11341,9 +11341,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -361.6,
+   "gross": -304.0,
    "charges": 62.7,
-   "net": -424.3,
+   "net": -366.7,
    "marks": [
     {
      "date": "2026-12-07",
@@ -11375,11 +11375,11 @@
     {
      "date": "2026-12-10",
      "session": 4,
-     "close": 1536.3,
-     "mark": 1536.3,
-     "at": "12:53",
-     "day_pnl": -835.2,
-     "total_pnl": -361.6
+     "close": 1538.1,
+     "mark": 1538.1,
+     "at": "12:57",
+     "day_pnl": -777.6,
+     "total_pnl": -304.0
     }
    ],
    "flag": null,
@@ -11389,8 +11389,8 @@
    "own_hist": null,
    "entry_at": "2026-12-07 09:30",
    "entry_low": 1525.2,
-   "last": 1536.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 1538.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-04-RAYMOND",
@@ -11410,9 +11410,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -3783.6,
+   "gross": -3661.2,
    "charges": 62.44,
-   "net": -3846.04,
+   "net": -3723.64,
    "marks": [
     {
      "date": "2026-12-07",
@@ -11444,11 +11444,11 @@
     {
      "date": "2026-12-10",
      "session": 4,
-     "close": 1263.9,
-     "mark": 1263.9,
-     "at": "12:53",
-     "day_pnl": -3168.0,
-     "total_pnl": -3783.6
+     "close": 1267.3,
+     "mark": 1267.3,
+     "at": "12:57",
+     "day_pnl": -3045.6,
+     "total_pnl": -3661.2
     }
    ],
    "flag": null,
@@ -11458,8 +11458,8 @@
    "own_hist": -1053.0,
    "entry_at": "2026-12-07 09:30",
    "entry_low": 1342.1,
-   "last": 1263.9,
-   "last_at": "2026-12-10 12:53"
+   "last": 1267.3,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-04-INOXGREEN",
@@ -11479,9 +11479,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 1801.84,
+   "gross": 2064.98,
    "charges": 63.2,
-   "net": 1738.64,
+   "net": 2001.78,
    "marks": [
     {
      "date": "2026-12-07",
@@ -11513,11 +11513,11 @@
     {
      "date": "2026-12-10",
      "session": 4,
-     "close": 116.08,
-     "mark": 116.08,
-     "at": "12:53",
-     "day_pnl": -615.48,
-     "total_pnl": 1801.84
+     "close": 116.67,
+     "mark": 116.67,
+     "at": "12:57",
+     "day_pnl": -352.34,
+     "total_pnl": 2064.98
     }
    ],
    "flag": null,
@@ -11527,8 +11527,8 @@
    "own_hist": -537.0,
    "entry_at": "2026-12-07 09:30",
    "entry_low": 111.07,
-   "last": 116.08,
-   "last_at": "2026-12-10 12:53"
+   "last": 116.67,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-04-SSWL",
@@ -11548,9 +11548,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -1022.65,
+   "gross": -1050.9,
    "charges": 62.97,
-   "net": -1085.62,
+   "net": -1113.87,
    "marks": [
     {
      "date": "2026-12-07",
@@ -11582,11 +11582,11 @@
     {
      "date": "2026-12-10",
      "session": 4,
-     "close": 431.3,
-     "mark": 431.3,
-     "at": "12:53",
-     "day_pnl": -45.2,
-     "total_pnl": -1022.65
+     "close": 431.05,
+     "mark": 431.05,
+     "at": "12:57",
+     "day_pnl": -73.45,
+     "total_pnl": -1050.9
     }
    ],
    "flag": null,
@@ -11596,8 +11596,8 @@
    "own_hist": null,
    "entry_at": "2026-12-07 09:30",
    "entry_low": 425.4,
-   "last": 431.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 431.05,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-04-CUPID",
@@ -11653,7 +11653,7 @@
      "session": 4,
      "close": 465.75,
      "mark": 465.75,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -412.5,
      "total_pnl": 1633.5
     }
@@ -11666,7 +11666,7 @@
    "entry_at": "2026-12-07 09:30",
    "entry_low": 446.0,
    "last": 465.75,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-04-EQUITASBNK",
@@ -11686,9 +11686,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -1920.0,
+   "gross": -1930.0,
    "charges": 63.19,
-   "net": -1983.19,
+   "net": -1993.19,
    "marks": [
     {
      "date": "2026-12-07",
@@ -11720,11 +11720,11 @@
     {
      "date": "2026-12-10",
      "session": 4,
-     "close": 48.04,
-     "mark": 48.04,
-     "at": "12:53",
-     "day_pnl": -740.0,
-     "total_pnl": -1920.0
+     "close": 48.03,
+     "mark": 48.03,
+     "at": "12:57",
+     "day_pnl": -750.0,
+     "total_pnl": -1930.0
     }
    ],
    "flag": null,
@@ -11734,8 +11734,8 @@
    "own_hist": -1897.0,
    "entry_at": "2026-12-07 09:30",
    "entry_low": 48.42,
-   "last": 48.04,
-   "last_at": "2026-12-10 12:53"
+   "last": 48.03,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-04-INDOMIM",
@@ -11755,9 +11755,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 2577.6,
+   "gross": 2664.0,
    "charges": 62.88,
-   "net": 2514.72,
+   "net": 2601.12,
    "marks": [
     {
      "date": "2026-12-07",
@@ -11789,11 +11789,11 @@
     {
      "date": "2026-12-10",
      "session": 4,
-     "close": 1451.6,
-     "mark": 1451.6,
-     "at": "12:53",
-     "day_pnl": 644.4,
-     "total_pnl": 2577.6
+     "close": 1454.0,
+     "mark": 1454.0,
+     "at": "12:57",
+     "day_pnl": 730.8,
+     "total_pnl": 2664.0
     }
    ],
    "flag": null,
@@ -11803,8 +11803,8 @@
    "own_hist": null,
    "entry_at": "2026-12-07 09:30",
    "entry_low": 1377.0,
-   "last": 1451.6,
-   "last_at": "2026-12-10 12:53"
+   "last": 1454.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-04-EMCURE",
@@ -11824,9 +11824,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -288.2,
+   "gross": -308.0,
    "charges": 61.97,
-   "net": -350.17,
+   "net": -369.97,
    "marks": [
     {
      "date": "2026-12-07",
@@ -11858,11 +11858,11 @@
     {
      "date": "2026-12-10",
      "session": 4,
-     "close": 2207.8,
-     "mark": 2207.8,
-     "at": "12:53",
-     "day_pnl": 193.6,
-     "total_pnl": -288.2
+     "close": 2206.9,
+     "mark": 2206.9,
+     "at": "12:57",
+     "day_pnl": 173.8,
+     "total_pnl": -308.0
     }
    ],
    "flag": null,
@@ -11872,8 +11872,8 @@
    "own_hist": null,
    "entry_at": "2026-12-07 09:30",
    "entry_low": 2201.0,
-   "last": 2207.8,
-   "last_at": "2026-12-10 12:53"
+   "last": 2206.9,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-07-SSWL",
@@ -11893,9 +11893,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 1215.4,
+   "gross": 1185.9,
    "charges": 62.88,
-   "net": 1152.52,
+   "net": 1123.02,
    "marks": [
     {
      "date": "2026-12-08",
@@ -11918,11 +11918,11 @@
     {
      "date": "2026-12-10",
      "session": 3,
-     "close": 431.3,
-     "mark": 431.3,
-     "at": "12:53",
-     "day_pnl": -47.2,
-     "total_pnl": 1215.4
+     "close": 431.05,
+     "mark": 431.05,
+     "at": "12:57",
+     "day_pnl": -76.7,
+     "total_pnl": 1185.9
     }
    ],
    "flag": null,
@@ -11932,8 +11932,8 @@
    "own_hist": null,
    "entry_at": "2026-12-08 09:30",
    "entry_low": 415.5,
-   "last": 431.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 431.05,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-07-MARSONS",
@@ -11980,7 +11980,7 @@
      "session": 3,
      "close": 173.57,
      "mark": 173.57,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -264.14,
      "total_pnl": -1180.2
     }
@@ -11993,7 +11993,7 @@
    "entry_at": "2026-12-08 09:30",
    "entry_low": 172.71,
    "last": 173.57,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-07-CUPID",
@@ -12040,7 +12040,7 @@
      "session": 3,
      "close": 465.75,
      "mark": 465.75,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -408.75,
      "total_pnl": 806.6
     }
@@ -12053,7 +12053,7 @@
    "entry_at": "2026-12-08 09:30",
    "entry_low": 441.0,
    "last": 465.75,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-07-RATNAVEER",
@@ -12100,7 +12100,7 @@
      "session": 3,
      "close": 474.45,
      "mark": 474.45,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -47.25,
      "total_pnl": -157.5
     }
@@ -12113,7 +12113,7 @@
    "entry_at": "2026-12-08 09:30",
    "entry_low": 473.05,
    "last": 474.45,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-07-INOXWIND",
@@ -12133,9 +12133,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -1003.8,
+   "gross": -1013.36,
    "charges": 63.19,
-   "net": -1066.99,
+   "net": -1076.55,
    "marks": [
     {
      "date": "2026-12-08",
@@ -12158,11 +12158,11 @@
     {
      "date": "2026-12-10",
      "session": 3,
-     "close": 51.21,
-     "mark": 51.21,
-     "at": "12:53",
-     "day_pnl": -95.6,
-     "total_pnl": -1003.8
+     "close": 51.2,
+     "mark": 51.2,
+     "at": "12:57",
+     "day_pnl": -105.16,
+     "total_pnl": -1013.36
     }
    ],
    "flag": null,
@@ -12172,8 +12172,8 @@
    "own_hist": -203.0,
    "entry_at": "2026-12-08 09:30",
    "entry_low": 51.0,
-   "last": 51.21,
-   "last_at": "2026-12-10 12:53"
+   "last": 51.2,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-07-ATHERENERG",
@@ -12193,9 +12193,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 945.0,
+   "gross": 1000.0,
    "charges": 62.7,
-   "net": 882.3,
+   "net": 937.3,
    "marks": [
     {
      "date": "2026-12-08",
@@ -12218,11 +12218,11 @@
     {
      "date": "2026-12-10",
      "session": 3,
-     "close": 2018.8,
-     "mark": 2018.8,
-     "at": "12:53",
-     "day_pnl": 320.0,
-     "total_pnl": 945.0
+     "close": 2021.0,
+     "mark": 2021.0,
+     "at": "12:57",
+     "day_pnl": 375.0,
+     "total_pnl": 1000.0
     }
    ],
    "flag": null,
@@ -12232,8 +12232,8 @@
    "own_hist": -752.0,
    "entry_at": "2026-12-08 09:30",
    "entry_low": 1980.5,
-   "last": 2018.8,
-   "last_at": "2026-12-10 12:53"
+   "last": 2021.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-07-EMCURE",
@@ -12253,9 +12253,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -220.0,
+   "gross": -239.8,
    "charges": 61.89,
-   "net": -281.89,
+   "net": -301.69,
    "marks": [
     {
      "date": "2026-12-08",
@@ -12278,11 +12278,11 @@
     {
      "date": "2026-12-10",
      "session": 3,
-     "close": 2207.8,
-     "mark": 2207.8,
-     "at": "12:53",
-     "day_pnl": 193.6,
-     "total_pnl": -220.0
+     "close": 2206.9,
+     "mark": 2206.9,
+     "at": "12:57",
+     "day_pnl": 173.8,
+     "total_pnl": -239.8
     }
    ],
    "flag": null,
@@ -12292,8 +12292,8 @@
    "own_hist": null,
    "entry_at": "2026-12-08 09:30",
    "entry_low": 2212.0,
-   "last": 2207.8,
-   "last_at": "2026-12-10 12:53"
+   "last": 2206.9,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-07-SYMBIOTEC",
@@ -12313,9 +12313,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 448.0,
+   "gross": 505.6,
    "charges": 61.8,
-   "net": 386.2,
+   "net": 443.8,
    "marks": [
     {
      "date": "2026-12-08",
@@ -12338,11 +12338,11 @@
     {
      "date": "2026-12-10",
      "session": 3,
-     "close": 1536.3,
-     "mark": 1536.3,
-     "at": "12:53",
-     "day_pnl": -835.2,
-     "total_pnl": 448.0
+     "close": 1538.1,
+     "mark": 1538.1,
+     "at": "12:57",
+     "day_pnl": -777.6,
+     "total_pnl": 505.6
     }
    ],
    "flag": null,
@@ -12352,8 +12352,8 @@
    "own_hist": null,
    "entry_at": "2026-12-08 09:30",
    "entry_low": 1511.0,
-   "last": 1536.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 1538.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-07-TFCILTD",
@@ -12373,9 +12373,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -1113.28,
+   "gross": -1118.96,
    "charges": 63.21,
-   "net": -1176.49,
+   "net": -1182.17,
    "marks": [
     {
      "date": "2026-12-08",
@@ -12398,11 +12398,11 @@
     {
      "date": "2026-12-10",
      "session": 3,
-     "close": 172.07,
-     "mark": 172.07,
-     "at": "12:53",
-     "day_pnl": -1306.4,
-     "total_pnl": -1113.28
+     "close": 172.05,
+     "mark": 172.05,
+     "at": "12:57",
+     "day_pnl": -1312.08,
+     "total_pnl": -1118.96
     }
    ],
    "flag": null,
@@ -12412,8 +12412,8 @@
    "own_hist": 533.0,
    "entry_at": "2026-12-08 09:30",
    "entry_low": 175.76,
-   "last": 172.07,
-   "last_at": "2026-12-10 12:53"
+   "last": 172.05,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-07-DIACABS",
@@ -12433,9 +12433,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 3065.65,
+   "gross": 2899.4,
    "charges": 63.09,
-   "net": 3002.56,
+   "net": 2836.31,
    "marks": [
     {
      "date": "2026-12-08",
@@ -12458,11 +12458,11 @@
     {
      "date": "2026-12-10",
      "session": 3,
-     "close": 398.05,
-     "mark": 398.05,
-     "at": "12:53",
-     "day_pnl": 432.25,
-     "total_pnl": 3065.65
+     "close": 396.8,
+     "mark": 396.8,
+     "at": "12:57",
+     "day_pnl": 266.0,
+     "total_pnl": 2899.4
     }
    ],
    "flag": null,
@@ -12472,8 +12472,8 @@
    "own_hist": -473.0,
    "entry_at": "2026-12-08 09:30",
    "entry_low": 373.0,
-   "last": 398.05,
-   "last_at": "2026-12-10 12:53"
+   "last": 396.8,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-08-INOXWIND",
@@ -12493,9 +12493,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -569.35,
+   "gross": -579.0,
    "charges": 63.22,
-   "net": -632.57,
+   "net": -642.22,
    "marks": [
     {
      "date": "2026-12-09",
@@ -12509,11 +12509,11 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 51.21,
-     "mark": 51.21,
-     "at": "12:53",
-     "day_pnl": -96.5,
-     "total_pnl": -569.35
+     "close": 51.2,
+     "mark": 51.2,
+     "at": "12:57",
+     "day_pnl": -106.15,
+     "total_pnl": -579.0
     }
    ],
    "flag": null,
@@ -12524,8 +12524,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-09 09:30",
    "entry_low": 51.05,
-   "last": 51.21,
-   "last_at": "2026-12-10 12:53"
+   "last": 51.2,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-08-KEC",
@@ -12545,9 +12545,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 4283.55,
+   "gross": 5061.6,
    "charges": 62.99,
-   "net": 4220.56,
+   "net": 4998.61,
    "marks": [
     {
      "date": "2026-12-09",
@@ -12561,11 +12561,11 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 316.2,
-     "mark": 316.2,
-     "at": "12:53",
-     "day_pnl": 3881.7,
-     "total_pnl": 4283.55
+     "close": 320.75,
+     "mark": 320.75,
+     "at": "12:57",
+     "day_pnl": 4659.75,
+     "total_pnl": 5061.6
     }
    ],
    "flag": null,
@@ -12576,8 +12576,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-09 09:30",
    "entry_low": 289.5,
-   "last": 316.2,
-   "last_at": "2026-12-10 12:53"
+   "last": 320.75,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-08-CUPID",
@@ -12615,7 +12615,7 @@
      "session": 2,
      "close": 465.75,
      "mark": 465.75,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -423.75,
      "total_pnl": 3051.0
     }
@@ -12629,7 +12629,7 @@
    "entry_at": "2026-12-09 09:30",
    "entry_low": 433.15,
    "last": 465.75,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-08-RAYMOND",
@@ -12649,9 +12649,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -3945.6,
+   "gross": -3823.2,
    "charges": 62.62,
-   "net": -4008.22,
+   "net": -3885.82,
    "marks": [
     {
      "date": "2026-12-09",
@@ -12665,11 +12665,11 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 1263.9,
-     "mark": 1263.9,
-     "at": "12:53",
-     "day_pnl": -3168.0,
-     "total_pnl": -3945.6
+     "close": 1267.3,
+     "mark": 1267.3,
+     "at": "12:57",
+     "day_pnl": -3045.6,
+     "total_pnl": -3823.2
     }
    ],
    "flag": null,
@@ -12680,8 +12680,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-09 09:30",
    "entry_low": 1341.0,
-   "last": 1263.9,
-   "last_at": "2026-12-10 12:53"
+   "last": 1267.3,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-08-INOXGREEN",
@@ -12701,9 +12701,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 1139.6,
+   "gross": 1399.2,
    "charges": 63.16,
-   "net": 1076.44,
+   "net": 1336.04,
    "marks": [
     {
      "date": "2026-12-09",
@@ -12717,11 +12717,11 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 116.08,
-     "mark": 116.08,
-     "at": "12:53",
-     "day_pnl": -607.2,
-     "total_pnl": 1139.6
+     "close": 116.67,
+     "mark": 116.67,
+     "at": "12:57",
+     "day_pnl": -347.6,
+     "total_pnl": 1399.2
     }
    ],
    "flag": null,
@@ -12732,8 +12732,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-09 09:30",
    "entry_low": 113.17,
-   "last": 116.08,
-   "last_at": "2026-12-10 12:53"
+   "last": 116.67,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-08-LAURUSLABS",
@@ -12753,9 +12753,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 739.8,
+   "gross": 837.0,
    "charges": 61.58,
-   "net": 678.22,
+   "net": 775.42,
    "marks": [
     {
      "date": "2026-12-09",
@@ -12769,11 +12769,11 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 2736.4,
-     "mark": 2736.4,
-     "at": "12:53",
-     "day_pnl": 376.2,
-     "total_pnl": 739.8
+     "close": 2741.8,
+     "mark": 2741.8,
+     "at": "12:57",
+     "day_pnl": 473.4,
+     "total_pnl": 837.0
     }
    ],
    "flag": null,
@@ -12784,8 +12784,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-09 09:30",
    "entry_low": 2680.0,
-   "last": 2736.4,
-   "last_at": "2026-12-10 12:53"
+   "last": 2741.8,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-08-GREAVESCOT",
@@ -12805,9 +12805,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 374.4,
+   "gross": 367.2,
    "charges": 62.95,
-   "net": 311.45,
+   "net": 304.25,
    "marks": [
     {
      "date": "2026-12-09",
@@ -12821,11 +12821,11 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 348.05,
-     "mark": 348.05,
-     "at": "12:53",
-     "day_pnl": -511.2,
-     "total_pnl": 374.4
+     "close": 348.0,
+     "mark": 348.0,
+     "at": "12:57",
+     "day_pnl": -518.4,
+     "total_pnl": 367.2
     }
    ],
    "flag": null,
@@ -12836,8 +12836,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-09 09:30",
    "entry_low": 344.05,
-   "last": 348.05,
-   "last_at": "2026-12-10 12:53"
+   "last": 348.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-08-AARTIPHARM",
@@ -12857,9 +12857,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 2547.0,
+   "gross": 2394.0,
    "charges": 63.23,
-   "net": 2483.77,
+   "net": 2330.77,
    "marks": [
     {
      "date": "2026-12-09",
@@ -12873,11 +12873,11 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 1167.7,
-     "mark": 1167.7,
-     "at": "12:53",
-     "day_pnl": 3127.5,
-     "total_pnl": 2547.0
+     "close": 1164.3,
+     "mark": 1164.3,
+     "at": "12:57",
+     "day_pnl": 2974.5,
+     "total_pnl": 2394.0
     }
    ],
    "flag": null,
@@ -12888,8 +12888,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-09 09:30",
    "entry_low": 1089.9,
-   "last": 1167.7,
-   "last_at": "2026-12-10 12:53"
+   "last": 1164.3,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-08-STYLEBAAZA",
@@ -12909,9 +12909,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 722.5,
+   "gross": 663.0,
    "charges": 62.98,
-   "net": 659.52,
+   "net": 600.02,
    "marks": [
     {
      "date": "2026-12-09",
@@ -12925,11 +12925,11 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 594.0,
-     "mark": 594.0,
-     "at": "12:53",
-     "day_pnl": -161.5,
-     "total_pnl": 722.5
+     "close": 593.3,
+     "mark": 593.3,
+     "at": "12:57",
+     "day_pnl": -221.0,
+     "total_pnl": 663.0
     }
    ],
    "flag": null,
@@ -12940,8 +12940,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-09 09:30",
    "entry_low": 580.5,
-   "last": 594.0,
-   "last_at": "2026-12-10 12:53"
+   "last": 593.3,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-08-PPLPHARMA",
@@ -12961,9 +12961,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 484.12,
+   "gross": 474.32,
    "charges": 63.01,
-   "net": 421.11,
+   "net": 411.31,
    "marks": [
     {
      "date": "2026-12-09",
@@ -12977,11 +12977,11 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 256.55,
-     "mark": 256.55,
-     "at": "12:53",
-     "day_pnl": -260.68,
-     "total_pnl": 484.12
+     "close": 256.5,
+     "mark": 256.5,
+     "at": "12:57",
+     "day_pnl": -270.48,
+     "total_pnl": 474.32
     }
    ],
    "flag": null,
@@ -12992,8 +12992,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-09 09:30",
    "entry_low": 251.9,
-   "last": 256.55,
-   "last_at": "2026-12-10 12:53"
+   "last": 256.5,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-09-INOXWIND",
@@ -13013,18 +13013,18 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -1135.26,
+   "gross": -1144.8,
    "charges": 63.22,
-   "net": -1198.48,
+   "net": -1208.02,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 51.21,
-     "mark": 51.21,
-     "at": "12:53",
-     "day_pnl": -1135.26,
-     "total_pnl": -1135.26
+     "close": 51.2,
+     "mark": 51.2,
+     "at": "12:57",
+     "day_pnl": -1144.8,
+     "total_pnl": -1144.8
     }
    ],
    "flag": null,
@@ -13035,8 +13035,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-10 09:30",
    "entry_low": 51.14,
-   "last": 51.21,
-   "last_at": "2026-12-10 12:53"
+   "last": 51.2,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-09-CUPID",
@@ -13065,7 +13065,7 @@
      "session": 1,
      "close": 465.75,
      "mark": 465.75,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -714.0,
      "total_pnl": -714.0
     }
@@ -13079,7 +13079,7 @@
    "entry_at": "2026-12-10 09:30",
    "entry_low": 463.45,
    "last": 465.75,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-09-MARSONS",
@@ -13108,7 +13108,7 @@
      "session": 1,
      "close": 173.57,
      "mark": 173.57,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -359.1,
      "total_pnl": -359.1
     }
@@ -13122,7 +13122,7 @@
    "entry_at": "2026-12-10 09:30",
    "entry_low": 173.25,
    "last": 173.57,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-09-RAYMOND",
@@ -13142,18 +13142,18 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -3664.8,
+   "gross": -3542.4,
    "charges": 62.3,
-   "net": -3727.1,
+   "net": -3604.7,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 1263.9,
-     "mark": 1263.9,
-     "at": "12:53",
-     "day_pnl": -3664.8,
-     "total_pnl": -3664.8
+     "close": 1267.3,
+     "mark": 1267.3,
+     "at": "12:57",
+     "day_pnl": -3542.4,
+     "total_pnl": -3542.4
     }
    ],
    "flag": null,
@@ -13164,8 +13164,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-10 09:30",
    "entry_low": 1222.0,
-   "last": 1263.9,
-   "last_at": "2026-12-10 12:53"
+   "last": 1267.3,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-09-TANLA",
@@ -13185,18 +13185,18 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 65.45,
+   "gross": 57.75,
    "charges": 63.16,
-   "net": 2.29,
+   "net": -5.41,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 649.3,
-     "mark": 649.3,
-     "at": "12:53",
-     "day_pnl": 65.45,
-     "total_pnl": 65.45
+     "close": 649.2,
+     "mark": 649.2,
+     "at": "12:57",
+     "day_pnl": 57.75,
+     "total_pnl": 57.75
     }
    ],
    "flag": null,
@@ -13207,8 +13207,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-10 09:30",
    "entry_low": 641.25,
-   "last": 649.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 649.2,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-09-LTTS",
@@ -13228,18 +13228,18 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 167.2,
+   "gross": 238.7,
    "charges": 62.63,
-   "net": 104.57,
+   "net": 176.07,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 4511.7,
-     "mark": 4511.7,
-     "at": "12:53",
-     "day_pnl": 167.2,
-     "total_pnl": 167.2
+     "close": 4518.2,
+     "mark": 4518.2,
+     "at": "12:57",
+     "day_pnl": 238.7,
+     "total_pnl": 238.7
     }
    ],
    "flag": null,
@@ -13250,8 +13250,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-10 09:30",
    "entry_low": 4475.2,
-   "last": 4511.7,
-   "last_at": "2026-12-10 12:53"
+   "last": 4518.2,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-09-AARTIPHARM",
@@ -13271,18 +13271,18 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 2821.5,
+   "gross": 2668.5,
    "charges": 62.92,
-   "net": 2758.58,
+   "net": 2605.58,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 1167.7,
-     "mark": 1167.7,
-     "at": "12:53",
-     "day_pnl": 2821.5,
-     "total_pnl": 2821.5
+     "close": 1164.3,
+     "mark": 1164.3,
+     "at": "12:57",
+     "day_pnl": 2668.5,
+     "total_pnl": 2668.5
     }
    ],
    "flag": null,
@@ -13293,8 +13293,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-10 09:30",
    "entry_low": 1096.0,
-   "last": 1167.7,
-   "last_at": "2026-12-10 12:53"
+   "last": 1164.3,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-09-EQUITASBNK",
@@ -13314,18 +13314,18 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -494.4,
+   "gross": -504.7,
    "charges": 63.2,
-   "net": -557.6,
+   "net": -567.9,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 48.04,
-     "mark": 48.04,
-     "at": "12:53",
-     "day_pnl": -494.4,
-     "total_pnl": -494.4
+     "close": 48.03,
+     "mark": 48.03,
+     "at": "12:57",
+     "day_pnl": -504.7,
+     "total_pnl": -504.7
     }
    ],
    "flag": null,
@@ -13336,8 +13336,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-10 09:30",
    "entry_low": 47.69,
-   "last": 48.04,
-   "last_at": "2026-12-10 12:53"
+   "last": 48.03,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-09-SYMBIOTEC",
@@ -13357,18 +13357,18 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -827.7,
+   "gross": -771.9,
    "charges": 61.51,
-   "net": -889.21,
+   "net": -833.41,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 1536.3,
-     "mark": 1536.3,
-     "at": "12:53",
-     "day_pnl": -827.7,
-     "total_pnl": -827.7
+     "close": 1538.1,
+     "mark": 1538.1,
+     "at": "12:57",
+     "day_pnl": -771.9,
+     "total_pnl": -771.9
     }
    ],
    "flag": null,
@@ -13379,8 +13379,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-10 09:30",
    "entry_low": 1533.7,
-   "last": 1536.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 1538.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "S-2026-12-09-SAILIFE",
@@ -13400,18 +13400,18 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 643.2,
+   "gross": 679.2,
    "charges": 61.22,
-   "net": 581.98,
+   "net": 617.98,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 2034.8,
-     "mark": 2034.8,
-     "at": "12:53",
-     "day_pnl": 643.2,
-     "total_pnl": 643.2
+     "close": 2036.3,
+     "mark": 2036.3,
+     "at": "12:57",
+     "day_pnl": 679.2,
+     "total_pnl": 679.2
     }
    ],
    "flag": null,
@@ -13422,8 +13422,8 @@
    "sl_rule": "close below 20-day low",
    "entry_at": "2026-12-10 09:30",
    "entry_low": 1987.5,
-   "last": 2034.8,
-   "last_at": "2026-12-10 12:53"
+   "last": 2036.3,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "D-2026-12-07-SSWL",
@@ -13443,9 +13443,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 1215.4,
+   "gross": 1185.9,
    "charges": 62.88,
-   "net": 1152.52,
+   "net": 1123.02,
    "marks": [
     {
      "date": "2026-12-08",
@@ -13468,18 +13468,18 @@
     {
      "date": "2026-12-10",
      "session": 3,
-     "close": 431.3,
-     "mark": 431.3,
-     "at": "12:53",
-     "day_pnl": -47.2,
-     "total_pnl": 1215.4
+     "close": 431.05,
+     "mark": 431.05,
+     "at": "12:57",
+     "day_pnl": -76.7,
+     "total_pnl": 1185.9
     }
    ],
    "flag": null,
    "entry_at": "2026-12-08 09:30",
    "entry_low": 415.5,
-   "last": 431.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 431.05,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "D-2026-12-08-GAIL",
@@ -13499,9 +13499,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -427.31,
+   "gross": -414.96,
    "charges": 63.13,
-   "net": -490.44,
+   "net": -478.09,
    "marks": [
     {
      "date": "2026-12-09",
@@ -13515,18 +13515,18 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 200.35,
-     "mark": 200.35,
-     "at": "12:53",
-     "day_pnl": 456.95,
-     "total_pnl": -427.31
+     "close": 200.4,
+     "mark": 200.4,
+     "at": "12:57",
+     "day_pnl": 469.3,
+     "total_pnl": -414.96
     }
    ],
    "flag": null,
    "entry_at": "2026-12-09 09:30",
    "entry_low": 198.5,
-   "last": 200.35,
-   "last_at": "2026-12-10 12:53"
+   "last": 200.4,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "D-2026-12-09-SSWL",
@@ -13546,25 +13546,25 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -368.0,
+   "gross": -396.75,
    "charges": 63.2,
-   "net": -431.2,
+   "net": -459.95,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 431.3,
-     "mark": 431.3,
-     "at": "12:53",
-     "day_pnl": -368.0,
-     "total_pnl": -368.0
+     "close": 431.05,
+     "mark": 431.05,
+     "at": "12:57",
+     "day_pnl": -396.75,
+     "total_pnl": -396.75
     }
    ],
    "flag": null,
    "entry_at": "2026-12-10 09:30",
    "entry_low": 428.45,
-   "last": 431.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 431.05,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-11-23-CUPID",
@@ -13692,7 +13692,7 @@
      "session": 12,
      "close": 465.75,
      "mark": 465.75,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -510.0,
      "total_pnl": 13668.0
     }
@@ -13701,7 +13701,7 @@
    "entry_at": "2026-11-25 09:30",
    "entry_low": 364.4,
    "last": 465.75,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-11-23-WELCORP",
@@ -13721,9 +13721,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 4110.1,
+   "gross": 4002.0,
    "charges": 62.03,
-   "net": 4048.07,
+   "net": 3939.97,
    "marks": [
     {
      "date": "2026-11-25",
@@ -13827,18 +13827,18 @@
     {
      "date": "2026-12-10",
      "session": 12,
-     "close": 2305.7,
-     "mark": 2305.7,
-     "at": "12:53",
-     "day_pnl": -1577.8,
-     "total_pnl": 4110.1
+     "close": 2301.0,
+     "mark": 2301.0,
+     "at": "12:57",
+     "day_pnl": -1685.9,
+     "total_pnl": 4002.0
     }
    ],
    "flag": null,
    "entry_at": "2026-11-25 09:30",
    "entry_low": 2095.6,
-   "last": 2305.7,
-   "last_at": "2026-12-10 12:53"
+   "last": 2301.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-11-23-MTARTECH",
@@ -13858,9 +13858,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 12148.0,
+   "gross": 12172.0,
    "charges": 57.95,
-   "net": 12090.05,
+   "net": 12114.05,
    "marks": [
     {
      "date": "2026-11-25",
@@ -13964,18 +13964,18 @@
     {
      "date": "2026-12-10",
      "session": 12,
-     "close": 7175.0,
-     "mark": 7175.0,
-     "at": "12:53",
-     "day_pnl": 584.0,
-     "total_pnl": 12148.0
+     "close": 7178.0,
+     "mark": 7178.0,
+     "at": "12:57",
+     "day_pnl": 608.0,
+     "total_pnl": 12172.0
     }
    ],
    "flag": null,
    "entry_at": "2026-11-25 09:30",
    "entry_low": 5500.0,
-   "last": 7175.0,
-   "last_at": "2026-12-10 12:53"
+   "last": 7178.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-11-23-SHREEJISPG",
@@ -13995,9 +13995,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 488.7,
+   "gross": 491.4,
    "charges": 62.7,
-   "net": 426.0,
+   "net": 428.7,
    "marks": [
     {
      "date": "2026-11-25",
@@ -14101,18 +14101,18 @@
     {
      "date": "2026-12-10",
      "session": 12,
-     "close": 926.05,
-     "mark": 926.05,
-     "at": "12:53",
-     "day_pnl": -99.9,
-     "total_pnl": 488.7
+     "close": 926.1,
+     "mark": 926.1,
+     "at": "12:57",
+     "day_pnl": -97.2,
+     "total_pnl": 491.4
     }
    ],
    "flag": null,
    "entry_at": "2026-11-25 09:30",
    "entry_low": 904.65,
-   "last": 926.05,
-   "last_at": "2026-12-10 12:53"
+   "last": 926.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-11-23-AEROFLEX",
@@ -14132,9 +14132,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 2241.0,
+   "gross": 2170.8,
    "charges": 63.12,
-   "net": 2177.88,
+   "net": 2107.68,
    "marks": [
     {
      "date": "2026-11-25",
@@ -14238,18 +14238,18 @@
     {
      "date": "2026-12-10",
      "session": 12,
-     "close": 482.75,
-     "mark": 482.75,
-     "at": "12:53",
-     "day_pnl": 259.2,
-     "total_pnl": 2241.0
+     "close": 482.1,
+     "mark": 482.1,
+     "at": "12:57",
+     "day_pnl": 189.0,
+     "total_pnl": 2170.8
     }
    ],
    "flag": null,
    "entry_at": "2026-11-25 09:30",
    "entry_low": 461.65,
-   "last": 482.75,
-   "last_at": "2026-12-10 12:53"
+   "last": 482.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-11-23-SBC",
@@ -14269,9 +14269,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 4437.17,
+   "gross": 4459.1,
    "charges": 63.17,
-   "net": 4374.0,
+   "net": 4395.93,
    "marks": [
     {
      "date": "2026-11-25",
@@ -14375,18 +14375,18 @@
     {
      "date": "2026-12-10",
      "session": 12,
-     "close": 74.4,
-     "mark": 74.4,
-     "at": "12:53",
-     "day_pnl": 241.23,
-     "total_pnl": 4437.17
+     "close": 74.43,
+     "mark": 74.43,
+     "at": "12:57",
+     "day_pnl": 263.16,
+     "total_pnl": 4459.1
     }
    ],
    "flag": null,
    "entry_at": "2026-11-25 09:30",
    "entry_low": 67.82,
-   "last": 74.4,
-   "last_at": "2026-12-10 12:53"
+   "last": 74.43,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-11-23-WHEELS",
@@ -14406,9 +14406,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 2410.4,
+   "gross": 2532.3,
    "charges": 61.52,
-   "net": 2348.88,
+   "net": 2470.78,
    "marks": [
     {
      "date": "2026-11-25",
@@ -14512,18 +14512,18 @@
     {
      "date": "2026-12-10",
      "session": 12,
-     "close": 2211.7,
-     "mark": 2211.7,
-     "at": "12:53",
-     "day_pnl": -1929.7,
-     "total_pnl": 2410.4
+     "close": 2217.0,
+     "mark": 2217.0,
+     "at": "12:57",
+     "day_pnl": -1807.8,
+     "total_pnl": 2532.3
     }
    ],
    "flag": null,
    "entry_at": "2026-11-25 09:30",
    "entry_low": 2039.9,
-   "last": 2211.7,
-   "last_at": "2026-12-10 12:53"
+   "last": 2217.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-11-23-KMEW",
@@ -14543,9 +14543,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 1253.15,
+   "gross": 1320.6,
    "charges": 62.6,
-   "net": 1190.55,
+   "net": 1258.0,
    "marks": [
     {
      "date": "2026-11-25",
@@ -14649,18 +14649,18 @@
     {
      "date": "2026-12-10",
      "session": 12,
-     "close": 713.95,
-     "mark": 713.95,
-     "at": "12:53",
-     "day_pnl": -670.95,
-     "total_pnl": 1253.15
+     "close": 714.9,
+     "mark": 714.9,
+     "at": "12:57",
+     "day_pnl": -603.5,
+     "total_pnl": 1320.6
     }
    ],
    "flag": null,
    "entry_at": "2026-11-25 09:30",
    "entry_low": 680.3,
-   "last": 713.95,
-   "last_at": "2026-12-10 12:53"
+   "last": 714.9,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-11-23-SHILPAMED",
@@ -14680,9 +14680,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 1513.8,
+   "gross": 1464.5,
    "charges": 62.6,
-   "net": 1451.2,
+   "net": 1401.9,
    "marks": [
     {
      "date": "2026-11-25",
@@ -14786,18 +14786,18 @@
     {
      "date": "2026-12-10",
      "session": 12,
-     "close": 878.35,
-     "mark": 878.35,
-     "at": "12:53",
-     "day_pnl": -710.5,
-     "total_pnl": 1513.8
+     "close": 877.5,
+     "mark": 877.5,
+     "at": "12:57",
+     "day_pnl": -759.8,
+     "total_pnl": 1464.5
     }
    ],
    "flag": null,
    "entry_at": "2026-11-25 09:30",
    "entry_low": 829.45,
-   "last": 878.35,
-   "last_at": "2026-12-10 12:53"
+   "last": 877.5,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-11-23-CPPLUS",
@@ -14817,9 +14817,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 3596.4,
+   "gross": 3621.6,
    "charges": 62.34,
-   "net": 3534.06,
+   "net": 3559.26,
    "marks": [
     {
      "date": "2026-11-25",
@@ -14923,18 +14923,18 @@
     {
      "date": "2026-12-10",
      "session": 12,
-     "close": 4400.0,
-     "mark": 4400.0,
-     "at": "12:53",
-     "day_pnl": -1542.0,
-     "total_pnl": 3596.4
+     "close": 4402.1,
+     "mark": 4402.1,
+     "at": "12:57",
+     "day_pnl": -1516.8,
+     "total_pnl": 3621.6
     }
    ],
    "flag": null,
    "entry_at": "2026-11-25 09:30",
    "entry_low": 4086.8,
-   "last": 4400.0,
-   "last_at": "2026-12-10 12:53"
+   "last": 4402.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-12-08-CUPID",
@@ -14972,7 +14972,7 @@
      "session": 2,
      "close": 465.75,
      "mark": 465.75,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": -423.75,
      "total_pnl": 3051.0
     }
@@ -14981,7 +14981,7 @@
    "entry_at": "2026-12-09 09:30",
    "entry_low": 433.15,
    "last": 465.75,
-   "last_at": "2026-12-10 12:53"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-12-08-HFCL",
@@ -15001,9 +15001,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": 3930.4,
+   "gross": 3820.58,
    "charges": 63.12,
-   "net": 3867.28,
+   "net": 3757.46,
    "marks": [
     {
      "date": "2026-12-09",
@@ -15017,18 +15017,18 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 186.25,
-     "mark": 186.25,
-     "at": "12:53",
-     "day_pnl": 1418.99,
-     "total_pnl": 3930.4
+     "close": 185.87,
+     "mark": 185.87,
+     "at": "12:57",
+     "day_pnl": 1309.17,
+     "total_pnl": 3820.58
     }
    ],
    "flag": null,
    "entry_at": "2026-12-09 09:30",
    "entry_low": 172.25,
-   "last": 186.25,
-   "last_at": "2026-12-10 12:53"
+   "last": 185.87,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-12-08-SKYGOLD",
@@ -15048,9 +15048,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -669.6,
+   "gross": -629.1,
    "charges": 63.12,
-   "net": -732.72,
+   "net": -692.22,
    "marks": [
     {
      "date": "2026-12-09",
@@ -15064,18 +15064,18 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 911.6,
-     "mark": 911.6,
-     "at": "12:53",
-     "day_pnl": 1136.7,
-     "total_pnl": -669.6
+     "close": 912.35,
+     "mark": 912.35,
+     "at": "12:57",
+     "day_pnl": 1177.2,
+     "total_pnl": -629.1
     }
    ],
    "flag": null,
    "entry_at": "2026-12-09 09:30",
    "entry_low": 890.0,
-   "last": 911.6,
-   "last_at": "2026-12-10 12:53"
+   "last": 912.35,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-12-08-CPPLUS",
@@ -15095,9 +15095,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -1210.0,
+   "gross": -1186.9,
    "charges": 62.8,
-   "net": -1272.8,
+   "net": -1249.7,
    "marks": [
     {
      "date": "2026-12-09",
@@ -15111,18 +15111,18 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 4400.0,
-     "mark": 4400.0,
-     "at": "12:53",
-     "day_pnl": -1413.5,
-     "total_pnl": -1210.0
+     "close": 4402.1,
+     "mark": 4402.1,
+     "at": "12:57",
+     "day_pnl": -1390.4,
+     "total_pnl": -1186.9
     }
    ],
    "flag": null,
    "entry_at": "2026-12-09 09:30",
    "entry_low": 4460.0,
-   "last": 4400.0,
-   "last_at": "2026-12-10 12:53"
+   "last": 4402.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-12-08-SHILPAMED",
@@ -15142,9 +15142,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -2484.0,
+   "gross": -2529.9,
    "charges": 63.13,
-   "net": -2547.13,
+   "net": -2593.03,
    "marks": [
     {
      "date": "2026-12-09",
@@ -15158,18 +15158,18 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 878.35,
-     "mark": 878.35,
-     "at": "12:53",
-     "day_pnl": -661.5,
-     "total_pnl": -2484.0
+     "close": 877.5,
+     "mark": 877.5,
+     "at": "12:57",
+     "day_pnl": -707.4,
+     "total_pnl": -2529.9
     }
    ],
    "flag": null,
    "entry_at": "2026-12-09 09:30",
    "entry_low": 885.6,
-   "last": 878.35,
-   "last_at": "2026-12-10 12:53"
+   "last": 877.5,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-12-08-SHREEJISPG",
@@ -15189,9 +15189,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -243.8,
+   "gross": -241.15,
    "charges": 62.48,
-   "net": -306.28,
+   "net": -303.63,
    "marks": [
     {
      "date": "2026-12-09",
@@ -15205,18 +15205,18 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 926.05,
-     "mark": 926.05,
-     "at": "12:53",
-     "day_pnl": -98.05,
-     "total_pnl": -243.8
+     "close": 926.1,
+     "mark": 926.1,
+     "at": "12:57",
+     "day_pnl": -95.4,
+     "total_pnl": -241.15
     }
    ],
    "flag": null,
    "entry_at": "2026-12-09 09:30",
    "entry_low": 927.45,
-   "last": 926.05,
-   "last_at": "2026-12-10 12:53"
+   "last": 926.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-12-08-AEROFLEX",
@@ -15236,9 +15236,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -752.45,
+   "gross": -818.1,
    "charges": 62.69,
-   "net": -815.14,
+   "net": -880.79,
    "marks": [
     {
      "date": "2026-12-09",
@@ -15252,18 +15252,18 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 482.75,
-     "mark": 482.75,
-     "at": "12:53",
-     "day_pnl": 242.4,
-     "total_pnl": -752.45
+     "close": 482.1,
+     "mark": 482.1,
+     "at": "12:57",
+     "day_pnl": 176.75,
+     "total_pnl": -818.1
     }
    ],
    "flag": null,
    "entry_at": "2026-12-09 09:30",
    "entry_low": 479.0,
-   "last": 482.75,
-   "last_at": "2026-12-10 12:53"
+   "last": 482.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-12-08-RUBICON",
@@ -15283,9 +15283,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -200.0,
+   "gross": -262.5,
    "charges": 62.83,
-   "net": -262.83,
+   "net": -325.33,
    "marks": [
     {
      "date": "2026-12-09",
@@ -15299,18 +15299,18 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 1977.6,
-     "mark": 1977.6,
-     "at": "12:53",
-     "day_pnl": -5.0,
-     "total_pnl": -200.0
+     "close": 1975.1,
+     "mark": 1975.1,
+     "at": "12:57",
+     "day_pnl": -67.5,
+     "total_pnl": -262.5
     }
    ],
    "flag": null,
    "entry_at": "2026-12-09 09:30",
    "entry_low": 1974.2,
-   "last": 1977.6,
-   "last_at": "2026-12-10 12:53"
+   "last": 1975.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-12-08-ATHERENERG",
@@ -15330,9 +15330,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -504.0,
+   "gross": -451.2,
    "charges": 62.07,
-   "net": -566.07,
+   "net": -513.27,
    "marks": [
     {
      "date": "2026-12-09",
@@ -15346,18 +15346,18 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 2018.8,
-     "mark": 2018.8,
-     "at": "12:53",
-     "day_pnl": 307.2,
-     "total_pnl": -504.0
+     "close": 2021.0,
+     "mark": 2021.0,
+     "at": "12:57",
+     "day_pnl": 360.0,
+     "total_pnl": -451.2
     }
    ],
    "flag": null,
    "entry_at": "2026-12-09 09:30",
    "entry_low": 1988.5,
-   "last": 2018.8,
-   "last_at": "2026-12-10 12:53"
+   "last": 2021.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "M-2026-12-08-WELCORP",
@@ -15377,9 +15377,9 @@
    "exit_date": null,
    "exit": null,
    "exit_reason": null,
-   "gross": -1558.2,
+   "gross": -1656.9,
    "charges": 63.2,
-   "net": -1621.4,
+   "net": -1720.1,
    "marks": [
     {
      "date": "2026-12-09",
@@ -15393,18 +15393,18 @@
     {
      "date": "2026-12-10",
      "session": 2,
-     "close": 2305.7,
-     "mark": 2305.7,
-     "at": "12:53",
-     "day_pnl": -1440.6,
-     "total_pnl": -1558.2
+     "close": 2301.0,
+     "mark": 2301.0,
+     "at": "12:57",
+     "day_pnl": -1539.3,
+     "total_pnl": -1656.9
     }
    ],
    "flag": null,
    "entry_at": "2026-12-09 09:30",
    "entry_low": 2364.1,
-   "last": 2305.7,
-   "last_at": "2026-12-10 12:53"
+   "last": 2301.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "I-2026-11-19-L-POLICYBZR",
@@ -18139,26 +18139,26 @@
    "entry": 1728.6,
    "qty": 28,
    "exit_date": null,
-   "exit": 1665.7,
+   "exit": 1654.4,
    "exit_reason": null,
-   "exit_time": "12:51",
-   "gross": -1761.2,
+   "exit_time": "12:56",
+   "gross": -2077.6,
    "charges": 0.0,
-   "net": -1761.2,
+   "net": -2077.6,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 1665.7,
-     "mark": 1665.7,
-     "day_pnl": -1761.2,
-     "total_pnl": -1761.2
+     "close": 1654.4,
+     "mark": 1654.4,
+     "day_pnl": -2077.6,
+     "total_pnl": -2077.6
     }
    ],
    "flag": null,
    "entry_at": "2026-12-10 09:30",
-   "last": 1665.7,
-   "last_at": "2026-12-10 12:52"
+   "last": 1654.4,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "I-2026-12-10-L-KPITTECH",
@@ -18173,26 +18173,26 @@
    "entry": 574.75,
    "qty": 86,
    "exit_date": null,
-   "exit": 571.6,
+   "exit": 574.35,
    "exit_reason": null,
-   "exit_time": "12:52",
-   "gross": -270.9,
+   "exit_time": "12:56",
+   "gross": -34.4,
    "charges": 0.0,
-   "net": -270.9,
+   "net": -34.4,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 571.6,
-     "mark": 571.6,
-     "day_pnl": -270.9,
-     "total_pnl": -270.9
+     "close": 574.35,
+     "mark": 574.35,
+     "day_pnl": -34.4,
+     "total_pnl": -34.4
     }
    ],
    "flag": null,
    "entry_at": "2026-12-10 09:30",
-   "last": 571.6,
-   "last_at": "2026-12-10 12:53"
+   "last": 574.35,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "I-2026-12-10-L-BDL",
@@ -18209,7 +18209,7 @@
    "exit_date": null,
    "exit": 1134.8,
    "exit_reason": null,
-   "exit_time": "12:51",
+   "exit_time": "12:56",
    "gross": -1226.4,
    "charges": 0.0,
    "net": -1226.4,
@@ -18226,7 +18226,7 @@
    "flag": null,
    "entry_at": "2026-12-10 09:30",
    "last": 1134.8,
-   "last_at": "2026-12-10 12:52"
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "I-2026-12-10-L-HAL",
@@ -18241,26 +18241,26 @@
    "entry": 5602.0,
    "qty": 8,
    "exit_date": null,
-   "exit": 5494.0,
+   "exit": 5491.0,
    "exit_reason": null,
-   "exit_time": "12:51",
-   "gross": -864.0,
+   "exit_time": "12:56",
+   "gross": -888.0,
    "charges": 0.0,
-   "net": -864.0,
+   "net": -888.0,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 5494.0,
-     "mark": 5494.0,
-     "day_pnl": -864.0,
-     "total_pnl": -864.0
+     "close": 5491.0,
+     "mark": 5491.0,
+     "day_pnl": -888.0,
+     "total_pnl": -888.0
     }
    ],
    "flag": null,
    "entry_at": "2026-12-10 09:30",
-   "last": 5494.0,
-   "last_at": "2026-12-10 12:52"
+   "last": 5491.0,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "I-2026-12-10-L-ZYDUSLIFE",
@@ -18275,26 +18275,26 @@
    "entry": 1247.0,
    "qty": 40,
    "exit_date": null,
-   "exit": 1240.7,
+   "exit": 1240.1,
    "exit_reason": null,
-   "exit_time": "12:52",
-   "gross": -252.0,
+   "exit_time": "12:56",
+   "gross": -276.0,
    "charges": 0.0,
-   "net": -252.0,
+   "net": -276.0,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 1240.7,
-     "mark": 1240.7,
-     "day_pnl": -252.0,
-     "total_pnl": -252.0
+     "close": 1240.1,
+     "mark": 1240.1,
+     "day_pnl": -276.0,
+     "total_pnl": -276.0
     }
    ],
    "flag": null,
    "entry_at": "2026-12-10 09:30",
-   "last": 1240.7,
-   "last_at": "2026-12-10 12:53"
+   "last": 1240.1,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "I-2026-12-10-S-SAIL",
@@ -18309,26 +18309,26 @@
    "entry": 153.97,
    "qty": 324,
    "exit_date": null,
-   "exit": 154.95,
+   "exit": 154.83,
    "exit_reason": null,
-   "exit_time": "12:51",
-   "gross": -317.52,
+   "exit_time": "12:56",
+   "gross": -278.64,
    "charges": 0.0,
-   "net": -317.52,
+   "net": -278.64,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 154.95,
-     "mark": 154.95,
-     "day_pnl": -317.52,
-     "total_pnl": -317.52
+     "close": 154.83,
+     "mark": 154.83,
+     "day_pnl": -278.64,
+     "total_pnl": -278.64
     }
    ],
    "flag": null,
    "entry_at": "2026-12-10 09:30",
-   "last": 154.95,
-   "last_at": "2026-12-10 12:52"
+   "last": 154.83,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "I-2026-12-10-S-SWIGGY",
@@ -18377,26 +18377,26 @@
    "entry": 403.55,
    "qty": 123,
    "exit_date": null,
-   "exit": 405.5,
+   "exit": 405.8,
    "exit_reason": null,
-   "exit_time": "12:52",
-   "gross": -239.85,
+   "exit_time": "12:56",
+   "gross": -276.75,
    "charges": 0.0,
-   "net": -239.85,
+   "net": -276.75,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 405.5,
-     "mark": 405.5,
-     "day_pnl": -239.85,
-     "total_pnl": -239.85
+     "close": 405.8,
+     "mark": 405.8,
+     "day_pnl": -276.75,
+     "total_pnl": -276.75
     }
    ],
    "flag": null,
    "entry_at": "2026-12-10 09:30",
-   "last": 405.5,
-   "last_at": "2026-12-10 12:53"
+   "last": 405.8,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "I-2026-12-10-S-DATAPATTNS",
@@ -18411,26 +18411,26 @@
    "entry": 4757.3,
    "qty": 10,
    "exit_date": null,
-   "exit": 4585.0,
+   "exit": 4579.7,
    "exit_reason": null,
-   "exit_time": "12:51",
-   "gross": 1723.0,
+   "exit_time": "12:56",
+   "gross": 1776.0,
    "charges": 0.0,
-   "net": 1723.0,
+   "net": 1776.0,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 4585.0,
-     "mark": 4585.0,
-     "day_pnl": 1723.0,
-     "total_pnl": 1723.0
+     "close": 4579.7,
+     "mark": 4579.7,
+     "day_pnl": 1776.0,
+     "total_pnl": 1776.0
     }
    ],
    "flag": null,
    "entry_at": "2026-12-10 09:30",
-   "last": 4585.0,
-   "last_at": "2026-12-10 12:52"
+   "last": 4579.7,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "I-2026-12-10-S-MPHASIS",
@@ -18445,26 +18445,26 @@
    "entry": 2441.6,
    "qty": 20,
    "exit_date": null,
-   "exit": 2451.3,
+   "exit": 2453.9,
    "exit_reason": null,
-   "exit_time": "12:52",
-   "gross": -194.0,
+   "exit_time": "12:56",
+   "gross": -246.0,
    "charges": 0.0,
-   "net": -194.0,
+   "net": -246.0,
    "marks": [
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 2451.3,
-     "mark": 2451.3,
-     "day_pnl": -194.0,
-     "total_pnl": -194.0
+     "close": 2453.9,
+     "mark": 2453.9,
+     "day_pnl": -246.0,
+     "total_pnl": -246.0
     }
    ],
    "flag": null,
    "entry_at": "2026-12-10 09:30",
-   "last": 2451.3,
-   "last_at": "2026-12-10 12:53"
+   "last": 2453.9,
+   "last_at": "2026-12-10 12:57"
   },
   {
    "id": "O-2026-11-20",
@@ -23601,6 +23601,18 @@
     [
      "12:52",
      137.5
+    ],
+    [
+     "12:53",
+     133.8
+    ],
+    [
+     "12:54",
+     137.05
+    ],
+    [
+     "12:55",
+     137.45
     ]
    ],
    "near": [
@@ -23631,11 +23643,11 @@
    "exit": null,
    "exit_reason": null,
    "exit_time": null,
-   "last": 137.5,
-   "last_at": "2026-12-10 12:53",
-   "gross": -487.5,
+   "last": 137.45,
+   "last_at": "2026-12-10 12:56",
+   "gross": -490.75,
    "charges": 0.0,
-   "net": -487.5,
+   "net": -490.75,
    "flag": null,
    "targets": [
     159.5,
@@ -23649,11 +23661,11 @@
     {
      "date": "2026-12-10",
      "session": 1,
-     "close": 137.5,
-     "mark": 137.5,
-     "at": "12:53",
-     "day_pnl": -487.5,
-     "total_pnl": -487.5
+     "close": 137.45,
+     "mark": 137.45,
+     "at": "12:56",
+     "day_pnl": -490.75,
+     "total_pnl": -490.75
     }
    ]
   },
@@ -38386,6 +38398,68 @@
      "at": "10:25",
      "day_pnl": 6207.5,
      "total_pnl": 6207.5
+    }
+   ]
+  },
+  {
+   "id": "OG-2026-12-10",
+   "kind": "option",
+   "index": "GODREJPROP",
+   "side": "long",
+   "symbol": "GODREJPROP 1840 PE",
+   "industry": "GODREJPROP option \u00b7 expiry 2026-12-29",
+   "signal_date": "2026-12-10",
+   "expiry": "2026-12-29",
+   "sl_price": 40.15,
+   "path": [
+    [
+     "12:56",
+     53.25
+    ]
+   ],
+   "near": [],
+   "priority": true,
+   "take": false,
+   "pick": false,
+   "pick_ok": false,
+   "or_rvol": 0.783,
+   "flow": 0.11,
+   "nifty_move": 0.187,
+   "early": false,
+   "entry_date": "2026-12-10",
+   "entry_at": "2026-12-10 12:56",
+   "entry": 62.25,
+   "qty": 325,
+   "sl": null,
+   "sl_note": "Rs 40.15",
+   "status": "open",
+   "exit_date": null,
+   "exit": null,
+   "exit_reason": null,
+   "exit_time": null,
+   "last": 53.25,
+   "last_at": "2026-12-10 12:57",
+   "gross": -2925.0,
+   "charges": 0.0,
+   "net": -2925.0,
+   "flag": null,
+   "targets": [
+    68.48,
+    74.7,
+    80.92
+   ],
+   "target_hits": [],
+   "opt_high": 62.25,
+   "opt_high_at": "12:56",
+   "marks": [
+    {
+     "date": "2026-12-10",
+     "session": 1,
+     "close": 53.25,
+     "mark": 53.25,
+     "at": "12:57",
+     "day_pnl": -2925.0,
+     "total_pnl": -2925.0
     }
    ]
   },
@@ -59854,6 +59928,22 @@
     [
      "12:52",
      19.5
+    ],
+    [
+     "12:53",
+     19.5
+    ],
+    [
+     "12:54",
+     19.5
+    ],
+    [
+     "12:55",
+     19.5
+    ],
+    [
+     "12:56",
+     19.5
     ]
    ],
    "near": [
@@ -59885,7 +59975,7 @@
    "exit_reason": null,
    "exit_time": null,
    "last": 19.5,
-   "last_at": "2026-12-10 12:53",
+   "last_at": "2026-12-10 12:57",
    "gross": 650.0,
    "charges": 0.0,
    "net": 650.0,
@@ -59910,7 +60000,7 @@
      "session": 1,
      "close": 19.5,
      "mark": 19.5,
-     "at": "12:53",
+     "at": "12:57",
      "day_pnl": 650.0,
      "total_pnl": 650.0
     }
