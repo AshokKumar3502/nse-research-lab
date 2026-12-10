@@ -383,7 +383,7 @@ def live(every_min=10, until=(15, 20)):
             except Exception as e:     # noqa: BLE001
                 log("notify %s: %s" % (doc.get("index"), e))
         try:
-            pick_alerts.update(docs, log=log)      # GET READY for a possible pick, the pick's result
+            pick_alerts.update(docs, log=log)      # the pick's entry card and its result
         except Exception as e:     # noqa: BLE001
             log("telegram pick feed: %s" % e)
         return changed

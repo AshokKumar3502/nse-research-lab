@@ -25,7 +25,15 @@ FOOT = "Paper trade, 1 lot. Not investment advice."
 NEAR = 0.001          # "get ready" when the index is within 0.1% of the range edge (NIFTY ~26 pts, SENSEX ~85 pts)
 
 
-def send(text):
+# User's choice (10 Dec 2026): Telegram carries ONLY the pick-of-the-day feed (optionlab/pick_alerts.py, pick=True).
+# Every other message (other instruments, the live board, the reel, swing/crude alerts) is muted here and reported as
+# sent, so callers neither retry nor log failures. False brings them back.
+PICK_ONLY = True
+
+
+def send(text, pick=False):
+    if PICK_ONLY and not pick:
+        return True
     tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
     if not (tok and chat):
         return False
@@ -37,8 +45,10 @@ def send(text):
         return False
 
 
-def send_video(path, caption):
+def send_video(path, caption, pick=False):
     """Send an mp4 (the daily reel) with a caption. False if it could not be sent."""
+    if PICK_ONLY and not pick:
+        return True
     tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
     if not (tok and chat) or not os.path.exists(path):
         return False
@@ -114,8 +124,10 @@ def send_reel(day, docs, log=print, force=False, note=""):
     return ok
 
 
-def send_photo(png, caption):
+def send_photo(png, caption, pick=False):
     """Send a PNG card with a short caption (multipart upload). False if it could not be sent."""
+    if PICK_ONLY and not pick:
+        return True
     tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
     if not (tok and chat):
         return False
@@ -213,8 +225,7 @@ def messages(doc, sent):
                     if doc.get("vol_ok") is False else "⛔ SKIP: 3 trades already taken today\n") + t)
                if e == "entry" else (e, t) for e, t in out]
     if doc.get("pick"):
-        out = [(e, "🎯 PICK OF THE DAY: first stock today with opening volume %.2fx normal and order flow %+.2f its way\n"
-                % (doc.get("or_rvol") or 0, doc.get("flow") or 0) + _ticks(doc) + t) if e == "entry" else (e, t) for e, t in out]
+        out = [(e, "🎯 PICK OF THE DAY\n" + _ticks(doc) + t) if e == "entry" else (e, t) for e, t in out]   # never the rule
     if doc.get("warn"):
         out = [(e, "⚠️ CAUTION: " + " · ".join(doc["warn"]) + "\n" + t) if e in ("near_high", "near_low", "entry") else (e, t) for e, t in out]
     if doc.get("priority"):
@@ -321,6 +332,8 @@ def board_rows(docs):
 
 def board(docs, log=print, force=False, every_min=10):
     """One Telegram card for all instruments, at most once every 10 minutes from 9:45 (state in state/picks)."""
+    if PICK_ONLY:
+        return False
     if not (os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID")):
         return False
     import datetime as _dt
@@ -363,6 +376,8 @@ def notify(doc, log=print, status=True, only=None, text_only=()):
     """Send what is due for today's trade document and remember it. Safe to call every cycle.
     status=False: everything except the 10-minute P&L status card. only: send just these events (the 1-minute watcher
     sends only GET READY and the entry; everything else is on the 10-minute live board). text_only: as plain text."""
+    if PICK_ONLY:
+        return 0
     if not (os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID")) or not doc or not doc.get("day"):
         return 0
     p = os.path.join(STATE, "telegram-%s-%s.json" % (doc.get("index", "NIFTY").lower(), doc["day"]))

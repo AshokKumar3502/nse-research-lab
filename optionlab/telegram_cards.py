@@ -62,7 +62,7 @@ def checks(doc, before):
         out.append("%d of 3 slots used" % used if used < 3 else "No slot left today")
     elif not before and doc.get("take") is True:
         out.append("Slot %d of 3" % min(3, (used or 0) + 1))
-    return " · ".join(out) if before else "Checks: " + " · ".join(out)
+    return " · ".join(out) if before else ("Checks: " + " · ".join(out)) if out else ""
 
 
 class Card:
