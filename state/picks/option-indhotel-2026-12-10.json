@@ -2,7 +2,7 @@
  "day": "2026-12-10",
  "index": "INDHOTEL",
  "status": "waiting",
- "updated": "09:51",
+ "updated": "10:00",
  "rule": "INDHOTEL 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.5354,
  "wide_ratio": 1.283,
@@ -10,9 +10,17 @@
  "range_high": 927.9,
  "range_low": 913.8,
  "step": 10,
- "index_last": 916.25,
- "index_last_at": "09:51",
- "near": [],
+ "index_last": 914.65,
+ "index_last_at": "10:00",
+ "near": [
+  {
+   "side": "PE",
+   "at": "09:57",
+   "price": 914.5,
+   "edge": 913.8,
+   "strike": 910
+  }
+ ],
  "poke": {},
  "warn": [],
  "slots_used": 2,
