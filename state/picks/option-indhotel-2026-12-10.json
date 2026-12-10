@@ -2,7 +2,7 @@
  "day": "2026-12-10",
  "index": "INDHOTEL",
  "status": "open",
- "updated": "11:50",
+ "updated": "12:00",
  "rule": "INDHOTEL 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.5354,
  "wide_ratio": 1.283,
@@ -10,8 +10,8 @@
  "range_high": 927.9,
  "range_low": 913.8,
  "step": 10,
- "index_last": 906.95,
- "index_last_at": "11:50",
+ "index_last": 907.0,
+ "index_last_at": "12:00",
  "near": [
   {
    "side": "PE",
@@ -46,16 +46,22 @@
  "early": false,
  "pick": false,
  "take": true,
- "last": 20.6,
- "last_at": "2026-12-10 11:50",
+ "last": 21.5,
+ "last_at": "2026-12-10 12:00",
  "targets": [
   20.74,
   22.62,
   24.51
  ],
- "target_hits": [],
- "opt_high": 20.6,
- "opt_high_at": "11:47",
+ "target_hits": [
+  {
+   "t": 1,
+   "at": "11:50",
+   "price": 20.74
+  }
+ ],
+ "opt_high": 21.5,
+ "opt_high_at": "11:57",
  "path": [
   [
    "10:28",
@@ -384,9 +390,49 @@
   [
    "11:49",
    20.6
+  ],
+  [
+   "11:50",
+   20.8
+  ],
+  [
+   "11:51",
+   20.8
+  ],
+  [
+   "11:52",
+   20.8
+  ],
+  [
+   "11:53",
+   20.8
+  ],
+  [
+   "11:54",
+   20.8
+  ],
+  [
+   "11:55",
+   21.0
+  ],
+  [
+   "11:56",
+   21.0
+  ],
+  [
+   "11:57",
+   21.5
+  ],
+  [
+   "11:58",
+   21.5
+  ],
+  [
+   "11:59",
+   21.5
   ]
  ],
- "gross": 1750.0,
+ "gross": 2650.0,
  "charges": 0.0,
- "net": 1750.0
+ "net": 2650.0
 }
