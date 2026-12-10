@@ -2,7 +2,7 @@
  "day": "2026-12-10",
  "index": "BSE",
  "status": "open",
- "updated": "09:50",
+ "updated": "09:51",
  "rule": "BSE 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.9033,
  "wide_ratio": 0.554,
@@ -40,23 +40,27 @@
  "vol_ratio": 3.27,
  "vol_ok": null,
  "take": true,
- "last": 113.45,
- "last_at": "2026-12-10 09:50",
+ "last": 114.05,
+ "last_at": "2026-12-10 09:51",
  "targets": [
   125.18,
   136.56,
   147.94
  ],
  "target_hits": [],
- "opt_high": 113.8,
- "opt_high_at": "09:49",
+ "opt_high": 115.0,
+ "opt_high_at": "09:50",
  "path": [
   [
    "09:49",
    113.45
+  ],
+  [
+   "09:50",
+   114.05
   ]
  ],
- "gross": -70.0,
+ "gross": 50.0,
  "charges": 0.0,
- "net": -70.0
+ "net": 50.0
 }
