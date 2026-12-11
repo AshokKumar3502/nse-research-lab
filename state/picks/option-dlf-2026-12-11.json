@@ -1,8 +1,8 @@
 {
  "day": "2026-12-11",
  "index": "DLF",
- "status": "open",
- "updated": "15:10",
+ "status": "closed",
+ "updated": "15:20",
  "rule": "DLF 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.3961,
  "wide_ratio": 1.074,
@@ -10,8 +10,8 @@
  "range_high": 791.05,
  "range_low": 780.1,
  "step": 10,
- "index_last": 798.3,
- "index_last_at": "15:10",
+ "index_last": 799.35,
+ "index_last_at": "15:20",
  "near": [
   {
    "side": "CE",
@@ -46,8 +46,11 @@
  "early": false,
  "pick": false,
  "take": false,
- "last": 24.25,
- "last_at": "2026-12-11 15:10",
+ "exit": 24.75,
+ "exit_at": "2026-12-11 15:15",
+ "last": 24.75,
+ "last_at": "2026-12-11 15:15",
+ "why": "15:15 exit",
  "targets": [
   23.43,
   25.56,
@@ -603,9 +606,33 @@
   [
    "15:09",
    24.25
+  ],
+  [
+   "15:10",
+   24.25
+  ],
+  [
+   "15:11",
+   25.0
+  ],
+  [
+   "15:12",
+   24.7
+  ],
+  [
+   "15:13",
+   24.75
+  ],
+  [
+   "15:14",
+   24.95
+  ],
+  [
+   "15:15",
+   24.95
   ]
  ],
- "gross": 2802.5,
- "charges": 0.0,
- "net": 2802.5
+ "gross": 3277.5,
+ "charges": 89.4,
+ "net": 3188.1
 }
