@@ -191,6 +191,10 @@ def take_rank(day, index, entry_at, priority):
 PICK_FROM = dt.date(2026, 12, 10)
 PICK_SET = ("RECLTD", "GODREJPROP", "PNB", "ABB", "DLF", "INDHOTEL")
 PICK_RVOL, PICK_FLOW = 0.75, 0.083
+# 5-MINUTE EXIT (user's choice, from 14 Dec 2026): on the 6 pick stocks, if the option's close 5 minutes after entry is
+# below the entry, sell then. 58 real trades: avg +Rs 14 -> +Rs 510, worst -15,961 -> -5,083. Small sample, chosen after
+# seeing the data: unproven.
+EARLY_FROM, EARLY_MIN = dt.date(2026, 12, 14), 5
 # info ticks only (do not change the pick; 2022-26 tests): NIFTY moved > 0.088% the trade's way from its 9:15 open to the
 # candle before entry (all trades +419 vs -99 in 2025-26, adds nothing on top of the pick), and entry before 10:00
 PICK_MKT = 0.088
@@ -419,12 +423,19 @@ def run(day=None, log=print, index="NIFTY"):
     doc["take"] = old["take"] if "take" in old else \
         doc.get("vol_ok") is not False and take_rank(day, index, doc["entry_at"], doc.get("priority")) < MAX_TAKE
     t3 = entry * (1 + T1 + 0.20)   # sell the whole lot at T3 (else the stop or 15:15)
+    early_at = ob[0] + dt.timedelta(minutes=EARLY_MIN) if index in PICK_SET and day >= EARLY_FROM else None
     for b in (idx[j:] if opt_low is None else [opt[t] for t in sorted(opt) if t >= ob[0]]):
         ob_ = at_or_after(b[0])
         if ob_ is not None and ob_[2] >= t3 and b[0].time() < EXIT:
             px, stamp = round(max(ob_[1], t3), 2), "%s %s" % (day, b[0].strftime("%H:%M"))   # a gap above fills at the open
             doc.update(status="closed", exit=px, exit_at=stamp, last=px, last_at=stamp, why="Target T3")
             break
+        if early_at is not None and b[0] >= early_at:
+            o, early_at = at_or_after(b[0]), None    # checked once, at the first minute 5 minutes after entry
+            if o is not None and o[4] < entry and b[0].time() < EXIT:
+                stamp = "%s %s" % (day, b[0].strftime("%H:%M"))
+                doc.update(status="closed", exit=o[4], exit_at=stamp, last=o[4], last_at=stamp, why="5-min exit: option below entry")
+                break
         if opt_low is None:
             hit = (side == "CE" and b[3] <= sl_level) or (side == "PE" and b[2] >= sl_level)
         else:
@@ -475,7 +486,8 @@ def neutral_why(why):
     """App-facing exit reason without the rule's details."""
     if not why:
         return why
-    return "Stop-loss" if str(why).startswith("SL") else "Time exit" if "15:15" in str(why) else str(why)
+    return "Stop-loss" if str(why).startswith("SL") else "Time exit" if "15:15" in str(why) else \
+        "5-min exit" if str(why).startswith("5-min") else str(why)
 
 
 def trades():
