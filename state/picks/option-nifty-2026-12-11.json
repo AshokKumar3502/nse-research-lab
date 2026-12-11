@@ -1,8 +1,8 @@
 {
  "day": "2026-12-11",
  "index": "NIFTY",
- "status": "waiting",
- "updated": "09:50",
+ "status": "open",
+ "updated": "09:53",
  "rule": "NIFTY 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.697,
  "wide_ratio": 1.304,
@@ -10,8 +10,8 @@
  "range_high": 25729.1,
  "range_low": 25549.9,
  "step": 50,
- "index_last": 25718.5,
- "index_last_at": "09:50",
+ "index_last": 25702.2,
+ "index_last_at": "09:53",
  "near": [
   {
    "side": "CE",
@@ -26,5 +26,41 @@
  },
  "warn": [],
  "slots_used": 0,
- "note": "Watching for a breakout until 13:00"
+ "side": "CE",
+ "strike": 25750,
+ "expiry": "2026-12-15",
+ "symbol": "NIFTY 25750 CE",
+ "lot": 65,
+ "key": "NSE_FO|52800",
+ "signal_at": "2026-12-11 09:50",
+ "entry_at": "2026-12-11 09:51",
+ "entry": 156.75,
+ "sl_index": 25549.9,
+ "sl_option": 97.5,
+ "vol_ratio": 0.88,
+ "vol_ok": false,
+ "take": false,
+ "last": 145.8,
+ "last_at": "2026-12-11 09:53",
+ "targets": [
+  172.43,
+  188.1,
+  203.78
+ ],
+ "target_hits": [],
+ "opt_high": 157.0,
+ "opt_high_at": "09:51",
+ "path": [
+  [
+   "09:51",
+   146.85
+  ],
+  [
+   "09:52",
+   145.8
+  ]
+ ],
+ "gross": -711.75,
+ "charges": 0.0,
+ "net": -711.75
 }
