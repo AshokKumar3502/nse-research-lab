@@ -186,10 +186,11 @@ def take_rank(day, index, entry_at, priority):
 # unproven). Order flow = sum(volume x (2C-H-L)/(H-L)) / volume of the stock's 1-minute candles, signed by the side.
 # 12 Dec 2026 (user's choice): volume lowered 0.938 -> 0.75 for more pick days. 2022-26 model: pick on 81% of days (was 71%),
 # +Rs 507 a trade after the Rs 245 buyer correction (was +643), total +Rs 4.86 L (was 5.37), t 3.26 (was 3.75).
-# Then flow lowered 0.083 -> 0.02 -> 0 (user's choice): pick on 93% of days, +Rs 316 a trade, total +Rs 3.49 L, t 2.22.
+# Flow was tried at 0.02 and 0, then set back to 0.083 (user's choice): the 12 Nov - 11 Dec replay gave +Rs 8,246 at 0.083
+# vs +Rs 383 at 0, and the 2022-26 backtest also favoured 0.083.
 PICK_FROM = dt.date(2026, 12, 10)
 PICK_SET = ("RECLTD", "GODREJPROP", "PNB", "ABB", "DLF", "INDHOTEL")
-PICK_RVOL, PICK_FLOW = 0.75, 0.0
+PICK_RVOL, PICK_FLOW = 0.75, 0.083
 # info ticks only (do not change the pick; 2022-26 tests): NIFTY moved > 0.088% the trade's way from its 9:15 open to the
 # candle before entry (all trades +419 vs -99 in 2025-26, adds nothing on top of the pick), and entry before 10:00
 PICK_MKT = 0.088
