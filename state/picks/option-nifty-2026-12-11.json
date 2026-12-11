@@ -1,8 +1,8 @@
 {
  "day": "2026-12-11",
  "index": "NIFTY",
- "status": "open",
- "updated": "12:35",
+ "status": "closed",
+ "updated": "12:39",
  "rule": "NIFTY 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.697,
  "wide_ratio": 1.304,
@@ -10,8 +10,8 @@
  "range_high": 25729.1,
  "range_low": 25549.9,
  "step": 50,
- "index_last": 25790.95,
- "index_last_at": "12:35",
+ "index_last": 25827.55,
+ "index_last_at": "12:38",
  "near": [
   {
    "side": "CE",
@@ -40,8 +40,11 @@
  "vol_ratio": 0.88,
  "vol_ok": false,
  "take": false,
- "last": 176.65,
- "last_at": "2026-12-11 12:35",
+ "exit": 203.78,
+ "exit_at": "2026-12-11 12:37",
+ "last": 203.78,
+ "last_at": "2026-12-11 12:37",
+ "why": "Target T3",
  "targets": [
   172.43,
   188.1,
@@ -52,10 +55,20 @@
    "t": 1,
    "at": "09:57",
    "price": 172.43
+  },
+  {
+   "t": 2,
+   "at": "12:36",
+   "price": 188.1
+  },
+  {
+   "t": 3,
+   "at": "12:37",
+   "price": 203.78
   }
  ],
- "opt_high": 184.35,
- "opt_high_at": "12:34",
+ "opt_high": 211.0,
+ "opt_high_at": "12:37",
  "path": [
   [
    "09:51",
@@ -712,9 +725,21 @@
   [
    "12:34",
    176.65
+  ],
+  [
+   "12:35",
+   174.95
+  ],
+  [
+   "12:36",
+   196.35
+  ],
+  [
+   "12:37",
+   206.6
   ]
  ],
- "gross": 1293.5,
- "charges": 0.0,
- "net": 1293.5
+ "gross": 3056.95,
+ "charges": 70.44,
+ "net": 2986.51
 }
