@@ -1,8 +1,8 @@
 {
  "day": "2026-12-11",
  "index": "SENSEX",
- "status": "open",
- "updated": "12:40",
+ "status": "closed",
+ "updated": "12:48",
  "rule": "SENSEX 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.6849,
  "wide_ratio": 1.358,
@@ -10,8 +10,8 @@
  "range_high": 83891.72,
  "range_low": 83317.45,
  "step": 100,
- "index_last": 84185.03,
- "index_last_at": "12:39",
+ "index_last": 84296.34,
+ "index_last_at": "12:48",
  "near": [
   {
    "side": "CE",
@@ -40,8 +40,11 @@
  "vol_ratio": 0.88,
  "vol_ok": false,
  "take": false,
- "last": 884.5,
- "last_at": "2026-12-11 12:40",
+ "exit": 952.9,
+ "exit_at": "2026-12-11 12:47",
+ "last": 952.9,
+ "last_at": "2026-12-11 12:47",
+ "why": "Target T3",
  "targets": [
   806.3,
   879.6,
@@ -57,10 +60,15 @@
    "t": 2,
    "at": "12:37",
    "price": 879.6
+  },
+  {
+   "t": 3,
+   "at": "12:47",
+   "price": 952.9
   }
  ],
- "opt_high": 920.3,
- "opt_high_at": "12:37",
+ "opt_high": 958.15,
+ "opt_high_at": "12:47",
  "path": [
   [
    "09:51",
@@ -737,9 +745,41 @@
   [
    "12:39",
    884.5
+  ],
+  [
+   "12:40",
+   915.55
+  ],
+  [
+   "12:41",
+   881.3
+  ],
+  [
+   "12:42",
+   873.25
+  ],
+  [
+   "12:43",
+   891.15
+  ],
+  [
+   "12:44",
+   905.1
+  ],
+  [
+   "12:45",
+   904.95
+  ],
+  [
+   "12:46",
+   946.55
+  ],
+  [
+   "12:47",
+   952.8
   ]
  ],
- "gross": 3030.0,
- "charges": 0.0,
- "net": 3030.0
+ "gross": 4398.0,
+ "charges": 80.64,
+ "net": 4317.36
 }
