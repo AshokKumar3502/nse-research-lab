@@ -1,8 +1,8 @@
 {
  "day": "2026-12-11",
  "index": "DLF",
- "status": "waiting",
- "updated": "12:50",
+ "status": "open",
+ "updated": "12:57",
  "rule": "DLF 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.3961,
  "wide_ratio": 1.074,
@@ -10,8 +10,8 @@
  "range_high": 791.05,
  "range_low": 780.1,
  "step": 10,
- "index_last": 790.65,
- "index_last_at": "12:50",
+ "index_last": 792.35,
+ "index_last_at": "12:57",
  "near": [
   {
    "side": "CE",
@@ -26,5 +26,43 @@
  },
  "warn": [],
  "slots_used": 3,
- "note": "Watching for a breakout until 13:00"
+ "side": "CE",
+ "strike": 790,
+ "expiry": "2026-12-29",
+ "symbol": "DLF 790 CE",
+ "lot": 950,
+ "key": "NSE_FO|88243",
+ "signal_at": "2026-12-11 12:55",
+ "entry_at": "2026-12-11 12:56",
+ "entry": 21.3,
+ "sl_index": 780.1,
+ "sl_option": 15.9,
+ "vol_ratio": 0.66,
+ "vol_ok": null,
+ "or_rvol": 0.623,
+ "flow": 0.061,
+ "pick_ok": false,
+ "nifty_move": 1.057,
+ "early": false,
+ "pick": false,
+ "take": false,
+ "last": 21.8,
+ "last_at": "2026-12-11 12:57",
+ "targets": [
+  23.43,
+  25.56,
+  27.69
+ ],
+ "target_hits": [],
+ "opt_high": 21.8,
+ "opt_high_at": "12:56",
+ "path": [
+  [
+   "12:56",
+   21.8
+  ]
+ ],
+ "gross": 475.0,
+ "charges": 0.0,
+ "net": 475.0
 }
