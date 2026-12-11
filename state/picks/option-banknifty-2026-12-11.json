@@ -2,7 +2,7 @@
  "day": "2026-12-11",
  "index": "BANKNIFTY",
  "status": "waiting",
- "updated": "11:11",
+ "updated": "11:20",
  "rule": "BANKNIFTY 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.8131,
  "wide_ratio": 1.392,
@@ -10,9 +10,17 @@
  "range_high": 63957.85,
  "range_low": 63439.95,
  "step": 100,
- "index_last": 63533.65,
- "index_last_at": "11:11",
- "near": [],
+ "index_last": 63516.3,
+ "index_last_at": "11:19",
+ "near": [
+  {
+   "side": "PE",
+   "at": "11:16",
+   "price": 63500.3,
+   "edge": 63439.95,
+   "strike": 63400
+  }
+ ],
  "poke": {},
  "warn": [],
  "slots_used": 3,
