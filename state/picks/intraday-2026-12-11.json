@@ -1,0 +1,164 @@
+{
+ "day": "2026-12-11",
+ "decision_time": "09:30",
+ "made_at": "09:30:58 IST",
+ "status": "PAPER ONLY: the walk-forward test has not shown an edge",
+ "model_report": {
+  "from": "2022-01-03",
+  "to": "2026-11-19",
+  "best": {
+   "strategy": "model_short_close",
+   "verdict": "NO EDGE"
+  }
+ },
+ "universe": 218,
+ "missing_keys": [],
+ "long": [
+  {
+   "symbol": "UJJIVANSFB",
+   "side": "long",
+   "score": 0.27,
+   "ref_price": 52.67,
+   "stop": 51.91,
+   "flat_by": "15:10",
+   "shares_per_lakh": 1898,
+   "exposure_per_lakh": 99968,
+   "risk_to_stop_rs_per_lakh": 1442,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "JSWENERGY",
+   "side": "long",
+   "score": 0.227,
+   "ref_price": 483.4,
+   "stop": 460.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 206,
+   "exposure_per_lakh": 99580,
+   "risk_to_stop_rs_per_lakh": 4820,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "FORCEMOT",
+   "side": "long",
+   "score": 0.135,
+   "ref_price": 24350.0,
+   "stop": 23810.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 4,
+   "exposure_per_lakh": 97400,
+   "risk_to_stop_rs_per_lakh": 2160,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "ADANIPORTS",
+   "side": "long",
+   "score": 0.115,
+   "ref_price": 1875.5,
+   "stop": 1868.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 53,
+   "exposure_per_lakh": 99402,
+   "risk_to_stop_rs_per_lakh": 398,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  },
+  {
+   "symbol": "ONGC",
+   "side": "long",
+   "score": 0.097,
+   "ref_price": 219.49,
+   "stop": 218.74,
+   "flat_by": "15:10",
+   "shares_per_lakh": 455,
+   "exposure_per_lakh": 99868,
+   "risk_to_stop_rs_per_lakh": 341,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.1823
+  }
+ ],
+ "short": [
+  {
+   "symbol": "KALYANKJIL",
+   "side": "short",
+   "score": -0.303,
+   "ref_price": 677.9,
+   "stop": 702.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 147,
+   "exposure_per_lakh": 99651,
+   "risk_to_stop_rs_per_lakh": 3543,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "CDSL",
+   "side": "short",
+   "score": -0.301,
+   "ref_price": 1374.3,
+   "stop": 1423.0,
+   "flat_by": "15:10",
+   "shares_per_lakh": 72,
+   "exposure_per_lakh": 98950,
+   "risk_to_stop_rs_per_lakh": 3506,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "ADANIGREEN",
+   "side": "short",
+   "score": -0.28,
+   "ref_price": 1157.0,
+   "stop": 1193.6,
+   "flat_by": "15:10",
+   "shares_per_lakh": 86,
+   "exposure_per_lakh": 99502,
+   "risk_to_stop_rs_per_lakh": 3148,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "INDHOTEL",
+   "side": "short",
+   "score": -0.182,
+   "ref_price": 914.95,
+   "stop": 917.35,
+   "flat_by": "15:10",
+   "shares_per_lakh": 109,
+   "exposure_per_lakh": 99730,
+   "risk_to_stop_rs_per_lakh": 262,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  },
+  {
+   "symbol": "MPHASIS",
+   "side": "short",
+   "score": -0.169,
+   "ref_price": 2422.2,
+   "stop": 2463.6,
+   "flat_by": "15:10",
+   "shares_per_lakh": 41,
+   "exposure_per_lakh": 99310,
+   "risk_to_stop_rs_per_lakh": 1697,
+   "verdict": "NO EDGE",
+   "backtest_mean_net_pct": -0.0584
+  }
+ ],
+ "blocked": {},
+ "per_capital": 100000.0,
+ "leverage": 5.0,
+ "made_late": false,
+ "leverage_effect": {
+  "long": {
+   "backtest_pct_per_day_on_exposure": -0.1823,
+   "pct_per_day_on_capital": -0.911
+  },
+  "short": {
+   "backtest_pct_per_day_on_exposure": -0.0584,
+   "pct_per_day_on_capital": -0.292
+  }
+ }
+}
