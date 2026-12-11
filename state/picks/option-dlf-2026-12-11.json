@@ -2,7 +2,7 @@
  "day": "2026-12-11",
  "index": "DLF",
  "status": "open",
- "updated": "14:10",
+ "updated": "14:20",
  "rule": "DLF 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.3961,
  "wide_ratio": 1.074,
@@ -10,8 +10,8 @@
  "range_high": 791.05,
  "range_low": 780.1,
  "step": 10,
- "index_last": 794.5,
- "index_last_at": "14:10",
+ "index_last": 796.35,
+ "index_last_at": "14:19",
  "near": [
   {
    "side": "CE",
@@ -46,16 +46,22 @@
  "early": false,
  "pick": false,
  "take": false,
- "last": 23.0,
- "last_at": "2026-12-11 14:10",
+ "last": 24.2,
+ "last_at": "2026-12-11 14:20",
  "targets": [
   23.43,
   25.56,
   27.69
  ],
- "target_hits": [],
- "opt_high": 23.25,
- "opt_high_at": "13:45",
+ "target_hits": [
+  {
+   "t": 1,
+   "at": "14:10",
+   "price": 23.43
+  }
+ ],
+ "opt_high": 24.4,
+ "opt_high_at": "14:16",
  "path": [
   [
    "12:56",
@@ -352,9 +358,49 @@
   [
    "14:09",
    23.0
+  ],
+  [
+   "14:10",
+   23.45
+  ],
+  [
+   "14:11",
+   23.8
+  ],
+  [
+   "14:12",
+   24.15
+  ],
+  [
+   "14:13",
+   24.25
+  ],
+  [
+   "14:14",
+   24.0
+  ],
+  [
+   "14:15",
+   24.1
+  ],
+  [
+   "14:16",
+   24.1
+  ],
+  [
+   "14:17",
+   24.3
+  ],
+  [
+   "14:18",
+   24.2
+  ],
+  [
+   "14:19",
+   24.2
   ]
  ],
- "gross": 1615.0,
+ "gross": 2755.0,
  "charges": 0.0,
- "net": 1615.0
+ "net": 2755.0
 }
