@@ -164,9 +164,10 @@ def buy(doc):
     c.title(doc["symbol"], _opt(doc))
     t3 = (doc.get("targets") or [doc["entry"] * 1.3])[-1]
     sl = doc.get("sl_option")
-    c.boxes([("Buy price", _px(doc["entry"]), TEXT), ("Stop-loss", _px(sl) if sl else "Range", LRED),
-             ("Target", _px(t3), LGREEN), ("Lot", "%s qty" % format(lot, ","), TEXT)], cols=2)
-    c.row("Capital %s  ·  max loss at stop %s" % (_rs(doc["entry"] * lot), _rs((sl - doc["entry"]) * lot, True) if sl else "—"), TEXT, 30, True)
+    c.boxes([("Buy price", _px(doc["entry"]), TEXT), ("Lot", "%s qty" % format(lot, ","), TEXT),
+             ("Stop-loss · option", _px(sl) if sl else "Range", LRED), ("Target · option (+%.0f%%)" % _pct(doc["entry"], t3), _px(t3), LGREEN)], cols=2)
+    c.row("Loss at stop %s  ·  profit at target %s" % (_rs((sl - doc["entry"]) * lot, True) if sl else "—", _rs((t3 - doc["entry"]) * lot, True)), TEXT, 30, True)
+    c.row("Capital %s  ·  sell when the OPTION hits stop or target" % _rs(doc["entry"] * lot), MUTED, 28)
     c.banner("5-MIN CHECK at %s" % check_time(doc), "Stays open only if the option is above %s · otherwise closed at once" % _px(doc["entry"]),
              LAMBER, (66, 46, 12))
     return c.png()
