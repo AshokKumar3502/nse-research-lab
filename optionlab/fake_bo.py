@@ -188,3 +188,45 @@ def history():
         with open(f, encoding="utf-8") as fh:
             out.append(json.load(fh))
     return sorted(out, key=lambda d: (d["day"], d["index"]), reverse=True)
+
+
+def _rs(x):
+    return ("+" if x > 0 else "−" if x < 0 else "") + "Rs " + format(abs(int(round(x))), ",")
+
+
+def messages(day, index, t):
+    """Telegram texts for one trade: (entry, exit or None)."""
+    sd = "resistance" if t["side"] == "PE" else "support"
+    entry = ("🔁 FAKE BREAKOUT · %s · BUY %s\n%s\n"
+             "Level %s (%s) hit %d times, broke %s by %.2f%% and closed back inside on the %s 5-min candle.\n"
+             "Entry %s: option Rs %s (index %s)\n"
+             "Stop: index %s %s · Target 2R: index %s · else exit 15:15\n"
+             "Lot %d · expiry %s\nUnproven paper trial. Not investment advice."
+             % (index, t["side"], t["symbol"], format(t["level"], ",.2f"), sd, t["touches"],
+                "above" if t["side"] == "PE" else "below", t["run_pct"], t["signal_at"], t["entry_at"], t["entry"],
+                format(t["index_entry"], ",.2f"), "above" if t["side"] == "PE" else "below", format(t["stop"], ",.2f"),
+                format(t["target"], ",.2f"), t["lot"], t["expiry"]))
+    if t.get("status") != "closed":
+        return entry, None
+    why = {"stop": "Stop-loss (index back past the fake-break extreme)", "2R target": "Target 2R reached", "15:15": "Time exit 15:15"}[t["why"]]
+    ex = ("%s FAKE BREAKOUT CLOSED · %s\n%s · %s\nBought %s at Rs %s → sold %s at Rs %s\n"
+          "Net %s for 1 lot (charges Rs %s)\nUnproven paper trial. Not investment advice."
+          % ("✅" if t["net"] > 0 else "❌", index, t["symbol"], why, t["entry_at"], t["entry"], t["exit_at"], t["exit"],
+             _rs(t["net"]), t["charges"]))
+    return entry, ex
+
+
+if __name__ == "__main__":
+    import sys
+    if "--sample" in sys.argv:          # a real past trade (SENSEX 9 Dec 2026, real option prices), marked SAMPLE
+        from optionlab.telegram_alerts import send
+        t = {"side": "PE", "level": 84743.38, "touches": 3, "run_pct": 0.215, "signal_at": "09:55", "entry_at": "10:00",
+             "index_entry": 84719.94, "stop": 84951.17, "target": 84257.48, "symbol": "SENSEX 84700 PE", "expiry": "2026-12-17",
+             "lot": 20, "entry": 665.35, "status": "closed", "exit_at": "13:45", "exit": 821.85, "why": "2R target",
+             "charges": 76.33, "net": 3054}
+        en, ex = messages("2026-12-09", "SENSEX", t)
+        ok = [send("SAMPLE: how the FAKE BREAKOUT alerts would look (NIFTY & SENSEX, paper trial from 14 Dec). "
+                   "This is a real past trade: SENSEX, Wed 9 Dec 2026, real option prices.", pick=True),
+              send(en, pick=True), send(ex, pick=True)]
+        print("sent %d of 3" % sum(ok))
+        sys.exit(0 if all(ok) else 1)
