@@ -688,9 +688,8 @@ async function loadCrude() {
 document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => show(b.dataset.v));
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 // ---------- side menu: every recommendation type (jumps to its Dashboard section) and every page
-const MREC = [["board", "Options · live board", "NIFTY, BANKNIFTY, SENSEX, stocks"], ["recent", "Options · recent trades", ""], ["intraday", "Intraday stocks", "buy 9:30, out by 15:10"],
-  ["swing", "Swing stocks", "hold 10 sessions"], ["momentum", "12-1 momentum", "hold 20 sessions"], ["optbuy", "Option buying", "NIFTY, BANKNIFTY & SENSEX, 2-4 days"], ["oneaday", "One stock a day", "hold 5 sessions"],
-  ["results5", "Results jump · 5 days", ""], ["results", "Results jump · 10 days", ""], ["daily", "P&L by strategy", ""]];
+const MREC = [["pickday", "Pick of the day", "8 stocks · ATM option, 1 lot"], ["fakebo", "Fake breakout", "NIFTY & SENSEX options"],
+  ["board", "Live board", "NIFTY, SENSEX, BANKNIFTY, 8 stocks"], ["recent", "Recent option trades", ""]];
 $("#mbody").innerHTML = `<div class="mgrp"><h3>Recommendations</h3>${MREC.map(([k, l, s]) => `<button type="button" data-mgo="${k}"><span>${l}</span><small>${s}</small></button>`).join("")}</div>
   <div class="mgrp"><h3>Pages</h3>${views.map(([k, l]) => `<button type="button" data-mpage="${k}"><span>${l}</span></button>`).join("")}</div>`;
 $("#menubtn").onclick = () => $("#menu").showModal();
@@ -799,7 +798,7 @@ let BT = null, BTI = "NIFTY";
 const BTS = {};
 const BTF = {month: "all", kind: "all", limit: PG};
 const IXN = {NIFTY: "NIFTY", SENSEX: "SENSEX", BANKNIFTY: "BANKNIFTY", RECLTD: "REC Ltd", GODREJPROP: "Godrej Prop", INDHOTEL: "Indian Hotels", JINDALSTEL: "Jindal Steel", BSE: "BSE Ltd", ADANIENT: "Adani Ent", DIXON: "Dixon", PNB: "PNB", LAURUSLABS: "Laurus Labs", BAJFINANCE: "Bajaj Finance", RBLBANK: "RBL Bank", DLF: "DLF", ABB: "ABB", POLYCAB: "Polycab", RJUMP5: "Results jump 5d"};
-const ALLIX = ["NIFTY", "SENSEX", "BANKNIFTY", "BSE", "RECLTD", "GODREJPROP", "PNB", "ABB", "DLF", "INDHOTEL"];
+const ALLIX = ["NIFTY", "SENSEX", "BANKNIFTY", "BSE", "LAURUSLABS", "PNB", "ADANIENT", "GODREJPROP", "ABB", "RECLTD", "DIXON"];
 const ixSeg = () => `<div class="tools"><button type="button" class="ixpick" data-ixpick aria-haspopup="dialog" style="--ix:${IXC[BTI] || "var(--brand)"}">
   <span class="ixd" style="--ix:${IXC[BTI] || "var(--brand)"}"></span><span>${esc(IXN[BTI] || BTI)}</span><span class="chev2" aria-hidden="true">▾</span></button>
   <span class="muted" style="font-size:12.5px">${ALLIX.length} instruments · tap to switch</span></div>`;
@@ -808,9 +807,7 @@ function openPicker() {
     <div class="tdnav"><button class="x" type="button" aria-label="Close" data-close>×</button></div></div>
     <div class="tdb"><div class="ixgrid">${ALLIX.map(i => `<button type="button" class="ixchip${BTI === i ? " on" : ""}" data-bpick="${i}" style="--ix:${IXC[i]}" aria-pressed="${BTI === i}">
       <span class="ixd" style="--ix:${IXC[i]}"></span><span>${esc(IXN[i])}</span></button>`).join("")}</div>
-      <div style="font-size:12.5px;color:var(--muted);margin:14px 0 8px">Swing stocks (Backtest only)</div>
-      <div class="ixgrid"><button type="button" class="ixchip${BTI === "RJUMP5" ? " on" : ""}" data-bpick="RJUMP5" style="--ix:var(--brand)" aria-pressed="${BTI === "RJUMP5"}">
-      <span class="ixd" style="--ix:var(--brand)"></span><span>Results jump 5d</span></button></div></div>`;
+</div>`;
   const dlg = $("#tradedlg"); if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
 }
 document.addEventListener("click", e => {
@@ -1481,7 +1478,7 @@ function weekdayTable() {
 }
 
 // ---------- COMPARE: all backtests side by side (same files as the Backtest tab)
-const CMP = [["NIFTY", "#818cf8"], ["SENSEX", "#22d3ee"], ["BANKNIFTY", "#a3e635"], ["BSE", "#f472b6"], ["RECLTD", "#fb923c"], ["GODREJPROP", "#c084fc"], ["PNB", "#f97316"], ["ABB", "#94a3b8"], ["DLF", "#fde047"], ["INDHOTEL", "#38bdf8"]];
+const CMP = ALLIX.map(i => [i, IXC[i]]);
 async function loadCompare() {
   const box = $("#v-compare");
   box.innerHTML = `<h2>Compare<span class="sub">All backtests side by side</span></h2><div class="empty" role="status">Loading the backtests…</div>`;
@@ -1617,97 +1614,6 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
   const secs = [];
   const sec = (id, title, sub, count, body) => secs.push({id, title, sub, count, body});
   const why = (lead, text) => `<details class="why banner warn"><summary><b>${lead}</b> <span class="muted">Why?</span></summary><p style="margin:6px 0 0">${text}</p></details>`;
-  const swingCard = p => {
-    p = {...p, sl_frac: D.swing_session === "2026-12-07" ? 0.2 : null, brk: D.swing_session >= "2026-12-08"};   // stop rule by pick date (papertrade.book)
-    const rule = p.sl_frac ? " · stop-loss " + (p.sl_frac * 100) + "% below the 9:30 buy price"
-      : p.brk ? " · stop-loss: if a day closes below the 20-day low" + (p.sl != null ? " (" + inr(p.sl) + ")" : "") + ", it sells at the next 9:15 open" : "";
-    const val = p.status === "open" ? p.gross : p.net;
-    const st = p.status === "pending" ? `<span class="pill p-info">Buy 9:30</span>` : p.status === "open" ? `<span class="pill p-warn">Day ${p.day}/10</span>` : `<span class="pill ${p.net >= 0 ? "p-up" : "p-dn"}">Closed</span>`;
-    const res = p.status === "pending" ? "" : `<div class="row" style="margin-top:10px"><span class="muted" style="font-size:12.5px">${p.status === "open" ? "P&L now" : "Net P&L"}</span><span><span class="pnl ${cl(val)}">${sgn(val)}</span> <span class="${cl(val)}" style="font-size:12.5px">${pct(val, p.entry * (p.qty_held ?? p.qty))}</span></span></div>`;
-    return `<div class="card pick ${p.status !== "pending" ? (val >= 0 ? "win" : "loss") : ""}">
-      <div class="row"><div><span class="rank">#${p.rank}</span> <span class="sym">${esc(p.symbol)}</span>${p.star ? ` <span class="pill p-gold" title="Top 3 (paper test, unproven): most distribution days + best past results when the model picked this stock">★ Top 3</span>` : ""}<div class="ind">${esc(p.industry || "")}</div></div>${st}</div>
-      ${p.status === "pending"
-        ? `<div class="kv"><div>Last close<b>${inr(p.close)}</b></div><div>Stop-loss<b class="${p.sl != null || p.sl_frac ? "dn" : "muted"}">${p.sl != null ? inr(p.sl) : p.sl_frac ? "≈" + inr(p.close * (1 - p.sl_frac)) : "none"}</b></div><div>Qty / ₹50k<b>${p.qty}</b></div></div>
-           <div class="ind" style="margin-top:8px">Buy at 9:30 on the next trading day</div>
-           <div class="ind" style="margin-top:6px">Target: none · exit: sells at the 10th session's close${rule}</div>`
-        : `<div class="kv"><div>Entry${p.entry_at ? " · " + esc(when(p.entry_at)) : ""}<b>${inr(p.entry)}</b></div><div>${p.status === "closed" ? "Exit" : "Now"}${p.last_at ? " · " + esc(tm(p.last_at)) : ""}<b>${inr(p.last ?? (p.status === "closed" ? p.exit : null))}</b></div><div>Stop-loss<b class="${p.sl != null ? "dn" : "muted"}">${p.sl != null ? inr(p.sl) : "none"}</b></div></div>
-           <div class="ind" style="margin-top:6px">${p.qty_held ?? p.qty} shares${p.why ? " · " + esc(p.why) : ""}</div>
-           <div class="ind" style="margin-top:6px">Target: none · exit: sells at the 10th session's close${rule}</div>`}${res}</div>`;
-  };
-  sec("swing", "Swing picks", `Picked after the close of ${fdl(D.swing_session)} · bought at 9:30 next day · hold 10 sessions · stop-loss: a close below the 20-day low sells at the next open · no target: sells at the 10th session's close · ₹50,000 each`, sw.length,
-    why("Why this stop-loss and no target?", "From the 8 Dec 2026 picks the stop is a support break: the 20-day low (lowest price of the 20 sessions before the pick). Only a CLOSE below it counts, so an intraday dip that recovers does not sell; the trade then sells at the next 9:15 open. In the 2019–2026 test (13,114 trades) it made +₹48.9 lakh with the smallest drawdown of 10 stop rules (−₹8.9 lakh; no stop −₹9.6 lakh, 20% stop −₹10.3 lakh) and far fewer losses over ₹10,000 than the 20% stop (140 vs 454); 13.6% of trades hit it, typically 13% below the buy price. A sharp gap-down can still sell well below the level. The 7 Dec picks keep their 20% stop; earlier picks have none. No target: a fixed target cut the big winners in testing.")
-    + (sw.length ? `<div class="grid">` + sw.map(swingCard).join("") + `</div>` : `<div class="empty">No swing picks today. ${esc(D.swing_status || "")}</div>`)
-    + (() => {
-      const ds = swDates();
-      if (!ds.length) return "";
-      const started = ds.find(d => (D.trades || []).some(t => t.kind === "swing" && t.signal_date === d && t.status !== "pending"));
-      if (!ds.includes(SWSEL)) SWSEL = started || ds[0];
-      const lab = d => {
-        const ts = (D.trades || []).filter(t => t.kind === "swing" && t.signal_date === d);
-        const k = Math.max(0, ...ts.map(t => (t.marks || []).length));
-        return ts.every(t => t.status === "closed") ? "done" : k ? "day " + k : "new";
-      };
-      return `<h3 style="margin:18px 0 8px">Every pick date <span class="muted" style="font-weight:400;font-size:13px">· tap a date to see its 10 stocks day by day</span></h3>
-        <div class="seg" role="group" aria-label="Pick date">${ds.map(d => `<button type="button" data-swd="${d}" aria-pressed="${d === SWSEL}">${esc(fd(d))}<span class="n">${lab(d)}</span></button>`).join("")}</div>
-        <div id="swbatch" style="margin-top:10px">${swBatch(SWSEL)}</div>`;
-    })());
-  if (it) {
-    const lo = (it.effect || {}).long || {};
-    const side = s => {
-      const rows = it.rows.filter(x => x.side === s);
-      const tot = rows.reduce((a, x) => a + ((x.status === "closed" ? x.net : x.gross) || 0), 0);
-      return `<div class="list"><h3><span><span class="pill ${s === "long" ? "p-up" : "p-dn"}">${s === "long" ? "Buy" : "Sell"}</span> ${s === "long" ? "Long" : "Short"} picks</span>
-        <span class="${cl(tot)} num">${rows.some(x => x.status !== "pending") ? sgn(tot) : ""}</span></h3>` + (rows.length ? rows.map(x => `
-        <div class="li"><div><span class="s">${esc(x.symbol)}</span>
-          <div class="d">Entry ${esc(tm(x.entry_at) || "9:30")} ${inr(x.entry ?? x.ref)} → ${x.status === "closed" ? "exit" : "now"} ${esc(tm(x.last_at) || x.time || "")} ${inr(x.last ?? x.exit)}</div>
-          <div class="d">SL ${x.sl == null ? "5% from the buy price" : inr(x.sl)}${x.qty ? " · " + x.qty + " sh" : ""}${x.why ? " · " + esc(x.why.startsWith("SL") ? "SL hit" : "squared off") : ""}</div></div>
-        <div class="r ${cl(x.status === "closed" ? x.net : x.gross)}">${x.status === "pending" ? "waiting" : sgn(x.status === "closed" ? x.net : x.gross)}
-          <div class="d" style="font-weight:600">${x.status === "open" ? "open" : x.status === "closed" ? "closed" : ""}</div></div></div>`).join("") : `<div class="li"><div class="d">${esc((it.blocked || {})[s] || "No picks")}</div></div>`) + `</div>`;
-    };
-    sec("intraday", "Intraday", `${fdl(it.day)} · picked and bought at 9:30 · ${it.day >= "2026-12-09" ? "stop-loss 5% from the buy price (long below, short above) · " : ""}square off by 15:10 · ₹50,000 each${it.made_late ? " · picked after the close from the 9:15–9:30 candles (the morning run missed it)" : ""}`, (it.rows || []).length,
-      why("Paper only — no proven edge.", `In the 2022–2026 test the long picks averaged ${lo.backtest_pct_per_day_on_exposure ?? "–"}% a day after charges; at ${it.leverage}x leverage that is about ${lo.pct_per_day_on_capital ?? "–"}% of capital a day. Leverage multiplies losses as well as gains.`)
-      + `<div class="cols">${side("long")}${side("short")}</div>`);
-  }
-  const multi = (kind, label) => {
-    const ts = (D.trades || []).filter(t => t.kind === kind && t.status !== "closed").sort((a, b) => b.signal_date.localeCompare(a.signal_date) || (b.gross || 0) - (a.gross || 0));
-    return [ts.length, ts.length ? `<div class="list">` + ts.map(t => {
-      const m = (t.marks || []).slice(-1)[0] || {}, v = t.status === "open" ? t.gross : 0;
-      const det = t.status === "pending" ? label + esc(fdl(t.signal_date)) + " · buy at 9:30 next session"
-        : "In " + esc(when(t.entry_at || t.entry_date)) + " " + inr(t.entry) + " → now " + inr(t.last) + " · day " + (m.session || 1) + " of " + t.hold + " · " + t.qty + " sh" + (t.sl != null ? " · SL " + inr(t.sl) : "");
-      return `<div class="li"><div><b>${esc(t.symbol)}</b><div class="d">${det}</div></div><span class="r ${cl(v)}">${t.status === "pending" ? `<span class="pill p-info">pending</span>` : sgn(v)}</span></div>`;
-    }).join("") + `</div>` : null];
-  };
-  const [nr, rb] = multi("results", "Results day ");
-  sec("results", "Results jump", "results-day jump of 4%+ on 2x volume · buy 9:30 next day · hold 10 sessions · no stop-loss · ₹50,000 each · paper test", nr,
-    why("Promising, not proven.", "On 2017–2026 data it averaged +0.81% a trade after charges and beat random picks, but its t of 2.09 is below the 2.89 bar, and a few big winners made all the profit. This paper trade on real prices is the test.")
-    + (rb || `<div class="empty">No open results-jump trades. The rule fires in results season, about 75 times a year.</div>`));
-  const [n5, b5] = multi("results5", "Results day ");
-  sec("results5", "Results jump · 5 days", "the same results-day picks · buy 9:30 next day · sell after 5 sessions · stocks up to ₹1,000 · stop-loss 7% below the buy price · ₹50,000 each · paper test", n5,
-    why("Promising, not proven.", "2017–2026 backtest with the ₹1,000 limit and 7% stop: 509 trades, +₹1,47,223 (+₹289 a trade), 47% won, 7 of 10 years positive, but 2025 lost ₹24,368 and its t of 1.80 is below the 3.10 bar. This paper trade on real prices is the test.")
-    + (b5 || `<div class="empty">No open 5-day results-jump trades. The rule fires in results season.</div>`));
-  const [nd, db] = multi("oneaday", "Picked ");
-  sec("oneaday", "One stock a day · 5 days", "the 5-day ranker's top stock up to ₹1,000 · buy 9:30 next day · sell after 5 sessions · stop-loss 7% below the buy price · ₹50,000 each · paper test", nd,
-    why("Unproven.", "2019–2026 backtest: 1,951 trades, +₹2.25 lakh (+₹115 a trade), 44% won, worst fall −₹1.5 lakh, and 2023, 2025 and 2026 lost money. A random stock a day lost about ₹4.3 lakh, so the pick beats random, but it is barely profitable. Up to 5 trades are open at once (₹2.5 lakh). This paper trade on real prices is the test.")
-    + (db || `<div class="empty">No one-a-day trades yet. A new pick comes every evening.</div>`));
-  const [nm, mb] = multi("momentum", "Picked ");
-  sec("momentum", "12-1 momentum", "10 strongest 12-month gainers (skipping the last month) · rebalanced every 20 sessions · buy 9:30 · no stop-loss · ₹50,000 each · paper test", nm,
-    why("Promising, not proven.", "2017–2026: +22% a year vs NIFTY +12%, but it fell up to 45% from a peak (NIFTY 30%) and lost 25% in 2018 and 16% in 2022. A few big winners made the profit. This paper trade on real prices is the test.")
-    + (mb || `<div class="empty">No open momentum trades yet. New picks come every 20 sessions.</div>`));
-  // option buying (NIFTY squeeze straddle, BANKNIFTY breakout): fills at NSE's daily closes, 1 lot each
-  const ob = (D.trades || []).filter(t => t.kind === "optbuy").sort((a, b) => b.signal_date.localeCompare(a.signal_date));
-  const obOpen = ob.filter(t => t.status !== "closed"), obDone = ob.filter(t => t.status === "closed");
-  const obRow = t => {
-    const m = (t.marks || []).slice(-1)[0] || {}, v = t.status === "closed" ? t.net : t.gross;
-    const det = esc(t.title || "") + " · bought " + esc(fd(t.signal_date)) + " close " + inr(t.entry) + (t.status === "closed"
-      ? " → sold " + esc(fd(t.exit_date)) + " " + inr(t.exit) + " · " + esc(t.exit_reason || "")
-      : " → now " + inr(t.last) + " · day " + (m.session || 0) + " of " + t.hold) + " · 1 lot (" + t.qty + ") · expiry " + esc(fd(t.expiry));
-    return `<div class="li"><div><b>${esc(t.symbol)}</b><div class="d">${det}${t.why ? "<br>" + esc(t.why) : ""}</div></div><span class="r ${cl(v)}">${sgn(v)}${t.status === "open" ? ` <span class="pill p-warn">open</span>` : ""}</span></div>`;
-  };
-  const obTot = obDone.reduce((a, t) => a + t.net, 0);
-  sec("optbuy", "Option buying", "NIFTY squeeze straddle (hold 4 sessions) · BANKNIFTY breakout CE/PE (hold 2) · SENSEX squeeze straddle, looser (hold 4) · all only when IV is cheap · bought and sold at NSE's daily closes · 1 lot each · paper test", obOpen.length,
-    why("Unproven.", "Timed with Black–Scholes implied volatility. 2019–2026 on real NSE prices: NIFTY squeeze straddle +₹1,757 a lot (65) over 80 trades, t 1.4; BANKNIFTY breakout +₹1,182 a lot (30) over 132 trades, t 2.3 against a random call or put; SENSEX looser squeeze (Aug 2024–Nov 2026 only, BSE prices) +₹3,005 a lot (20) over 39 trades, t 1.1, more than half of it from the last 6 months. Most trades lose; a few big moves make the profit. Blind option buying lost about ₹1,000 a trade. Rules: NIFTY: 5-day volatility at most 0.6× the 20-day and IV in the lower half of its past year → buy the ATM call and put of next week's expiry at the close, sell 4 sessions later. BANKNIFTY: a close above the 20-day high (below the 20-day low) with IV in the lower half → buy the ATM call (put), sell 2 sessions later. SENSEX: like NIFTY but 5-day volatility at most 0.7× the 20-day and IV in the lower 70%, nearest expiry 6–13 days away.")
-    + (obOpen.length ? `<div class="list">` + obOpen.map(obRow).join("") + `</div>` : `<div class="empty">No open option-buying trade. Signals are checked every evening after NSE's closing prices.</div>`)
-    + (obDone.length ? `<p class="sumline">Closed: ${obDone.length} trade${obDone.length === 1 ? "" : "s"} · ${obDone.filter(t => t.net > 0).length} won · <b class="${cl(obTot)}">${sgn(obTot)}</b> after charges</p><div class="list">` + obDone.slice(0, 10).map(obRow).join("") + `</div>` : ""));
   const keep = [];
   const recent = (D.trades || []).filter(t => t.kind === "option").sort((a, b) => b.signal_date.localeCompare(a.signal_date)).slice(0, 15);
   keep.push({id: "recent", title: "Recent trades", sub: "Last 15 paper trades on real option prices · 1 lot each, after charges · tap one to open it", count: recent.length,
@@ -1717,14 +1623,7 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
         <div class="d">In ${esc(tm(t.entry_at))} ${inr(t.entry)} → ${t.status === "closed" ? "out" : "now"} ${esc(tm(t.last_at))} ${inr(t.last)}${t.exit_reason ? " · " + esc(t.exit_reason) : ""}</div></div>
         <span class="r ${cl(v)}">${sgn(v)}${t.status === "open" ? ` <span class="pill p-warn">open</span>` : ""}</span></div>`;
     }).join("") + `</div>` : `<div class="empty">No option trades yet.</div>`});
-  // the stock paper tests stay on Today next to the options (pending = buy at 9:30, open = day x of n)
-  // every strategy's P&L for the last 10 sessions, from the paper book's daily rows (D.daily)
-  const DK = [["swing", "Swing 10d"], ["momentum", "12-1 momentum"], ["optbuy", "Option buying"], ["oneaday", "One a day 5d"], ["results5", "Results jump 5d"], ["results", "Results jump 10d"], ["intraday", "Intraday"], ["option", "Options"], ["charges", "Charges"]];
-  const dl = (D.daily || []).slice(-10).reverse();
-  if (dl.length) keep.unshift({id: "daily", title: "P&L by strategy", sub: "Every paper strategy, each session · stocks ₹50,000 a trade, options 1 lot · after charges · running total from the first paper day", count: dl.length,
-    body: `<div class="list" style="overflow-x:auto"><table><caption class="sr">Daily P&L by strategy</caption><thead><tr><th scope="col">Day</th>${DK.map(([, l]) => `<th scope="col" class="r">${l}</th>`).join("")}<th scope="col" class="r">Net</th><th scope="col" class="r">Running total</th></tr></thead><tbody>${
-      dl.map(r => `<tr><td class="nw">${fd(r.date)}</td>${DK.map(([k]) => { const v = k === "charges" ? -(r[k] || 0) : (r[k] || 0); return `<td class="r ${cl(v)}">${v ? sgn(v) : "–"}</td>`; }).join("")}<td class="r ${cl(r.net)}"><b>${sgn(r.net)}</b></td><td class="r ${cl(r.cumulative)}">${sgn(r.cumulative)}</td></tr>`).join("")}</tbody></table></div>`});
-  secs.splice(0, secs.length, ...keep,...["swing", "momentum", "optbuy", "oneaday", "results5", "results", "intraday"].map(id => secs.find(s => s.id === id)).filter(Boolean));
+  secs.push(...keep);
   h += `<nav class="jump" aria-label="Jump to a strategy">` + secs.map(s => `<button type="button" data-jump="${s.id}">${s.title} <span class="n">${s.count}</span></button>`).join("") + `</nav>`;
   h += secs.map(s => {
     const open = !COLLAPSED.has(s.id);
@@ -1753,10 +1652,10 @@ ODAILY = (() => {
     ["Latest day", last ? sgn(last.net) : "–", last ? cl(last.net) : "", last ? fdl(last.date) : "no trades yet"],
     ["Trades", T.filter(t => t.status !== "pending").length + "", "", closed.length ? "avg " + sgn(closed.reduce((a, t) => a + t.net, 0) / closed.length) + " a trade" : "none closed yet"],
     ["Win rate", closed.length ? Math.round(wins.length / closed.length * 100) + "%" : "–", "", closed.length + " closed trades"]];
-  let h = `<h2>Option paper trading<span class="sub">NIFTY, SENSEX, BANKNIFTY and 3 F&O stocks · 1 lot each a day on real option prices, after charges</span></h2><div class="kpis">` +
+  let h = `<h2>Option paper trading<span class="sub">NIFTY, SENSEX, BANKNIFTY and 8 F&O stocks · 1 lot each a day on real option prices, after charges</span></h2><div class="kpis">` +
     k.map(([l, v, c, s]) => `<div class="card kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div><div class="s">${esc(s)}</div></div>`).join("") + `</div>`;
   h += `<h2>By index<span class="sub">Closed trades plus any open one</span></h2><div class="list"><table><caption class="sr">P&L by index</caption><thead><tr><th scope="col">Index</th><th scope="col" class="r">Trades</th><th scope="col" class="r">Won</th><th scope="col" class="r">Net</th></tr></thead><tbody>${
-    ["NIFTY", "SENSEX", "BANKNIFTY", "BSE", "RECLTD", "GODREJPROP", "PNB", "ABB", "DLF", "INDHOTEL"].map(ix => { const ts = T.filter(t => ixOf(t) === ix && t.status !== "pending"), c = ts.filter(t => t.status === "closed"),
+    ALLIX.map(ix => { const ts = T.filter(t => ixOf(t) === ix && t.status !== "pending"), c = ts.filter(t => t.status === "closed"),
       n = ts.reduce((a, t) => a + (t.status === "closed" ? t.net : (t.gross || 0)), 0);
       return `<tr data-ix="${ix}" style="cursor:pointer"><td>${ixDot(ix)}${IXT[ix] || ix}</td><td class="r">${ts.length}</td><td class="r">${c.length ? Math.round(c.filter(t => t.net > 0).length / c.length * 100) + "%" : "–"}</td><td class="r ${cl(n)}"><b>${ts.length ? sgn(n) : "–"}</b></td></tr>`; }).join("")}</tbody></table></div>`;
   if (!MULTI.length) {
@@ -1881,7 +1780,7 @@ ODAILY = (() => {
   const closed = T.filter(t => t.status === "closed");
   const grp = (name, f) => { const ts = closed.filter(f), w = ts.filter(t => t.net > 0).length, tot = ts.reduce((a, t) => a + t.net, 0);
     return [name, ts.length, ts.length ? Math.round(w / ts.length * 100) + "%" : "–", ts.length ? sgn(tot / ts.length) : "–", tot, ts.length]; };
-  const g = [grp("NIFTY", t => ixOf(t) === "NIFTY"), grp("SENSEX", t => ixOf(t) === "SENSEX"), grp("BANKNIFTY", t => ixOf(t) === "BANKNIFTY"), grp("BSE Ltd", t => ixOf(t) === "BSE"), grp("REC Ltd", t => ixOf(t) === "RECLTD"), grp("Godrej Prop", t => ixOf(t) === "GODREJPROP"), grp("PNB", t => ixOf(t) === "PNB"), grp("ABB", t => ixOf(t) === "ABB"), grp("DLF", t => ixOf(t) === "DLF"), grp("Indian Hotels", t => ixOf(t) === "INDHOTEL"), grp("Calls (CE)", t => / CE$/.test(t.symbol)),
+  const g = [grp("NIFTY", t => ixOf(t) === "NIFTY"), grp("SENSEX", t => ixOf(t) === "SENSEX"), grp("BANKNIFTY", t => ixOf(t) === "BANKNIFTY"), ...ALLIX.slice(3).map(i => grp(IXN[i], t => ixOf(t) === i)), grp("Calls (CE)", t => / CE$/.test(t.symbol)),
     grp("Puts (PE)", t => / PE$/.test(t.symbol)), grp("All option trades", t => true)];
   h += `<h2>NIFTY vs SENSEX · calls vs puts</h2><div class="list"><table><thead><tr><th>Strategy</th><th class="r">Trades</th><th class="r">Won</th><th class="r">Avg</th><th class="r">Total</th></tr></thead><tbody>${
     g.map(r => `<tr><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td><td class="r">${r[3]}</td><td class="r ${cl(r[4])}"><b>${r[5] ? sgn(r[4]) : "–"}</b></td></tr>`).join("")}</tbody></table></div>`;
