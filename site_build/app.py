@@ -574,6 +574,7 @@ select.sel,.btd,.tdkv div,.kv div,.calm{border-radius:4px!important}.calg span{b
 .pc .lad em{position:absolute;top:14px;width:3px;height:24px;font-style:normal}.pc .lad u{position:absolute;top:40px;font-size:11px;text-decoration:none;white-space:nowrap;transform:translateX(-50%);font-weight:700}
 .pc .lad s{position:absolute;top:17px;width:18px;height:18px;border-radius:50%;border:3px solid #0f172a;transform:translateX(-50%);text-decoration:none}
 .pc .lad .nw{top:-2px;font-size:12px}
+.pclv{font-weight:700;font-size:13px;letter-spacing:.04em;margin:10px 0 -2px;color:var(--muted,#64748b)}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="bar">
@@ -1209,19 +1210,25 @@ function pladder(stop, entry, now, target) {
 }
 function pickCards(ops, lastDay) {
   if (!lastDay) return "";
-  const t = ops.find(x => x.pick && x.signal_date === lastDay);
-  const head = `<h2 id="pickday" style="margin-top:14px">Pick of the day<span class="sub">${esc(fdl(lastDay))} · the same cards as on Telegram · paper trade, 1 lot</span></h2>`;
-  if (!t) {
+  const ps = ops.filter(x => x.pick && x.signal_date === lastDay).sort((a, b) => a.entry_at.localeCompare(b.entry_at));
+  const head = `<h2 id="pickday" style="margin-top:14px">Pick of the day<span class="sub">${esc(fdl(lastDay))} · picks at 1x / 1.5x / 2x opening volume (often the same trade) · the same cards as on Telegram · paper trade, 1 lot</span></h2>`;
+  if (!ps.length) {
     const done = lastDay < (D.last_session || lastDay) || ops.some(x => x.signal_date === lastDay && x.status === "closed" && (x.exit_time || "") >= "13:00");
-    return head + `<div class="pcs">${pcard("grey", done ? "NO TRADE TODAY" : "NO PICK YET", "", `<div class="pt">${done ? "No pick today" : "Still watching"}</div><div class="ps">${done ? "No stock confirmed with 2x volume by 13:00" : "No stock has confirmed with 2x volume yet · last possible entry 13:00"}</div>`)}</div>`;
+    return head + `<div class="pcs">${pcard("grey", done ? "NO TRADE TODAY" : "NO PICK YET", "", `<div class="pt">${done ? "No pick today" : "Still watching"}</div><div class="ps">${done ? "No stock confirmed at any level by 13:00" : "No stock has confirmed yet · last possible entry 13:00"}</div>`)}</div>`;
   }
+  return head + ps.map(t => {
+    const lv = (t.pick_levels || []).join(" · ");
+    return `${lv ? `<div class="pclv">Level ${esc(lv)}</div>` : ""}<div class="pcs">${pickChain(t, lv)}</div>`;
+  }).join("");
+}
+function pickChain(t, lv) {
   const call = /CE$/.test(t.symbol), lot = t.qty || 0, ein = t.entry_at.slice(11, 16), tg = (t.targets || [t.entry * 1.3]).slice(-1)[0];
   const sl = t.sl_price, chk = t.signal_date >= "2026-12-14" ? addMin(ein, 6) : null;
   const failed = t.status === "closed" && t.exit_reason === "5-min check failed";
   const passed = chk && !failed && (t.status === "open" ? (t.last_at || "").slice(11, 16) >= chk : (t.exit_time || "") >= chk);
   const pct = (a, b) => ((b / a - 1) * 100).toFixed(1);
   let h = pcard(call ? "green" : "red", "BUY " + (call ? "▲ CALL" : "▼ PUT"), ein,
-    `<div class="pt">${esc(t.symbol)}</div><div class="ps">${call ? "Call" : "Put"} option · expiry ${esc(fd(t.expiry))}</div>
+    `<div class="pt">${esc(t.symbol)}</div><div class="ps">${call ? "Call" : "Put"} option · expiry ${esc(fd(t.expiry))}${lv ? " · level " + esc(lv) : ""}</div>
      <div class="pg"><div><span>Buy price</span><b>${px2(t.entry)}</b></div><div><span>Stop-loss</span><b class="dn">${sl ? px2(sl) : "Range"}</b></div>
      <div><span>Target</span><b class="up">${px2(tg)}</b></div><div><span>Lot</span><b>${lot.toLocaleString("en-IN")} qty</b></div></div>
      <div class="pln">Capital ${sgn(t.entry * lot).replace("+", "")}${sl ? " · max loss at stop " + sgn((sl - t.entry) * lot) : ""}</div>
@@ -1231,7 +1238,7 @@ function pickCards(ops, lastDay) {
       <div class="pstrip bad"><b>POSITION CLOSED</b><div>Reason: the option was below the buy price 5 minutes after entry</div></div>
       <div class="pbig" style="margin-top:8px"><span>Net P&amp;L (1 lot, after ${sgn(t.charges).replace("+", "")} charges)</span><b class="${t.net > 0 ? "up" : "dn"}">${sgn(t.net)}</b></div>
       <div class="pg c3"><div><span>Bought · ${ein}</span><b>${px2(t.entry)}</b></div><div><span>Sold · ${esc(t.exit_time)}</span><b class="dn">${px2(t.exit)}</b></div><div><span>Move</span><b class="dn">${pct(t.entry, t.exit)}%</b></div></div>`);
-    return head + `<div class="pcs">${h}</div>`;
+    return h;
   }
   if (passed) h += pcard("violet", "5-MIN CHECK PASSED", chk, `<div class="pt">${esc(t.symbol)}</div><div class="ps">Option above the buy price · trade stays open</div>`);
   if (t.status === "open") {
@@ -1244,7 +1251,7 @@ function pickCards(ops, lastDay) {
       <div class="pbig"><span>Net P&amp;L (1 lot, after ${sgn(t.charges).replace("+", "")} charges)</span><b class="${win ? "up" : "dn"}">${sgn(t.net)}</b></div>
       <div class="pg c3"><div><span>Bought · ${ein}</span><b>${px2(t.entry)}</b></div><div><span>Sold · ${esc(t.exit_time || "")}</span><b class="${win ? "up" : "dn"}">${px2(t.exit)}</b></div><div><span>Move</span><b class="${win ? "up" : "dn"}">${pct(t.entry, t.exit)}%</b></div></div>`);
   }
-  return head + `<div class="pcs">${h}</div>`;
+  return h;
 }
 function liveBoard() {
   const ops = (D.trades || []).filter(t => t.kind === "option" && t.status !== "pending");
@@ -1510,7 +1517,7 @@ const kindPill = t => t.kind === "optbuy" ? `<span class="pill p-warn">Option bu
   : t.kind === "option" ? `<span class="pill p-warn">Option</span>` : t.kind === "swing" ? `<span class="pill p-info">Swing</span>`
   : `<span class="pill ${t.side === "long" ? "p-up" : "p-dn"}">${t.side === "long" ? "Buy" : "Sell"}</span>`;
 const IXT = {RECLTD: "REC Ltd", GODREJPROP: "Godrej Prop", INDHOTEL: "Indian Hotels", JINDALSTEL: "Jindal Steel", BSE: "BSE Ltd", ADANIENT: "Adani Ent", DIXON: "Dixon", PNB: "PNB", LAURUSLABS: "Laurus Labs", BAJFINANCE: "Bajaj Finance", RBLBANK: "RBL Bank", DLF: "DLF", ABB: "ABB", POLYCAB: "Polycab"};
-const tk = t => (t && t.pick ? `<span class="pill p-gold" title="First stock today to confirm the breakout with 9:15-9:45 volume at least 2x its normal and order flow its way (paper test from 14 Dec 2026; indexes are never the pick)">🎯 Pick of the day</span>`
+const tk = t => (t && t.pick ? `<span class="pill p-gold" title="First stock today to confirm the breakout at this level of 9:15-9:45 volume vs normal (1x / 1.5x / 2x) with order flow its way (paper test from 14 Dec 2026; indexes are never the pick)">🎯 Pick${t.pick_levels && t.pick_levels.length ? " " + esc(t.pick_levels.join(" · ")) : " of the day"}</span>`
     + (t.nifty_move != null ? `<span class="pill ${t.nifty_move > 0.088 ? "p-up" : "p-mute"}" title="Info only: NIFTY's move from 9:15 to the entry, the trade's way (${t.nifty_move > 0 ? "+" : ""}${t.nifty_move}%)">NIFTY ${t.nifty_move > 0.088 ? "with ✓" : "not with ✗"}</span>` : "")
     + (t.early != null ? `<span class="pill ${t.early ? "p-up" : "p-mute"}" title="Info only: entry time">${t.early ? "Before 10:00 ✓" : "After 10:00"}</span>` : "") : "")
   + (!t || t.take == null || (t.pick && !t.take) ? "" : t.take ? `<span class="pill p-info">Take</span>` : `<span class="pill p-mute">Skip</span>`);

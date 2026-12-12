@@ -217,7 +217,11 @@ NO_VOLUME = ("NIFTY", "SENSEX", "BANKNIFTY")
 # 1-year model replay (11 Dec 2025 - 11 Dec 2026, Rs 245 a trade off): 63 trades +Rs 92,641, t 3.48, win 48%, worst run
 # -Rs 9,298; the 9 months not used to choose the 11: +Rs 47,767, t 2.44 (the old pick: -Rs 21,068). 2x was chosen after
 # seeing the data and only 2 trades were checked on real 1-minute prices (both matched): unproven.
-VOL2_FROM, VOL2_RVOL = CONFIRM_FROM, 2.0
+# THREE PICK LEVELS (user's choice, 12 Dec 2026): the same rule at 1x, 1.5x and 2x opening volume, each with its own first
+# entry, so up to 3 picks a day (often the same trade). 1-year model: 1x 135 days +Rs 80,163 (unseen +49,356, t 1.71),
+# 1.5x 91 days +81,085, 2x 63 days +92,641. pick_ok = passes the lowest level.
+VOL_LEVELS = (1.0, 1.5, 2.0)
+VOL2_FROM, VOL2_RVOL = CONFIRM_FROM, VOL_LEVELS[0]
 VOL2_SET = tuple(x for x in FINAL_SET if x not in NO_VOLUME)
 
 
@@ -274,18 +278,42 @@ def pick_check(index, day, idx, entry_ts, side):
     return rvol, flow, ok
 
 
-def pick_of_day(day):
-    """The instrument that is today's pick: the earliest entry (then INDEXES order) among the stocks passing pick_check."""
-    best = None
-    for n, ix in enumerate(pick_set(day)):
+def level_name(x):
+    return "%gx" % x
+
+
+def picks_of_day(day):
+    """{level: instrument} — the pick at each volume level (the earliest entry passing it; then pick_set order).
+    Before VOL2_FROM there is one pick, keyed None."""
+    docs = []
+    for ix in pick_set(day):
         try:
             with open(_path(day, ix), encoding="utf-8") as fh:
                 d = json.load(fh)
         except (OSError, ValueError):
             continue
-        if d.get("pick_ok") and d.get("entry_at") and (best is None or d["entry_at"] < best[0]):
-            best = (d["entry_at"], ix)
-    return best and best[1]
+        if d.get("pick_ok") and d.get("entry_at"):
+            docs.append((d["entry_at"], ix, d.get("or_rvol") or 0))
+    docs.sort(key=lambda x: x[0])                        # stable: same-minute entries keep pick_set order
+    if str(day) < str(VOL2_FROM):
+        return {None: docs[0][1]} if docs else {}
+    out = {}
+    for lv in VOL_LEVELS:
+        hit = next((ix for _, ix, r in docs if r >= lv), None)
+        if hit:
+            out[lv] = hit
+    return out
+
+
+def pick_of_day(day, level=None):
+    """The pick at a volume level (default: the lowest, i.e. the first pick of the day)."""
+    p = picks_of_day(day)
+    return p.get(level) if level in p else next(iter(p.values()), None)
+
+
+def pick_levels(day, index):
+    """Level names at which this instrument is the pick, e.g. ['1x', '1.5x'] ([] before VOL2_FROM or if not a pick)."""
+    return [level_name(lv) for lv, ix in picks_of_day(day).items() if lv is not None and ix == index]
 
 
 def _path(day, index="NIFTY"):
@@ -484,7 +512,8 @@ def run(day=None, log=print, index="NIFTY"):
             doc["nifty_move"] = nifty_move(day, entry_bar[0], side)
         doc["early"] = doc["entry_at"][11:] < "10:00"
         _save(doc, p)                        # so pick_of_day sees this entry
-        doc["pick"] = pick_of_day(day) == index
+        doc["pick"] = index in picks_of_day(day).values()
+        doc["pick_levels"] = pick_levels(day, index)
     doc["take"] = old["take"] if "take" in old else \
         doc.get("vol_ok") is not False and take_rank(day, index, doc["entry_at"], doc.get("priority")) < MAX_TAKE
     t3 = entry * (1 + T1 + 0.20)   # sell the whole lot at T3 (else the stop or 15:15)
@@ -569,7 +598,8 @@ def trades():
                     "industry": "%s option · expiry %s" % (index, d["expiry"]), "signal_date": d["day"], "expiry": d["expiry"],
                     "sl_price": d.get("sl_option"), "path": d.get("path") or [], "near": d.get("near") or [],
                     "priority": bool(d.get("priority")), "take": d.get("take"),
-                    "pick": (picks.setdefault(d["day"], pick_of_day(d["day"])) == index) if "pick_ok" in d else None,
+                    "pick": (index in picks.setdefault(d["day"], picks_of_day(d["day"])).values()) if "pick_ok" in d else None,
+                    "pick_levels": [level_name(lv) for lv, ix in picks[d["day"]].items() if lv is not None and ix == index] if "pick_ok" in d else [],
                     "pick_ok": d.get("pick_ok"), "or_rvol": d.get("or_rvol"), "flow": d.get("flow"),
                     "nifty_move": d.get("nifty_move"), "early": d.get("early"),
                     "entry_date": d["day"], "entry_at": d["entry_at"], "entry": d["entry"], "qty": d["lot"],

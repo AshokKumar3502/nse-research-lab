@@ -9,7 +9,7 @@ same layout every time, readable on a phone. PNG bytes, about 50 KB, rendered in
   update(doc)                 open position, every 30 minutes
   result(doc)                 closed: profit / loss
   no_trade(stamp)             13:00 nothing confirmed
-  summary(day, pick, month)   15:20 the day and the month so far
+  summary(day, rows)         15:20 each level's pick today and its month so far
 Never shows the rule. Needs Pillow; the caller falls back to text.
 """
 import datetime as dt
@@ -130,7 +130,8 @@ def _opt(doc):
         e = dt.date.fromisoformat(doc.get("expiry", "")).strftime("%d %b %Y")
     except ValueError:
         e = doc.get("expiry", "")
-    return "%s option · expiry %s" % ("Call" if call else "Put", e)
+    lv = (" · level %s" % doc["levels"]) if doc.get("levels") else ""
+    return "%s option · expiry %s%s" % ("Call" if call else "Put", e, lv)
 
 
 def ready(rows, stamp):
@@ -146,13 +147,13 @@ def ready(rows, stamp):
         tw = c.d.textlength(t, font=font(30, True))
         c.d.text((x + 440 - tw, y), t, font=font(30, True), fill=TEXT)
     c.y += n * 62 + 10
-    c.row("Pick needs opening volume 2x normal · from 09:45", LAMBER, 30, True)
+    c.row("Picks at 1x · 1.5x · 2x opening volume · from 09:45", LAMBER, 30, True)
     return c.png()
 
 
 def waiting(stamp):
     c = _C(GREY, "NO PICK YET", stamp, 420)
-    c.title("Still watching", "No stock has confirmed with 2x volume yet")
+    c.title("Still watching", "No stock has confirmed yet")
     c.row("Last possible entry 13:00", TEXT, 32, True)
     return c.png()
 
@@ -216,20 +217,21 @@ def result(doc):
 
 def no_trade(stamp):
     c = _C(GREY, "NO TRADE TODAY", stamp, 420)
-    c.title("No pick by 13:00", "No stock confirmed with 2x opening volume · nothing to do")
+    c.title("No pick by 13:00", "No stock confirmed at any level · nothing to do")
     return c.png()
 
 
-def summary(day, pick, month):
-    """pick: None or (symbol, net, reason); month: (trades, wins, net)."""
-    c = _C(VIOLET, "DAY SUMMARY", day, 700)
-    if pick:
-        c.title(pick[0], "Today's pick · %s" % pick[2])
-        c.big("Today (1 lot, after charges)", _rs(pick[1], True), LGREEN if pick[1] > 0 else LRED)
-    else:
-        c.title("No trade today", "Nothing confirmed by 13:00")
-        c.y += 20
-    n, w, net = month
-    c.boxes([("Month trades", str(n), TEXT), ("Wins", "%d of %d" % (w, n), LGREEN if w * 2 >= n else LAMBER),
-             ("Month P&L", _rs(net, True), LGREEN if net > 0 else LRED if net < 0 else TEXT)])
+def summary(day, rows):
+    """rows: [(level name, None or (symbol, net, reason), (month trades, wins, net))] for 1x, 1.5x, 2x."""
+    c = _C(VIOLET, "DAY SUMMARY", day, 900)
+    c.row("Today", TEXT, 34, True)
+    for nm, pick, _ in rows:
+        if pick:
+            c.row("%-5s %s  %s  (%s)" % (nm, pick[0], _rs(pick[1], True), pick[2]), LGREEN if pick[1] > 0 else LRED, 32, True)
+        else:
+            c.row("%-5s no trade" % nm, MUTED, 32)
+    c.y += 10
+    c.row("Month so far", TEXT, 34, True)
+    c.boxes([("%s · %d trades, %d wins" % (nm, m[0], m[1]), _rs(m[2], True), LGREEN if m[2] > 0 else LRED if m[2] < 0 else TEXT)
+             for nm, _, m in rows])
     return c.png()

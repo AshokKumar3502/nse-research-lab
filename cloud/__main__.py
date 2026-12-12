@@ -291,10 +291,11 @@ def _mark_pick(docs):
     from optionlab import nifty_orb
     day = next((d["day"] for d in docs if d.get("day")), None)
     if day:
-        best = nifty_orb.pick_of_day(day)
+        best = nifty_orb.picks_of_day(day)
         for d in docs:
             if "pick" in d:
-                d["pick"] = d.get("index") == best
+                d["pick"] = d.get("index") in best.values()
+                d["pick_levels"] = [nifty_orb.level_name(lv) for lv, ix in best.items() if lv is not None and ix == d.get("index")]
 
 
 def live(every_min=10, until=(15, 20)):
