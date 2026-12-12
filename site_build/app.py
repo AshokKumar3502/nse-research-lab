@@ -166,7 +166,8 @@ def build():
         msgs.append({"id": "intraday-%s" % it.get("day"), "ts": now, "title": "Intraday picks (paper only)",
                      "text": "Buy: %s" % names_i})
     msgs = []                     # option-only app: no stock-pick messages
-    for ixn in ("NIFTY", "SENSEX", "BANKNIFTY", "BSE", "RECLTD", "GODREJPROP", "PNB", "ABB", "DLF", "INDHOTEL"):
+    from optionlab import nifty_orb
+    for ixn in nifty_orb.FINAL_SET:
         ops = sorted((t for t in data.get("trades", []) if t.get("kind") == "option"
                       and (t.get("index") or ("SENSEX" if str(t.get("symbol", "")).startswith("SENSEX") else "NIFTY")) == ixn),
                      key=lambda t: t["signal_date"])
@@ -556,6 +557,23 @@ dialog#tradedlg{border-radius:8px}
 select.sel,.btd,.tdkv div,.kv div,.calm{border-radius:4px!important}.calg span{border-radius:2px}
 .bnav{background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-top:1px solid var(--text)!important}
 .bnav button{border-radius:4px!important;font-weight:500!important}.bnav button[aria-current=page]{color:var(--text)!important;background:none!important;box-shadow:inset 0 2px 0 var(--text)}
+/* pick of the day cards: same design as the Telegram cards (optionlab/pick_cards.py) */
+.pcs{display:grid;gap:12px;margin:8px 0 14px}@media(min-width:900px){.pcs{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}}
+.pc{background:#0f172a;color:#f1f5f9;border-radius:14px!important;overflow:hidden;font-variant-numeric:tabular-nums}
+.pc .ph{padding:12px 18px 10px;color:#fff;display:flex;justify-content:space-between;align-items:flex-end}
+.pc .ph small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.9}.pc .ph b{font-size:22px;font-weight:800;line-height:1.15}
+.pc .ph time{font-weight:700;font-size:15px}.pc .pb{padding:12px 16px 14px}
+.pc .pt{font-size:22px;font-weight:800}.pc .ps{color:#94a3b8;font-size:13px;margin:2px 0 10px}
+.pc .pg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pc .pg.c3{grid-template-columns:1fr 1fr 1fr}
+.pc .pg div,.pc .pbig{background:#1e293b;border-radius:10px!important;padding:8px 12px}
+.pc .pg span,.pc .pbig span{display:block;color:#94a3b8;font-size:12px}.pc .pg b{font-size:18px}.pc .pbig{margin-bottom:8px}.pc .pbig b{font-size:30px;font-weight:800}
+.pc .pstrip{margin-top:10px;border:2px solid #fbbf24;background:#422e0c;border-radius:10px!important;padding:8px 12px}
+.pc .pstrip.bad{border-color:#f87171;background:#450a0a}.pc .pstrip b{color:#fbbf24;font-size:15px}.pc .pstrip.bad b{color:#f87171}.pc .pstrip div{font-size:13px;margin-top:2px}
+.pc .pln{font-size:13px;color:#cbd5e1;margin-top:8px}.pc .up{color:#4ade80}.pc .dn{color:#f87171}
+.pc .lad{position:relative;height:54px;margin:6px 6px 0}.pc .lad i{position:absolute;top:22px;height:8px;border-radius:4px}
+.pc .lad em{position:absolute;top:14px;width:3px;height:24px;font-style:normal}.pc .lad u{position:absolute;top:40px;font-size:11px;text-decoration:none;white-space:nowrap;transform:translateX(-50%);font-weight:700}
+.pc .lad s{position:absolute;top:17px;width:18px;height:18px;border-radius:50%;border:3px solid #0f172a;transform:translateX(-50%);text-decoration:none}
+.pc .lad .nw{top:-2px;font-size:12px}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="bar">
@@ -1174,6 +1192,60 @@ try { BVIEW = localStorage.getItem("boardView"); BSORT = localStorage.getItem("b
 const boardView = () => BVIEW || (innerWidth < 640 ? "list" : "grid");
 function rerenderHome() { const y = window.scrollY; renderAll(); show("today"); window.scrollTo(0, y); decorate(); }
 document.addEventListener("change", e => { if (e.target.id === "bsort") { BSORT = e.target.value; try { localStorage.setItem("boardSort", BSORT); } catch (er) {} rerenderHome(); } });
+// ---------- PICK OF THE DAY cards (same as Telegram): BUY with the 5-min check, check passed / failed, open or closed
+const PCOL = {green: "#16a34a", red: "#dc2626", blue: "#2563eb", violet: "#7c3aed", grey: "#475569"};
+const px2 = v => "₹" + Number(v).toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const addMin = (hm, n) => { const [h, m] = hm.split(":").map(Number), t = h * 60 + m + n; return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+function pcard(col, label, stamp, body) {
+  return `<article class="pc" aria-label="${esc(label)}"><div class="ph" style="background:${PCOL[col]}"><div><small>PICK OF THE DAY</small><b>${esc(label)}</b></div><time>${esc(stamp)}</time></div><div class="pb">${body}</div></article>`;
+}
+function pladder(stop, entry, now, target) {
+  const lo = Math.min(stop, now, entry), hi = Math.max(target, now, entry), X = v => (hi > lo ? (v - lo) / (hi - lo) : .5) * 100;
+  const c = now >= entry ? "#4ade80" : "#f87171", cl = v => Math.min(92, Math.max(8, X(v)));
+  return `<div class="lad" role="img" aria-label="Stop ${px2(stop)}, bought ${px2(entry)}, now ${px2(now)}, target ${px2(target)}">
+    <i style="left:${X(stop)}%;width:${X(entry) - X(stop)}%;background:#7f1d1d"></i><i style="left:${X(entry)}%;width:${X(target) - X(entry)}%;background:#14532d"></i>
+    ${[[stop, "Stop", "#f87171"], [entry, "Buy", "#f1f5f9"], [target, "Target", "#4ade80"]].map(([v, l, k]) => `<em style="left:${X(v)}%;background:${k}"></em><u style="left:${cl(v)}%;color:${k}">${l} ${px2(v)}</u>`).join("")}
+    <s style="left:${X(now)}%;background:${c}"></s><u class="nw" style="left:${cl(now)}%;color:${c}">Now ${px2(now)}</u></div>`;
+}
+function pickCards(ops, lastDay) {
+  if (!lastDay) return "";
+  const t = ops.find(x => x.pick && x.signal_date === lastDay);
+  const head = `<h2 id="pickday" style="margin-top:14px">Pick of the day<span class="sub">${esc(fdl(lastDay))} · the same cards as on Telegram · paper trade, 1 lot</span></h2>`;
+  if (!t) {
+    const done = lastDay < (D.last_session || lastDay) || ops.some(x => x.signal_date === lastDay && x.status === "closed" && (x.exit_time || "") >= "13:00");
+    return head + `<div class="pcs">${pcard("grey", done ? "NO TRADE TODAY" : "NO PICK YET", "", `<div class="pt">${done ? "No pick today" : "Still watching"}</div><div class="ps">${done ? "Nothing confirmed by 13:00" : "No instrument has confirmed yet · last possible entry 13:00"}</div>`)}</div>`;
+  }
+  const call = /CE$/.test(t.symbol), lot = t.qty || 0, ein = t.entry_at.slice(11, 16), tg = (t.targets || [t.entry * 1.3]).slice(-1)[0];
+  const sl = t.sl_price, chk = t.signal_date >= "2026-12-14" ? addMin(ein, 6) : null;
+  const failed = t.status === "closed" && t.exit_reason === "5-min check failed";
+  const passed = chk && !failed && (t.status === "open" ? (t.last_at || "").slice(11, 16) >= chk : (t.exit_time || "") >= chk);
+  const pct = (a, b) => ((b / a - 1) * 100).toFixed(1);
+  let h = pcard(call ? "green" : "red", "BUY " + (call ? "▲ CALL" : "▼ PUT"), ein,
+    `<div class="pt">${esc(t.symbol)}</div><div class="ps">${call ? "Call" : "Put"} option · expiry ${esc(fd(t.expiry))}</div>
+     <div class="pg"><div><span>Buy price</span><b>${px2(t.entry)}</b></div><div><span>Stop-loss</span><b class="dn">${sl ? px2(sl) : "Range"}</b></div>
+     <div><span>Target</span><b class="up">${px2(tg)}</b></div><div><span>Lot</span><b>${lot.toLocaleString("en-IN")} qty</b></div></div>
+     <div class="pln">Capital ${sgn(t.entry * lot).replace("+", "")}${sl ? " · max loss at stop " + sgn((sl - t.entry) * lot) : ""}</div>
+     ${chk ? `<div class="pstrip"><b>5-MIN CHECK at ${chk}</b><div>Stays open only if the option is above ${px2(t.entry)} · otherwise closed at once</div></div>` : ""}`);
+  if (failed) {
+    h += pcard("red", "5-MIN CHECK FAILED", t.exit_time || "", `<div class="pt">${esc(t.symbol)}</div><div class="ps">Position closed at ${esc(t.exit_time || "")}</div>
+      <div class="pstrip bad"><b>POSITION CLOSED</b><div>Reason: the option was below the buy price 5 minutes after entry</div></div>
+      <div class="pbig" style="margin-top:8px"><span>Net P&amp;L (1 lot, after ${sgn(t.charges).replace("+", "")} charges)</span><b class="${t.net > 0 ? "up" : "dn"}">${sgn(t.net)}</b></div>
+      <div class="pg c3"><div><span>Bought · ${ein}</span><b>${px2(t.entry)}</b></div><div><span>Sold · ${esc(t.exit_time)}</span><b class="dn">${px2(t.exit)}</b></div><div><span>Move</span><b class="dn">${pct(t.entry, t.exit)}%</b></div></div>`);
+    return head + `<div class="pcs">${h}</div>`;
+  }
+  if (passed) h += pcard("violet", "5-MIN CHECK PASSED", chk, `<div class="pt">${esc(t.symbol)}</div><div class="ps">Option above the buy price · trade stays open</div>`);
+  if (t.status === "open") {
+    const g = (t.last - t.entry) * lot;
+    h += pcard("blue", "OPEN TRADE", (t.last_at || "").slice(11, 16), `<div class="pt">${esc(t.symbol)}</div><div class="ps">Bought ${px2(t.entry)} at ${ein}</div>
+      <div class="pbig"><span>P&amp;L now (1 lot, before charges)</span><b class="${g > 0 ? "up" : g < 0 ? "dn" : ""}">${sgn(g)} &nbsp; ${pct(t.entry, t.last)}%</b></div>${pladder(sl || t.entry * .8, t.entry, t.last, tg)}`);
+  } else {
+    const win = t.net > 0;
+    h += pcard(win ? "green" : "red", "CLOSED · " + (win ? "PROFIT" : "LOSS"), t.exit_time || "", `<div class="pt">${esc(t.symbol)}</div><div class="ps">Exit: ${esc(t.exit_reason === "Target T3" ? "Target hit" : t.exit_reason || "")}</div>
+      <div class="pbig"><span>Net P&amp;L (1 lot, after ${sgn(t.charges).replace("+", "")} charges)</span><b class="${win ? "up" : "dn"}">${sgn(t.net)}</b></div>
+      <div class="pg c3"><div><span>Bought · ${ein}</span><b>${px2(t.entry)}</b></div><div><span>Sold · ${esc(t.exit_time || "")}</span><b class="${win ? "up" : "dn"}">${px2(t.exit)}</b></div><div><span>Move</span><b class="${win ? "up" : "dn"}">${pct(t.entry, t.exit)}%</b></div></div>`);
+  }
+  return head + `<div class="pcs">${h}</div>`;
+}
 function liveBoard() {
   const ops = (D.trades || []).filter(t => t.kind === "option" && t.status !== "pending");
   const lastDay = ops.reduce((m, t) => t.signal_date > m ? t.signal_date : m, "");
@@ -1190,7 +1262,7 @@ function liveBoard() {
     <div><div class="k">Open now</div><div class="v">${open}</div></div>
     <div><div class="k">Capital used · ${esc(fd(lastDay || ""))}</div><div class="v">${(() => { const c = ops.filter(t => t.signal_date === lastDay && t.take !== false)
       .reduce((a, t) => a + t.entry * t.qty, 0); return c ? inr(Math.round(c)) : "–"; })()}</div></div>${PER === "day" ? daySpark(ops.filter(t => t.signal_date === lastDay)) : ""}</div>${glance(ops, lastDay)}
-    <h2 id="board" style="margin-top:14px">Live board<span class="sub">Latest paper trade for each instrument · tap one to open the trade, › for all its trades</span></h2>
+    ${pickCards(ops, lastDay)}<h2 id="board" style="margin-top:14px">Live board<span class="sub">Latest paper trade for each instrument · tap one to open the trade, › for all its trades</span></h2>
     <div class="tools"><div class="seg" role="group" aria-label="Board view">${[["list", "List"], ["grid", "Grid"]].map(([k, l]) => `<button type="button" data-bv="${k}" aria-pressed="${boardView() === k}">${l}</button>`).join("")}</div>
     <label class="sr" for="bsort">Sort the board</label><select id="bsort" class="sel">${[["default", "Default order"], ["pnl", "P&L: high to low"], ["pnl_asc", "P&L: low to high"], ["name", "Name A–Z"], ["pri", "Priority first"]]
       .map(([k, l]) => `<option value="${k}"${BSORT === k ? " selected" : ""}>${l}</option>`).join("")}</select></div>`;
