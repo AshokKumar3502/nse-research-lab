@@ -1,7 +1,7 @@
 """Run the daily jobs on a GitHub runner (no laptop), and move state between the laptop and the cloud.
 
-  python -m cloud morning    wait until 09:30:30 IST, intraday picks, paper trades, monitor, site
-  python -m cloud evening    sync today's NSE data, swing picks, paper trades, monitor, site
+  python -m cloud morning    Telegram system check at 9:16, paper trades, monitor, site (option-only)
+  python -m cloud evening    sync today's NSE data, final option + fake-breakout trades, monitor, site
   python -m cloud export     (laptop, monthly) copy models + reference tables into state/ for the cloud
 
 The runner keeps a SLIM warehouse in GitHub's Actions cache (NSEWH_DATA): about 18 months of daily data
@@ -216,7 +216,6 @@ def _step(name, fn):
 
 
 def morning():
-    from intraday import live
     from monitor.__main__ import run as monitor_run
     from papertrade.book import update as paper_update
     from site_build.build import build as site_build
@@ -244,23 +243,7 @@ def morning():
             sync()
     wait_until(9, 16, 15)
     _step("9:16 Telegram system check", lambda: __import__("optionlab.pick_alerts", fromlist=["morning_check"]).morning_check(log=log))
-    wait_until(9, 30, 30)
-    con = db.connect(read_only=True)
-    doc = _step("intraday picks", lambda: live.score(con, "09:30", 5, log=log))
-    con.close()
-    # the 9:30 candle (the paper-trade entry price) closes at 9:31:00: fetch it for the picked stocks
-    if doc:
-        wait_until(9, 31, 15)
-
-        def refresh():
-            from warehouse.loaders import minute
-            syms = [p["symbol"] for side in ("long", "short") for p in doc.get(side, [])]
-            keys, _m = minute.resolve_keys(syms, lambda m: None)
-            bars = live.fetch_today(keys, config.today_ist())
-            if not bars.empty:
-                store.upsert("minute_bars", bars, ["date", "symbol", "ts"])
-            log("9:30 candles: %d bars for %d stocks" % (len(bars), bars.symbol.nunique() if len(bars) else 0))
-        _step("9:30 entry prices", refresh)
+    # option-only from 14 Dec 2026 (user's choice): no 9:30 intraday stock picks
     _step("monitor", lambda: monitor_run(log=log))
     _step("paper trades", lambda: paper_update(db.connect(read_only=True), log=log))
     _step("site", site_build)
@@ -446,24 +429,14 @@ def evening():
     from monitor.__main__ import run as monitor_run
     from papertrade.book import update as paper_update
     from site_build.build import build as site_build
-    from swing import scan
     if os.path.exists(done_marker("evening")):
         log("evening already done today")
         return
     prepare()
     q = sync()
-    if q["status"] != "fail":
-        _step("swing picks", lambda: scan.run(db.connect(read_only=True), log=log))
-        _step("results-jump picks (paper test)",
-              lambda: __import__("papertrade.results_jump", fromlist=["run"]).run(db.connect(read_only=True), log=log))
-        _step("one-a-day pick (paper test)",
-              lambda: __import__("papertrade.one_a_day", fromlist=["run"]).run(db.connect(read_only=True), log=log))
-        _step("momentum picks (paper test)",
-              lambda: __import__("papertrade.momentum", fromlist=["run"]).run(db.connect(read_only=True), log=log))
-        _step("option-buying picks (paper test)",
-              lambda: __import__("papertrade.optbuy", fromlist=["run"]).run(db.connect(read_only=True), log=log))
-    else:
-        log("data checks failed: no swing picks tonight (the monitor halts publishing)")
+    if q["status"] == "fail":
+        log("data checks failed (the monitor halts publishing)")
+    # option-only from 14 Dec 2026 (user's choice): swing, results-jump, one-a-day, momentum and option-buying picks are off
     _step("monitor", lambda: monitor_run(log=log))
     _sday = session_day("evening")             # the trading day this evening job settles (even after midnight)
     for _ix in __import__("optionlab.nifty_orb", fromlist=["INDEXES"]).INDEXES:
@@ -476,11 +449,7 @@ def evening():
         day = session_day("evening")
         telegram_alerts.send_reel(day, [nifty_orb.run(day, log=lambda *a: None, index=ix) for ix in nifty_orb.INDEXES], log=log)
     _step("daily reel (backup)", _reel_backup)
-    def _paper():
-        book = paper_update(db.connect(read_only=True), log=log)
-        __import__("papertrade.results_jump", fromlist=["alerts"]).alerts(book, log=log)
-        __import__("papertrade.one_a_day", fromlist=["alerts"]).alerts(book, log=log)
-    _step("paper trades", _paper)
+    _step("paper trades", lambda: paper_update(db.connect(read_only=True), log=log))
     _step("site", site_build)
     persist()
     os.makedirs(os.path.dirname(done_marker("evening")), exist_ok=True)
