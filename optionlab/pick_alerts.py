@@ -143,9 +143,10 @@ if __name__ == "__main__":     # python -m optionlab.pick_alerts --sample : the 
     if "--sample" in sys.argv:
         _send("SAMPLE (made-up numbers): the PICK OF THE DAY feed, in order. 1) 9:16 check  2) 'no pick triggered yet' "
               "every 10 min  3) the pick  4) its P&L every 10 min  5) the result.")
-        ok = _send("✅ 09:16 system check: GitHub job running, prices arriving (6 of 6), Telegram OK.\n\n🎯 Today's watchlist:\n"
-                   "• REC Ltd: open 512.40\n• Godrej Prop: open 1,902.10\n• PNB: open 100.85\n• ABB: open 5,410.00\n• DLF: open 768.20\n"
-                   "• Indian Hotels: open 742.50\n\nUpdates every 10 minutes from 9:45.\n" + FOOT)
+        ok = _send("✅ 09:16 system check: GitHub job running, prices arriving (11 of 11), Telegram OK.\n\n🎯 Today's watchlist:\n"
+                   "• NIFTY 50: open 25,700.00\n• SENSEX: open 83,800.00\n• BANKNIFTY: open 63,900.00\n• BSE Ltd: open 4,030.00\n"
+                   "• Laurus Labs: open 2,715.00\n• PNB: open 100.85\n• Adani Ent: open 2,470.00\n• Godrej Prop: open 1,840.00\n"
+                   "• ABB: open 7,410.00\n• REC Ltd: open 291.50\n• Dixon: open 12,650.00\n\nUpdates every 10 minutes from 9:45.\n" + FOOT)
         ok &= _send("⏳ 09:55 · No pick triggered yet.\n" + FOOT)
         d = {"day": "SAMPLE", "index": "PNB", "range_high": 101.0, "range_low": 99.6, "symbol": "PNB 101 CE", "side": "CE",
              "strike": 101, "expiry": "2026-12-29", "lot": 8000, "entry": 3.2, "entry_at": "2026-12-11 10:04",
