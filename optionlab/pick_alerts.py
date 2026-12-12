@@ -150,8 +150,8 @@ def update(docs, log=print, ten_min=False):
             st["last"] = now.isoformat(timespec="seconds")      # the first OPEN TRADE card comes 30 minutes later
             n += 1
     if pk is not None and "entry" in st["sent"] and "check5" not in st["sent"] and check5_due(pk):
-        text = "✅ %s · HOLDING %s · ₹%s → ₹%s\n%s" % (pk["last_at"][11:], pk["symbol"], pk["entry"], pk["last"], FOOT)
-        if _post(lambda: pc.holding(pk), "HOLDING · %s · 5-min check passed" % pk["symbol"], text, True):
+        text = "✅ %s · 5-MIN CHECK PASSED · %s holding · ₹%s → ₹%s\n%s" % (pk["last_at"][11:], pk["symbol"], pk["entry"], pk["last"], FOOT)
+        if _post(lambda: pc.holding(pk), "✅ 5-MIN CHECK PASSED · %s stays open" % pk["symbol"], text, True):
             st["sent"].append("check5")
             n += 1
     if pk is not None and pk["status"] == "closed" and "result" not in st["sent"]:
@@ -160,7 +160,12 @@ def update(docs, log=print, ten_min=False):
         text = "🏁 CLOSED · %s %s\nBought ₹%s at %s → sold ₹%s at %s (%s)\nNet %s after ₹%s charges\n%s" % (
             res, pk["symbol"], pk["entry"], pk["entry_at"][11:], pk["exit"], pk["exit_at"][11:], c["reason"], _rs(pk["net"]),
             format(pk["charges"], ",.0f"), FOOT)
-        if _post(lambda: pc.result(c), "🏁 %s %s · net %s" % (res, pk["symbol"], _rs(pk["net"])), text, False):
+        failed = str(pk.get("why") or "").startswith("5-min")
+        if failed:
+            text = "❌ 5-MIN CHECK FAILED · %s closed at %s\nReason: option below the buy price 5 minutes after entry\nBought ₹%s → sold ₹%s · net %s\n%s" % (
+                pk["symbol"], pk["exit_at"][11:], pk["entry"], pk["exit"], _rs(pk["net"]), FOOT)
+        if _post((lambda: pc.check_failed(c)) if failed else (lambda: pc.result(c)),
+                 ("❌ 5-MIN CHECK FAILED · %s closed · net %s" if failed else "🏁 " + res + " %s · net %s") % (pk["symbol"], _rs(pk["net"])), text, False):
             st["sent"].append("result")
             n += 1
     if ten_min and pk is not None and pk["status"] == "open" and "entry" in st["sent"] and \
@@ -209,12 +214,12 @@ if __name__ == "__main__":     # python -m optionlab.pick_alerts --sample : the 
         steps = [(lambda: pc.ready(rows, "09:16"), "SAMPLE · READY · 09:16 · 11 instruments watched", True),
                  (lambda: pc.waiting("10:30"), "SAMPLE · NO PICK YET · 10:30", True),
                  (lambda: pc.buy(d), "SAMPLE · 🎯 BUY PNB 101 CE at ₹3.2 · 10:04", False),
-                 (lambda: pc.holding(d), "SAMPLE · HOLDING · PNB 101 CE · 5-min check passed", True),
+                 (lambda: pc.holding(d), "SAMPLE · ✅ 5-MIN CHECK PASSED · PNB 101 CE stays open", True),
                  (lambda: pc.update(dict(d, last=3.62, last_at="2026-12-14 10:40")), "SAMPLE · OPEN TRADE · PNB 101 CE · +₹3,360", True),
                  (lambda: pc.result(dict(d, status="closed", exit=4.16, exit_at="2026-12-14 11:38", net=7560, charges=120, reason="Target hit")),
                   "SAMPLE · 🏁 PROFIT PNB 101 CE · net +₹7,560", False),
-                 (lambda: pc.result(dict(d, status="closed", exit=3.05, exit_at="2026-12-14 10:10", net=-1310, charges=110, reason="5-min exit")),
-                  "SAMPLE · 🏁 LOSS (another day) · net −₹1,310", True),
+                 (lambda: pc.check_failed(dict(d, status="closed", exit=3.05, exit_at="2026-12-14 10:10", net=-1310, charges=110)),
+                  "SAMPLE (another day) · ❌ 5-MIN CHECK FAILED · PNB 101 CE closed · net −₹1,310", True),
                  (lambda: pc.no_trade("13:00"), "SAMPLE · NO TRADE TODAY (a day with no pick)", True),
                  (lambda: pc.summary("Mon 14 Dec", ("PNB 101 CE", 7560, "Target hit"), (8, 5, 12400)), "SAMPLE · DAY SUMMARY · Mon 14 Dec", True)]
         ok = all([tg.send_photo(make(), cap, pick=True, silent=silent) for make, cap, silent in steps])

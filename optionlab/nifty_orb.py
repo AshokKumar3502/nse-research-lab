@@ -544,7 +544,7 @@ def neutral_why(why):
     if not why:
         return why
     return "Stop-loss" if str(why).startswith("SL") else "Time exit" if "15:15" in str(why) else \
-        "5-min exit" if str(why).startswith("5-min") else str(why)
+        "5-min check failed" if str(why).startswith("5-min") else str(why)
 
 
 def trades():

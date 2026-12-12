@@ -5,6 +5,7 @@ same layout every time, readable on a phone. PNG bytes, about 50 KB, rendered in
   waiting(stamp)              10:30 / 12:00  no pick yet
   buy(doc)                    the pick's entry
   holding(doc)                passed the 5-minute check
+  check_failed(doc)           failed the 5-minute check: position closed
   update(doc)                 open position, every 30 minutes
   result(doc)                 closed: profit / loss
   no_trade(stamp)             13:00 nothing confirmed
@@ -95,6 +96,13 @@ class _C:
         self.d.text((min(max(X(now) - tw / 2, 50), W - 50 - tw), y - 58), t, font=font(26, True), fill=c)
         self.y += 190
 
+    def banner(self, head, text, colour, fill):
+        """A highlighted strip: bold head on the left, explanation under it."""
+        self.d.rounded_rectangle([40, self.y, W - 40, self.y + 118], 18, fill=fill, outline=colour, width=3)
+        self.d.text((70, self.y + 16), head, font=font(36, True), fill=colour)
+        self.d.text((70, self.y + 66), text, font=font(28), fill=TEXT)
+        self.y += 136
+
     def row(self, text, colour=MUTED, size=30, bold=False):
         self.d.text((52, self.y), text, font=font(size, bold), fill=colour)
         self.y += size + 18
@@ -106,6 +114,14 @@ class _C:
         b = io.BytesIO()
         self.im.crop((0, 0, W, y + 70)).save(b, "PNG", optimize=True)
         return b.getvalue()
+
+
+def check_time(doc):
+    """When the 5-minute check's answer is known: the entry minute + 5, closed one minute later."""
+    try:
+        return (dt.datetime.fromisoformat(doc["entry_at"][:16]) + dt.timedelta(minutes=6)).strftime("%H:%M")
+    except (KeyError, ValueError):
+        return "+6 min"
 
 
 def _opt(doc):
@@ -150,6 +166,8 @@ def buy(doc):
     c.boxes([("Buy price", _px(doc["entry"]), TEXT), ("Stop-loss", _px(sl) if sl else "Range", LRED),
              ("Target", _px(t3), LGREEN), ("Lot", "%s qty" % format(lot, ","), TEXT)], cols=2)
     c.row("Capital %s  ·  max loss at stop %s" % (_rs(doc["entry"] * lot), _rs((sl - doc["entry"]) * lot, True) if sl else "—"), TEXT, 30, True)
+    c.banner("5-MIN CHECK at %s" % check_time(doc), "Stays open only if the option is above %s · otherwise closed at once" % _px(doc["entry"]),
+             LAMBER, (66, 46, 12))
     return c.png()
 
 
@@ -166,7 +184,19 @@ def _live(doc, colour, label, sub):
 
 
 def holding(doc):
-    return _live(doc, VIOLET, "HOLDING", "5-minute check passed · trade stays open")
+    return _live(doc, VIOLET, "5-MIN CHECK PASSED", "Option above the buy price · trade stays open")
+
+
+def check_failed(doc):
+    c = _C(RED, "5-MIN CHECK FAILED", doc["exit_at"][11:16])
+    c.title(doc["symbol"], "Position closed at %s" % doc["exit_at"][11:16])
+    c.banner("POSITION CLOSED", "Reason: the option was below the buy price 5 minutes after entry", LRED, (69, 10, 10))
+    c.big("Net P&L (1 lot, after %s charges)" % _rs(doc.get("charges") or 0), _rs(doc["net"], True), LGREEN if doc["net"] > 0 else LRED)
+    c.boxes([("Bought · %s" % doc["entry_at"][11:16], _px(doc["entry"]), TEXT),
+             ("Sold · %s" % doc["exit_at"][11:16], _px(doc["exit"]), LRED),
+             ("Move", "%+.1f%%" % _pct(doc["entry"], doc["exit"]), LRED)])
+    c.row("Small loss taken early · no more alerts for this trade", MUTED, 28)
+    return c.png()
 
 
 def update(doc):
