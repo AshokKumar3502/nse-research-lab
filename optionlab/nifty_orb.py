@@ -212,10 +212,17 @@ PICK_RVOL, PICK_FLOW = 0.75, 0.083
 CONFIRM_FROM = dt.date(2026, 12, 14)
 FINAL_SET = ("NIFTY", "SENSEX", "BANKNIFTY", "BSE", "LAURUSLABS", "PNB", "ADANIENT", "GODREJPROP", "ABB", "RECLTD", "DIXON")
 NO_VOLUME = ("NIFTY", "SENSEX", "BANKNIFTY")
+# VOLUME PICK (user's choice, 12 Dec 2026, replaces the pick above from 14 Dec): the pick is the first of the 8 STOCKS whose
+# 9:15-9:44 volume is >= 2x its 20-session median (flow > 0.083 as before); indexes are still paper-traded but never the pick.
+# 1-year model replay (11 Dec 2025 - 11 Dec 2026, Rs 245 a trade off): 63 trades +Rs 92,641, t 3.48, win 48%, worst run
+# -Rs 9,298; the 9 months not used to choose the 11: +Rs 47,767, t 2.44 (the old pick: -Rs 21,068). 2x was chosen after
+# seeing the data and only 2 trades were checked on real 1-minute prices (both matched): unproven.
+VOL2_FROM, VOL2_RVOL = CONFIRM_FROM, 2.0
+VOL2_SET = tuple(x for x in FINAL_SET if x not in NO_VOLUME)
 
 
 def pick_set(day):
-    return FINAL_SET if str(day) >= str(CONFIRM_FROM) else PICK_SET
+    return VOL2_SET if str(day) >= str(VOL2_FROM) else PICK_SET
 # 5-MINUTE EXIT (user's choice, from 14 Dec 2026): on the 6 pick stocks, if the option's close 5 minutes after entry is
 # below the entry, sell then. 58 real trades: avg +Rs 14 -> +Rs 510, worst -15,961 -> -5,083. Small sample, chosen after
 # seeing the data: unproven.
@@ -262,7 +269,8 @@ def pick_check(index, day, idx, entry_ts, side):
     vol = sum(b[5] for b in pre)
     flow = round((1 if side == "CE" else -1) * sum(b[5] * ((2 * b[4] - b[2] - b[3]) / (b[2] - b[3]) if b[2] > b[3] else 0)
                                                     for b in pre) / vol, 3) if vol else None
-    ok = None if rvol is None or flow is None else bool(rvol > PICK_RVOL and flow > PICK_FLOW)
+    need = (lambda r: r >= VOL2_RVOL) if day >= VOL2_FROM else (lambda r: r > PICK_RVOL)
+    ok = None if rvol is None or flow is None else bool(need(rvol) and flow > PICK_FLOW)
     return rvol, flow, ok
 
 
@@ -480,7 +488,7 @@ def run(day=None, log=print, index="NIFTY"):
     doc["take"] = old["take"] if "take" in old else \
         doc.get("vol_ok") is not False and take_rank(day, index, doc["entry_at"], doc.get("priority")) < MAX_TAKE
     t3 = entry * (1 + T1 + 0.20)   # sell the whole lot at T3 (else the stop or 15:15)
-    early_at = ob[0] + dt.timedelta(minutes=EARLY_MIN) if index in pick_set(day) and day >= EARLY_FROM else None
+    early_at = ob[0] + dt.timedelta(minutes=EARLY_MIN) if index in FINAL_SET and day >= EARLY_FROM else None
     for b in (idx[j:] if opt_low is None else [opt[t] for t in sorted(opt) if t >= ob[0]]):
         ob_ = at_or_after(b[0])
         if ob_ is not None and ob_[2] >= t3 and b[0].time() < EXIT:

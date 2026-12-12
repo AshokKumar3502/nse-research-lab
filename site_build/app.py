@@ -1213,7 +1213,7 @@ function pickCards(ops, lastDay) {
   const head = `<h2 id="pickday" style="margin-top:14px">Pick of the day<span class="sub">${esc(fdl(lastDay))} · the same cards as on Telegram · paper trade, 1 lot</span></h2>`;
   if (!t) {
     const done = lastDay < (D.last_session || lastDay) || ops.some(x => x.signal_date === lastDay && x.status === "closed" && (x.exit_time || "") >= "13:00");
-    return head + `<div class="pcs">${pcard("grey", done ? "NO TRADE TODAY" : "NO PICK YET", "", `<div class="pt">${done ? "No pick today" : "Still watching"}</div><div class="ps">${done ? "Nothing confirmed by 13:00" : "No instrument has confirmed yet · last possible entry 13:00"}</div>`)}</div>`;
+    return head + `<div class="pcs">${pcard("grey", done ? "NO TRADE TODAY" : "NO PICK YET", "", `<div class="pt">${done ? "No pick today" : "Still watching"}</div><div class="ps">${done ? "No stock confirmed with 2x volume by 13:00" : "No stock has confirmed with 2x volume yet · last possible entry 13:00"}</div>`)}</div>`;
   }
   const call = /CE$/.test(t.symbol), lot = t.qty || 0, ein = t.entry_at.slice(11, 16), tg = (t.targets || [t.entry * 1.3]).slice(-1)[0];
   const sl = t.sl_price, chk = t.signal_date >= "2026-12-14" ? addMin(ein, 6) : null;
@@ -1510,7 +1510,7 @@ const kindPill = t => t.kind === "optbuy" ? `<span class="pill p-warn">Option bu
   : t.kind === "option" ? `<span class="pill p-warn">Option</span>` : t.kind === "swing" ? `<span class="pill p-info">Swing</span>`
   : `<span class="pill ${t.side === "long" ? "p-up" : "p-dn"}">${t.side === "long" ? "Buy" : "Sell"}</span>`;
 const IXT = {RECLTD: "REC Ltd", GODREJPROP: "Godrej Prop", INDHOTEL: "Indian Hotels", JINDALSTEL: "Jindal Steel", BSE: "BSE Ltd", ADANIENT: "Adani Ent", DIXON: "Dixon", PNB: "PNB", LAURUSLABS: "Laurus Labs", BAJFINANCE: "Bajaj Finance", RBLBANK: "RBL Bank", DLF: "DLF", ABB: "ABB", POLYCAB: "Polycab"};
-const tk = t => (t && t.pick ? `<span class="pill p-gold" title="First of the 11 instruments today to confirm the breakout (stocks: opening volume above normal and order flow its way; paper test, 11 instruments from 14 Dec 2026)">🎯 Pick of the day</span>`
+const tk = t => (t && t.pick ? `<span class="pill p-gold" title="First stock today to confirm the breakout with 9:15-9:45 volume at least 2x its normal and order flow its way (paper test from 14 Dec 2026; indexes are never the pick)">🎯 Pick of the day</span>`
     + (t.nifty_move != null ? `<span class="pill ${t.nifty_move > 0.088 ? "p-up" : "p-mute"}" title="Info only: NIFTY's move from 9:15 to the entry, the trade's way (${t.nifty_move > 0 ? "+" : ""}${t.nifty_move}%)">NIFTY ${t.nifty_move > 0.088 ? "with ✓" : "not with ✗"}</span>` : "")
     + (t.early != null ? `<span class="pill ${t.early ? "p-up" : "p-mute"}" title="Info only: entry time">${t.early ? "Before 10:00 ✓" : "After 10:00"}</span>` : "") : "")
   + (!t || t.take == null || (t.pick && !t.take) ? "" : t.take ? `<span class="pill p-info">Take</span>` : `<span class="pill p-mute">Skip</span>`);

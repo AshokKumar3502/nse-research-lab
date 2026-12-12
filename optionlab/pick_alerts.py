@@ -1,8 +1,8 @@
-"""Telegram feed for the PICK OF THE DAY (the instruments of optionlab/nifty_orb.pick_set: 11 from 14 Dec 2026). Paper trade, places no order.
+"""Telegram feed for the PICK OF THE DAY (the instruments of optionlab/nifty_orb.pick_set: from 14 Dec 2026 the 8 stocks, opening volume >= 2x normal). Paper trade, places no order.
 The only thing Telegram carries (telegram_alerts.PICK_ONLY). Messages never explain the rule (user's choice, 10 Dec 2026).
 Picture cards (optionlab/pick_cards.py, user's choice 12 Dec 2026); only BUY and the result ring, the rest arrive silently.
 
-  9:16           READY: system check and the 11 instruments' opening prices
+  9:16           READY: system check and the 8 pick stocks' opening prices
   every minute   BUY card once the pick triggers; HOLDING once it passes the 5-minute check; the result when it closes
   every 30 min   OPEN TRADE card while the pick is open
   10:30, 12:00   NO PICK YET (only if nothing triggered)
@@ -80,7 +80,7 @@ def morning_check(log=print):
     got = sum(v is not None for _, v in rows)
     stamp = now.strftime("%H:%M")
     if got:
-        ok = _post(lambda: pc.ready(rows, stamp), "READY · %s · %d instruments watched" % (stamp, len(rows)),
+        ok = _post(lambda: pc.ready(rows, stamp), "READY · %s · %d stocks watched" % (stamp, len(rows)),
                    "READY %s: system OK, prices arriving (%d of %d). Pick alert from 09:45.\n%s" % (stamp, got, len(rows), FOOT), True)
     else:
         ok = _send("⚠️ %s system check: job running and Telegram OK, but NO prices yet (holiday or feed problem).\n%s" % (stamp, FOOT))
@@ -211,7 +211,7 @@ if __name__ == "__main__":     # python -m optionlab.pick_alerts --sample : the 
         d = {"day": "2026-12-14", "index": "PNB", "symbol": "PNB 101 CE", "side": "CE", "strike": 101, "expiry": "2026-12-29", "lot": 8000,
              "entry": 3.2, "entry_at": "2026-12-14 10:04", "sl_option": 2.55, "status": "open", "targets": [3.52, 3.84, 4.16],
              "last": 3.31, "last_at": "2026-12-14 10:10", "gross": 880.0}
-        steps = [(lambda: pc.ready(rows, "09:16"), "SAMPLE · READY · 09:16 · 11 instruments watched", True),
+        steps = [(lambda: pc.ready(rows, "09:16"), "SAMPLE · READY · 09:16 · 8 stocks watched", True),
                  (lambda: pc.waiting("10:30"), "SAMPLE · NO PICK YET · 10:30", True),
                  (lambda: pc.buy(d), "SAMPLE · 🎯 BUY PNB 101 CE at ₹3.2 · 10:04", False),
                  (lambda: pc.holding(d), "SAMPLE · ✅ 5-MIN CHECK PASSED · PNB 101 CE stays open", True),

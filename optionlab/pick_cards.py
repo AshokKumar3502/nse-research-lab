@@ -1,7 +1,7 @@
 """Picture cards for the PICK OF THE DAY Telegram feed (optionlab/pick_alerts.py): one clean card per alert type,
 same layout every time, readable on a phone. PNG bytes, about 50 KB, rendered in ~0.1 s (as fast as a text message).
 
-  ready(rows, stamp)          9:16  system OK + the 11 instruments' opening prices
+  ready(rows, stamp)          9:16  system OK + the 8 pick stocks' opening prices
   waiting(stamp)              10:30 / 12:00  no pick yet
   buy(doc)                    the pick's entry
   holding(doc)                passed the 5-minute check
@@ -137,7 +137,7 @@ def ready(rows, stamp):
     """rows: [(name, open price or None)]"""
     n = (len(rows) + 1) // 2
     c = _C(BLUE, "READY", stamp, 300 + 62 * n + 110)
-    c.row("System OK · prices live · %d instruments watched" % sum(v is not None for _, v in rows), TEXT, 32, True)
+    c.row("System OK · prices live · %d stocks watched" % sum(v is not None for _, v in rows), TEXT, 32, True)
     c.y += 6
     for i, (name, v) in enumerate(rows):
         x, y = 52 + (i % 2) * 500, c.y + (i // 2) * 62
@@ -146,13 +146,13 @@ def ready(rows, stamp):
         tw = c.d.textlength(t, font=font(30, True))
         c.d.text((x + 440 - tw, y), t, font=font(30, True), fill=TEXT)
     c.y += n * 62 + 10
-    c.row("Pick alert from 09:45", LAMBER, 30, True)
+    c.row("Pick needs opening volume 2x normal · from 09:45", LAMBER, 30, True)
     return c.png()
 
 
 def waiting(stamp):
     c = _C(GREY, "NO PICK YET", stamp, 420)
-    c.title("Still watching", "No instrument has confirmed yet")
+    c.title("Still watching", "No stock has confirmed with 2x volume yet")
     c.row("Last possible entry 13:00", TEXT, 32, True)
     return c.png()
 
@@ -216,7 +216,7 @@ def result(doc):
 
 def no_trade(stamp):
     c = _C(GREY, "NO TRADE TODAY", stamp, 420)
-    c.title("Nothing confirmed by 13:00", "No position taken · nothing to do")
+    c.title("No pick by 13:00", "No stock confirmed with 2x opening volume · nothing to do")
     return c.png()
 
 
