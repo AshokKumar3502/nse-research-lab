@@ -2,7 +2,8 @@
 The only thing Telegram carries (telegram_alerts.PICK_ONLY). Messages never explain the rule (user's choice, 10 Dec 2026).
 
   9:16     system check: the GitHub job is running, Upstox prices arrive, Telegram works; the day's watchlist
-  9:45+    every minute: the pick's ENTRY card once it triggers, and its result card when it closes
+  9:45+    every minute: the pick's ENTRY card once it triggers, "5-min check passed" once it is still held after the
+           5-minute check (from 14 Dec 2026), and its result card when it closes
   9:45+    every 10 minutes: "no pick triggered yet", or the pick's P&L while it is open
   13:00    "no pick today" once, if nothing triggered
 What was sent is kept in state/picks/telegram-pick-YYYY-MM-DD.json so a restarted job does not repeat it.
@@ -92,6 +93,14 @@ def _ticks(pk):
     return "NIFTY %s · before 10:00 %s" % ("✓" if m is not None and m > orb.PICK_MKT else "✗", "✓" if pk.get("early") else "✗")
 
 
+def check5_due(pk):
+    """True once the 5-minute check's candle has closed (entry minute + 5, closed one minute later) and the trade is held."""
+    if str(pk.get("day")) < str(orb.EARLY_FROM) or not pk.get("entry_at") or not pk.get("last_at"):
+        return False
+    t = dt.datetime.fromisoformat(pk["entry_at"]) + dt.timedelta(minutes=orb.EARLY_MIN + 1)
+    return pk["status"] == "open" and pk["last_at"] >= t.strftime("%Y-%m-%d %H:%M")
+
+
 def update(docs, log=print, ten_min=False):
     """Call every minute (the pick's entry and result) and every 10 minutes (ten_min=True: no-pick / P&L)."""
     if not _on() or not docs:
@@ -110,6 +119,12 @@ def update(docs, log=print, ten_min=False):
             format(round(pk["entry"] * (pk.get("lot") or 0)), ","), sl, tg._tline(pk), _ticks(pk), FOOT)
         if _card("entry", pk, "🎯 PICK OF THE DAY: BUY %s at Rs %s (%s) · %s" % (pk["symbol"], pk["entry"], pk["entry_at"][11:], _ticks(pk)), text):
             st["sent"].append("entry")
+            n += 1
+    if pk is not None and pk["status"] == "open" and "entry" in st["sent"] and "check5" not in st["sent"] and check5_due(pk):
+        text = "✅ %s · 5-min check passed: %s holding\nEntry Rs %s at %s → now Rs %s\n%s" % (
+            pk["last_at"][11:], pk["symbol"], pk["entry"], pk["entry_at"][11:], pk["last"], FOOT)
+        if _send(text):
+            st["sent"].append("check5")
             n += 1
     if pk is not None and pk["status"] == "closed" and "result" not in st["sent"]:
         text = "🎯 PICK CLOSED: %s %s\nEntry Rs %s at %s, exit Rs %s at %s (%s)\nNet P&L %s for 1 lot after Rs %s charges\n%s" % (
@@ -142,7 +157,7 @@ if __name__ == "__main__":     # python -m optionlab.pick_alerts --sample : the 
     import sys
     if "--sample" in sys.argv:
         _send("SAMPLE (made-up numbers): the PICK OF THE DAY feed, in order. 1) 9:16 check  2) 'no pick triggered yet' "
-              "every 10 min  3) the pick  4) its P&L every 10 min  5) the result.")
+              "every 10 min  3) the pick  4) 5-min check passed  5) its P&L every 10 min  6) the result.")
         ok = _send("✅ 09:16 system check: GitHub job running, prices arriving (11 of 11), Telegram OK.\n\n🎯 Today's watchlist:\n"
                    "• NIFTY 50: open 25,700.00\n• SENSEX: open 83,800.00\n• BANKNIFTY: open 63,900.00\n• BSE Ltd: open 4,030.00\n"
                    "• Laurus Labs: open 2,715.00\n• PNB: open 100.85\n• Adani Ent: open 2,470.00\n• Godrej Prop: open 1,840.00\n"
@@ -154,6 +169,7 @@ if __name__ == "__main__":     # python -m optionlab.pick_alerts --sample : the 
              "nifty_move": 0.21, "early": False, "targets": [3.52, 3.84, 4.16], "target_hits": [], "last": 3.2,
              "last_at": "2026-12-11 10:04", "gross": 0.0}
         ok &= _card("entry", d, "🎯 PICK OF THE DAY: BUY PNB 101 CE at Rs 3.2 (10:04) · " + _ticks(d), "")
+        ok &= _send("✅ 10:10 · 5-min check passed: PNB 101 CE holding\nEntry Rs 3.2 at 10:04 → now Rs 3.31\n" + FOOT)
         ok &= _send("🎯 PICK P&L 10:15 · PNB 101 CE\nEntry Rs 3.2 at 10:04 → now Rs 3.45\nP&L +Rs 2,000 (1 lot, before charges)\n"
                     "Stop-loss Rs 2.55 · targets T1 Rs 3.52 · T2 Rs 3.84 · T3 Rs 4.16\n" + FOOT)
         c = dict(d, status="closed", exit=4.16, exit_at="2026-12-11 11:38", why="Target T3", gross=7680.0, charges=120.0, net=7560.0,
