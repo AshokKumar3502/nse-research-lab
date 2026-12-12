@@ -298,6 +298,24 @@ def _mark_pick(docs):
                 d["pick_levels"] = [nifty_orb.level_name(lv) for lv, ix in best.items() if lv is not None and ix == d.get("index")]
 
 
+_FB = {}
+
+
+def _fakebo(day=None):
+    """Fake-breakout paper trades (NIFTY, SENSEX); True when a trade opened or closed since the last call."""
+    from optionlab import fake_bo
+    changed = False
+    for ix in fake_bo.SET:
+        try:
+            d = fake_bo.run(day, index=ix, log=log)
+            st = [t.get("status") for t in d.get("trades", [])]
+            changed |= _FB.get(ix) not in (None, st)
+            _FB[ix] = st
+        except Exception as e:     # noqa: BLE001
+            log("fake breakout %s: %s" % (ix, e))
+    return changed
+
+
 def live(every_min=10, until=(15, 20)):
     """Every 10 minutes in market hours: today's 1-minute prices for every open or pending paper trade ->
     paper book (SL checks, P&L) -> docs/data/live.json, which the app reads without a site rebuild."""
@@ -336,6 +354,7 @@ def live(every_min=10, until=(15, 20)):
             except Exception as e:     # noqa: BLE001
                 log("%s option: %s" % (index.lower(), e))
         _mark_pick(docs)
+        _fakebo()
         try:
             telegram_alerts.board(docs, log=log)       # one card for all instruments, every 10 minutes
         except Exception as e:     # noqa: BLE001
@@ -351,6 +370,7 @@ def live(every_min=10, until=(15, 20)):
             json.dump(data, fh, default=str)
         log("live: %d stocks priced, %s" % (len(syms), data["updated"]["at"]))
         for f in glob.glob(os.path.join(config.DATA, "picks", "option-*-%s.json" % today)) + \
+                glob.glob(os.path.join(config.DATA, "picks", "fakebo-*-%s.json" % today)) + \
                 glob.glob(os.path.join(config.DATA, "picks", "range-widths.json")):   # keep the day's trades + range history
             _copy(f, os.path.join(STATE, "picks", os.path.basename(f)))
         _git_push(["docs/data/live.json", "docs/paper.json", "state/picks"],
@@ -378,6 +398,8 @@ def live(every_min=10, until=(15, 20)):
             except Exception as e:     # noqa: BLE001
                 log("watch %s: %s" % (index, e))
         _mark_pick(docs)
+        if datetime.datetime.now(config.IST).minute % 5 == 0:
+            changed = _fakebo() or changed
         for doc in docs:      # instant Telegram: "ready to enter" near the range edge, and the entry card; the rest is on the board
             try:
                 telegram_alerts.notify(doc, log=log, status=False, only=("near_high", "near_low", "entry"))
@@ -445,6 +467,7 @@ def evening():
     _sday = session_day("evening")             # the trading day this evening job settles (even after midnight)
     for _ix in __import__("optionlab.nifty_orb", fromlist=["INDEXES"]).INDEXES:
         _step("%s option (final)" % _ix.lower(), lambda i=_ix: __import__("optionlab.nifty_orb", fromlist=["run"]).run(_sday, log=log, index=i))
+    _step("fake breakout (final)", lambda: _fakebo(_sday))
     _step("real vs model", lambda: __import__("optionlab.replay", fromlist=["real_vs_model"]).real_vs_model(log=log))
 
     def _reel_backup():                          # the day's video, if the 15:20 live job did not send it

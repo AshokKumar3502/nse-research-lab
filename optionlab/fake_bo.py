@@ -1,0 +1,190 @@
+"""Multi-touch FAKE BREAKOUT reversal on NIFTY and SENSEX, 5-minute candles, paper traded from 14 Dec 2026.
+
+UNPROVEN (13 Dec 2026 backtest, real index candles, 1 futures lot after costs): run >= 0.2% on 5-min made NIFTY
++Rs 50k on 74 trades (2022-26) and SENSEX +Rs 72k on 37 (2023-26), t <= 1.5; the same rule LOST on BANKNIFTY and on
+3-min candles. Best of 18 variants, so likely chance. This paper trade on real option prices is the test.
+The rule:
+  level   swing highs (lows) of the last 2 sessions within 0.05% of each other, 3+ touches, never CLOSED through
+  break   a 5-min close beyond the level by > 0.05%
+  fake    within 6 candles the price ran >= 0.2% past the level and a candle CLOSES back on the other side
+  trade   resistance fake-up -> buy the ATM PUT, support fake-down -> buy the ATM CALL, at the next candle's open
+  stop    the index back past the fake-break extreme (+/- 0.03%); target 2R on the index; else 15:15
+  when    signals 9:45-14:30, at most 2 a day
+P&L per lot on the option's real 1-minute prices after charges. Nothing here places an order.
+-> data/picks/fakebo-<index>-YYYY-MM-DD.json
+"""
+import datetime as dt
+import glob
+import json
+import os
+
+from warehouse import config
+
+TOL, BUF, MIN_RUN, LOOK, MAX_A_DAY, R_TARGET = 0.0005, 0.0003, 0.002, 6, 2, 2.0
+FROM, LAST, EXIT = dt.time(9, 45), dt.time(14, 30), dt.time(15, 15)
+START = dt.date(2026, 12, 14)
+SET = ("NIFTY", "SENSEX")
+
+
+def five(bars):
+    """1-minute (ts, o, h, l, c, ...) -> 5-minute (ts, o, h, l, c), candles labelled by their start."""
+    out = {}
+    for b in bars:
+        t = b[0].replace(minute=b[0].minute - b[0].minute % 5, second=0, microsecond=0)
+        if t in out:
+            o, h, l, _ = out[t][1:]
+            out[t] = (t, o, max(h, b[2]), min(l, b[3]), b[4])
+        else:
+            out[t] = (t, b[1], b[2], b[3], b[4])
+    return [out[t] for t in sorted(out)]
+
+
+def scan(c5, day):
+    """Signals on `day` from 5-minute candles of the 2 sessions before it plus `day` (only complete candles).
+    Each: dict(i=index of the candle that closed back, entry_i=i+1, side, level, far, stop, touches, run)."""
+    ts = [b[0] for b in c5]
+    o, h, l, c = ([b[k] for b in c5] for k in (1, 2, 3, 4))
+    n = len(c5)
+    ph = [k for k in range(2, n - 2) if h[k] == max(h[k - 2:k + 3])]
+    pl = [k for k in range(2, n - 2) if l[k] == min(l[k - 2:k + 3])]
+    seen, out = set(), []
+    for i in range(n - 1):
+        if ts[i].date() != day or not (FROM <= ts[i].time() <= LAST) or len(out) >= MAX_A_DAY:
+            continue
+        for sd, P, ext in ((-1, ph, h), (1, pl, l)):
+            hit = None
+            for b in range(i - 1, max(i - LOOK - 1, 0), -1):
+                if ts[b].date() != day:
+                    break
+                pv = [k for k in P if i - 150 <= k <= b - 3]
+                for L in sorted({round(ext[k], 1) for k in pv}):
+                    tch = [k for k in pv if abs(ext[k] - L) / L < TOL]
+                    if len(tch) < 3:
+                        continue
+                    lv = max(ext[k] for k in tch) if sd < 0 else min(ext[k] for k in tch)
+                    first = min(tch)
+                    if sd < 0:
+                        if any(x > lv * (1 + TOL) for x in c[first:b]) or not c[b] > lv * (1 + TOL):
+                            continue
+                        if any(x < lv for x in c[b + 1:i]) or not c[i] < lv:
+                            continue
+                        far = max(h[b:i + 1]); run = far / lv - 1; stop = far * (1 + BUF)
+                    else:
+                        if any(x < lv * (1 - TOL) for x in c[first:b]) or not c[b] < lv * (1 - TOL):
+                            continue
+                        if any(x > lv for x in c[b + 1:i]) or not c[i] > lv:
+                            continue
+                        far = min(l[b:i + 1]); run = 1 - far / lv; stop = far * (1 - BUF)
+                    key = (sd, round(lv, 1))
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    hit = dict(i=i, entry_i=i + 1, side="CE" if sd > 0 else "PE", level=round(lv, 2), far=round(far, 2),
+                               stop=round(stop, 2), touches=len(tch), run=round(run * 100, 3))
+                    break
+                if hit:
+                    break
+            if hit and hit["run"] >= MIN_RUN * 100:
+                out.append(hit)
+    return out
+
+
+def index_exit(c5, sig, sd_entry):
+    """Index-level exit for a signal entered at the open of candle entry_i: stop, 2R target or 15:15.
+    Returns (exit candle ts, index level, why) or None while still open."""
+    sd = 1 if sig["side"] == "CE" else -1
+    risk = abs(sd_entry - sig["stop"])
+    tgt = sd_entry + sd * R_TARGET * risk
+    for b in c5[sig["entry_i"]:]:
+        if b[0].time() >= EXIT:
+            return b[0], b[1], "15:15"
+        if (b[3] <= sig["stop"]) if sd > 0 else (b[2] >= sig["stop"]):
+            return b[0], sig["stop"], "stop"
+        if (b[2] >= tgt) if sd > 0 else (b[3] <= tgt):
+            return b[0], tgt, "2R target"
+    return None
+
+
+def _path(index, day):
+    return os.path.join(config.DATA, "picks", "fakebo-%s-%s.json" % (index.lower(), day))
+
+
+def run(day=None, index="NIFTY", log=print):
+    """Today's (or a past day's) fake-breakout paper trades for one index, on real option prices."""
+    from optionlab import nifty_orb as no
+    ix = no.INDEXES[index]
+    day = day or config.today_ist()
+    now = dt.datetime.now(config.IST).replace(tzinfo=None)
+    p = _path(index, day)
+    if os.path.exists(p):
+        with open(p, encoding="utf-8") as fh:
+            old = json.load(fh)
+        if old.get("final"):
+            return old
+    doc = {"day": str(day), "index": index, "trades": [], "updated": now.strftime("%H:%M"), "final": False}
+    if day < START or day.weekday() >= 5:
+        return doc
+    prev, d = [], day
+    while len(prev) < 2 and (day - d).days < 10:          # the 2 sessions before today (holidays skipped)
+        d -= dt.timedelta(days=1)
+        if d.weekday() < 5:
+            bars = no.candles(ix["key"], d)
+            if bars:
+                prev = bars + prev
+    today = [b for b in no.candles(ix["key"], day) if b[0] + dt.timedelta(minutes=1) <= now]
+    if not today:
+        return doc
+    c5 = five(prev + today)
+    if c5[-1][0] + dt.timedelta(minutes=4) > today[-1][0]:
+        c5 = c5[:-1]                                     # the last 5-min candle is still forming
+    for s in scan(c5, day):
+        if s["entry_i"] >= len(c5):
+            doc["trades"].append(dict(side=s["side"], level=s["level"], signal_at=c5[s["i"]][0].strftime("%H:%M"),
+                                      status="waiting", note="Entry at the next 5-min candle's open"))
+            continue
+        en_t, en_ix = c5[s["entry_i"]][0], c5[s["entry_i"]][1]
+        if (en_ix - s["stop"]) * (1 if s["side"] == "CE" else -1) <= 0:
+            continue                                         # opened past the stop: no trade (as in the backtest)
+        strike = round(en_ix / ix["step"]) * ix["step"]
+        cs = [x for x in no.contracts(day, index) if x["type"] == s["side"] and x["strike"] == strike and x["expiry"] >= str(day)]
+        if not cs:
+            doc["trades"].append(dict(side=s["side"], level=s["level"], status="error", note="No %s %d contract" % (s["side"], strike)))
+            continue
+        con = min(cs, key=lambda x: x["expiry"])
+        opt = {b[0]: b for b in no.candles(con["key"], day)}
+        ob = opt.get(en_t) or next((opt[t] for t in sorted(opt) if t >= en_t), None)
+        if ob is None:
+            continue
+        risk = abs(en_ix - s["stop"])
+        t = dict(side=s["side"], level=s["level"], touches=s["touches"], run_pct=s["run"], far=s["far"],
+                 signal_at=c5[s["i"]][0].strftime("%H:%M"), entry_at=ob[0].strftime("%H:%M"), index_entry=round(en_ix, 2),
+                 stop=s["stop"], target=round(en_ix + (1 if s["side"] == "CE" else -1) * R_TARGET * risk, 2),
+                 symbol="%s %d %s" % (index, strike, s["side"]), expiry=con["expiry"], lot=con["lot"], entry=ob[1], status="open")
+        x = index_exit(c5, s, en_ix)
+        if x:
+            xb = opt.get(x[0]) or next((opt[k] for k in sorted(opt) if k >= x[0]), None) or ob
+            t.update(status="closed", exit_at=x[0].strftime("%H:%M"), exit=xb[1], why=x[2], index_exit=round(x[1], 2))
+            last = xb[1]
+        else:
+            lastb = opt[max(opt)]
+            last = lastb[4]
+            t.update(last=last, last_at=(lastb[0] + dt.timedelta(minutes=1)).strftime("%H:%M"))
+        gross = (last - t["entry"]) * t["lot"]
+        t.update(gross=round(gross), charges=no.charges(t["entry"], last, t["lot"]))
+        t["net"] = round(gross - t["charges"])
+        doc["trades"].append(t)
+    doc["final"] = day < now.date() or now.time() >= dt.time(15, 20)
+    doc["net"] = sum(t.get("net", 0) for t in doc["trades"])
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, indent=1, default=str)
+    return doc
+
+
+def history():
+    """Every saved day, newest first, for the app."""
+    out = []
+    for f in glob.glob(os.path.join(config.DATA, "picks", "fakebo-*.json")):
+        with open(f, encoding="utf-8") as fh:
+            out.append(json.load(fh))
+    return sorted(out, key=lambda d: (d["day"], d["index"]), reverse=True)

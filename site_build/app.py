@@ -143,7 +143,16 @@ def collect():
             "regime": (sw or {}).get("regime"), "swing_session": (sw or {}).get("session"),
             "swing_status": (sw or {}).get("status"), "swing_today": swing_today, "intraday_today": intraday_today,
             "summary": book.get("summary", {}), "daily": book.get("daily", []), "trades": book.get("trades", []),
-            "verdicts": verdicts, "option_day": option_day}
+            "verdicts": verdicts, "option_day": option_day, "fakebo": _fakebo()}
+
+
+def _fakebo():
+    """Fake-breakout paper trades (NIFTY, SENSEX) for the app, newest day first."""
+    try:
+        from optionlab import fake_bo
+        return [d for d in fake_bo.history() if d.get("trades")][:60]
+    except Exception:          # noqa: BLE001
+        return []
 
 
 def build():
@@ -1208,6 +1217,20 @@ function pladder(stop, entry, now, target) {
     ${[[stop, "Stop", "#f87171"], [entry, "Buy", "#f1f5f9"], [target, "Target", "#4ade80"]].map(([v, l, k]) => `<em style="left:${X(v)}%;background:${k}"></em><u style="left:${cl(v)}%;color:${k}">${l} ${px2(v)}</u>`).join("")}
     <s style="left:${X(now)}%;background:${c}"></s><u class="nw" style="left:${cl(now)}%;color:${c}">Now ${px2(now)}</u></div>`;
 }
+function fakeBo() {
+  const ds = D.fakebo || [];
+  const ts = ds.flatMap(d => (d.trades || []).filter(t => t.entry != null).map(t => ({...t, day: d.day, index: d.index})));
+  const tot = ts.reduce((a, t) => a + (t.net || 0), 0), cl = ts.filter(t => t.status === "closed");
+  const head = `<h2 id="fakebo" style="margin-top:14px">Fake breakout · NIFTY &amp; SENSEX<span class="sub">Paper trial from 14 Dec · UNPROVEN · a level hit 3+ times breaks, runs 0.2%+, closes back on 5-min → PE at resistance, CE at support · stop past the fake extreme, 2R or 15:15 · 1 lot, real option prices, after charges</span></h2>`;
+  if (!ts.length) return head + `<div class="empty">No fake-breakout signal yet. It is rare: about 2–3 a month on NIFTY and SENSEX together.</div>`;
+  return head + `<div class="kpis" style="margin-bottom:8px"><div><div class="k">Total</div><div class="v">${sgn(tot)}</div></div><div><div class="k">Trades</div><div class="v">${ts.length}</div></div>
+    <div><div class="k">Win rate</div><div class="v">${cl.length ? Math.round(cl.filter(t => t.net > 0).length / cl.length * 100) + "%" : "–"}</div></div></div>
+    <div class="list"><table><caption class="sr">Fake-breakout paper trades</caption><thead><tr><th scope="col">Day</th><th scope="col">Trade</th><th scope="col">In → out</th><th scope="col">Exit</th><th scope="col" class="r">Net</th></tr></thead><tbody>${
+    ts.map(t => `<tr><td>${esc(fdl(t.day))}</td><td>${esc(t.symbol)}<div class="sub">level ${esc(t.level)} · ${esc(t.touches)} touches · ran ${esc(t.run_pct)}%</div></td>
+      <td>${esc(t.entry_at)} ₹${esc(t.entry)} → ${t.status === "closed" ? esc(t.exit_at) + " ₹" + esc(t.exit) : "now ₹" + esc(t.last)}</td>
+      <td>${t.status === "closed" ? esc(t.why) : "open"}</td><td class="r">${sgn(t.net)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
 function pickCards(ops, lastDay) {
   if (!lastDay) return "";
   const ps = ops.filter(x => x.pick && x.signal_date === lastDay).sort((a, b) => a.entry_at.localeCompare(b.entry_at));
@@ -1269,7 +1292,7 @@ function liveBoard() {
     <div><div class="k">Open now</div><div class="v">${open}</div></div>
     <div><div class="k">Capital used · ${esc(fd(lastDay || ""))}</div><div class="v">${(() => { const c = ops.filter(t => t.signal_date === lastDay && t.take !== false)
       .reduce((a, t) => a + t.entry * t.qty, 0); return c ? inr(Math.round(c)) : "–"; })()}</div></div>${PER === "day" ? daySpark(ops.filter(t => t.signal_date === lastDay)) : ""}</div>${glance(ops, lastDay)}
-    ${pickCards(ops, lastDay)}<h2 id="board" style="margin-top:14px">Live board<span class="sub">Latest paper trade for each instrument · tap one to open the trade, › for all its trades</span></h2>
+    ${pickCards(ops, lastDay)}${fakeBo()}<h2 id="board" style="margin-top:14px">Live board<span class="sub">Latest paper trade for each instrument · tap one to open the trade, › for all its trades</span></h2>
     <div class="tools"><div class="seg" role="group" aria-label="Board view">${[["list", "List"], ["grid", "Grid"]].map(([k, l]) => `<button type="button" data-bv="${k}" aria-pressed="${boardView() === k}">${l}</button>`).join("")}</div>
     <label class="sr" for="bsort">Sort the board</label><select id="bsort" class="sel">${[["default", "Default order"], ["pnl", "P&L: high to low"], ["pnl_asc", "P&L: low to high"], ["name", "Name A–Z"], ["pri", "Priority first"]]
       .map(([k, l]) => `<option value="${k}"${BSORT === k ? " selected" : ""}>${l}</option>`).join("")}</select></div>`;
