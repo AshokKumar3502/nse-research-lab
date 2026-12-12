@@ -1,0 +1,205 @@
+"""Picture cards for the PICK OF THE DAY Telegram feed (optionlab/pick_alerts.py): one clean card per alert type,
+same layout every time, readable on a phone. PNG bytes, about 50 KB, rendered in ~0.1 s (as fast as a text message).
+
+  ready(rows, stamp)          9:16  system OK + the 11 instruments' opening prices
+  waiting(stamp)              10:30 / 12:00  no pick yet
+  buy(doc)                    the pick's entry
+  holding(doc)                passed the 5-minute check
+  update(doc)                 open position, every 30 minutes
+  result(doc)                 closed: profit / loss
+  no_trade(stamp)             13:00 nothing confirmed
+  summary(day, pick, month)   15:20 the day and the month so far
+Never shows the rule. Needs Pillow; the caller falls back to text.
+"""
+import datetime as dt
+import io
+
+from PIL import Image, ImageDraw
+
+from .telegram_cards import font
+
+W = 1080
+BG, PANEL, LINE = (15, 23, 42), (30, 41, 59), (51, 65, 85)
+TEXT, MUTED = (241, 245, 249), (148, 163, 184)
+GREEN, RED, BLUE, AMBER, GREY, VIOLET = (22, 163, 74), (220, 38, 38), (37, 99, 235), (217, 119, 6), (71, 85, 105), (124, 58, 237)
+LGREEN, LRED, LAMBER = (74, 222, 128), (248, 113, 113), (251, 191, 36)
+FOOT = "Paper trade · 1 lot · Not investment advice"
+
+
+def _rs(x, sign=False):
+    s = "₹" + format(abs(round(x)), ",")
+    return ("+" if x > 0 else "−" if x < 0 else "") + s if sign else s
+
+
+def _px(x):
+    return "₹" + format(x, ",.2f")
+
+
+def _pct(a, b):
+    return (b / a - 1) * 100 if a else 0.0
+
+
+class _C:
+    def __init__(self, colour, label, stamp, h=None):
+        self.im = Image.new("RGB", (W, 1600), BG)        # cropped to the content in png()
+        self.d = ImageDraw.Draw(self.im)
+        self.d.rectangle([0, 0, W, 132], fill=colour)
+        self.d.text((52, 22), "PICK OF THE DAY", font=font(26, True), fill=(255, 255, 255, 200))
+        self.d.text((52, 54), label, font=font(56, True), fill=(255, 255, 255))
+        tw = self.d.textlength(stamp, font=font(34, True))
+        self.d.text((W - 52 - tw, 70), stamp, font=font(34, True), fill=(255, 255, 255))
+        self.y = 160
+
+    def title(self, text, sub=None, colour=TEXT):
+        self.d.text((52, self.y), text, font=font(58, True), fill=colour)
+        self.y += 76
+        if sub:
+            self.d.text((52, self.y), sub, font=font(30), fill=MUTED)
+            self.y += 48
+        self.y += 10
+
+    def big(self, label, value, colour):
+        self.d.rounded_rectangle([40, self.y, W - 40, self.y + 150], 22, fill=PANEL)
+        self.d.text((70, self.y + 20), label, font=font(28), fill=MUTED)
+        self.d.text((70, self.y + 56), value, font=font(70, True), fill=colour)
+        self.y += 172
+
+    def boxes(self, items, cols=None):
+        cols = cols or len(items)
+        gap, bw, bh = 18, (W - 80 - 18 * (cols - 1)) // cols, 118
+        for i, (k, v, c) in enumerate(items):
+            r, q = divmod(i, cols)
+            x, y = 40 + q * (bw + gap), self.y + r * (bh + gap)
+            self.d.rounded_rectangle([x, y, x + bw, y + bh], 18, fill=PANEL)
+            self.d.text((x + 24, y + 16), k, font=font(26), fill=MUTED)
+            self.d.text((x + 24, y + 52), v, font=font(44, True), fill=c)
+        self.y += ((len(items) + cols - 1) // cols) * (bh + gap) + 6
+
+    def ladder(self, stop, entry, now, target):
+        """Stop ---- entry ---- target bar with a marker at the current price."""
+        x0, x1, y = 90, W - 90, self.y + 70
+        lo, hi = min(stop, now, entry), max(target, now, entry)
+        X = lambda v: x0 + (x1 - x0) * ((v - lo) / (hi - lo) if hi > lo else 0.5)
+        self.d.rounded_rectangle([40, self.y, W - 40, self.y + 170], 22, fill=PANEL)
+        self.d.rounded_rectangle([X(stop), y - 7, X(entry), y + 7], 7, fill=(127, 29, 29))
+        self.d.rounded_rectangle([X(entry), y - 7, X(target), y + 7], 7, fill=(20, 83, 45))
+        for v, lab, c in ((stop, "Stop", LRED), (entry, "Buy", TEXT), (target, "Target", LGREEN)):
+            self.d.line([X(v), y - 20, X(v), y + 20], fill=c, width=4)
+            t = "%s %s" % (lab, _px(v))
+            tw = self.d.textlength(t, font=font(24, True))
+            self.d.text((min(max(X(v) - tw / 2, 50), W - 50 - tw), y + 30), t, font=font(24, True), fill=c)
+        c = LGREEN if now >= entry else LRED
+        self.d.ellipse([X(now) - 16, y - 16, X(now) + 16, y + 16], fill=c, outline=BG, width=4)
+        t = "Now %s" % _px(now)
+        tw = self.d.textlength(t, font=font(26, True))
+        self.d.text((min(max(X(now) - tw / 2, 50), W - 50 - tw), y - 58), t, font=font(26, True), fill=c)
+        self.y += 190
+
+    def row(self, text, colour=MUTED, size=30, bold=False):
+        self.d.text((52, self.y), text, font=font(size, bold), fill=colour)
+        self.y += size + 18
+
+    def png(self, foot=FOOT):
+        y = self.y + 14
+        self.d.line([40, y, W - 40, y], fill=LINE, width=2)
+        self.d.text((52, y + 16), foot, font=font(26), fill=MUTED)
+        b = io.BytesIO()
+        self.im.crop((0, 0, W, y + 70)).save(b, "PNG", optimize=True)
+        return b.getvalue()
+
+
+def _opt(doc):
+    call = doc.get("side") == "CE"
+    try:
+        e = dt.date.fromisoformat(doc.get("expiry", "")).strftime("%d %b %Y")
+    except ValueError:
+        e = doc.get("expiry", "")
+    return "%s option · expiry %s" % ("Call" if call else "Put", e)
+
+
+def ready(rows, stamp):
+    """rows: [(name, open price or None)]"""
+    n = (len(rows) + 1) // 2
+    c = _C(BLUE, "READY", stamp, 300 + 62 * n + 110)
+    c.row("System OK · prices live · %d instruments watched" % sum(v is not None for _, v in rows), TEXT, 32, True)
+    c.y += 6
+    for i, (name, v) in enumerate(rows):
+        x, y = 52 + (i % 2) * 500, c.y + (i // 2) * 62
+        c.d.text((x, y), name, font=font(30), fill=MUTED)
+        t = format(v, ",.2f") if v is not None else "—"
+        tw = c.d.textlength(t, font=font(30, True))
+        c.d.text((x + 440 - tw, y), t, font=font(30, True), fill=TEXT)
+    c.y += n * 62 + 10
+    c.row("Pick alert from 09:45", LAMBER, 30, True)
+    return c.png()
+
+
+def waiting(stamp):
+    c = _C(GREY, "NO PICK YET", stamp, 420)
+    c.title("Still watching", "No instrument has confirmed yet")
+    c.row("Last possible entry 13:00", TEXT, 32, True)
+    return c.png()
+
+
+def buy(doc):
+    call, lot = doc.get("side") == "CE", doc.get("lot") or 0
+    c = _C(GREEN if call else RED, "BUY  %s" % ("▲ CALL" if call else "▼ PUT"), doc["entry_at"][11:16], 900)
+    c.title(doc["symbol"], _opt(doc))
+    t3 = (doc.get("targets") or [doc["entry"] * 1.3])[-1]
+    sl = doc.get("sl_option")
+    c.boxes([("Buy price", _px(doc["entry"]), TEXT), ("Stop-loss", _px(sl) if sl else "Range", LRED),
+             ("Target", _px(t3), LGREEN), ("Lot", "%s qty" % format(lot, ","), TEXT)], cols=2)
+    c.row("Capital %s  ·  max loss at stop %s" % (_rs(doc["entry"] * lot), _rs((sl - doc["entry"]) * lot, True) if sl else "—"), TEXT, 30, True)
+    return c.png()
+
+
+def _live(doc, colour, label, sub):
+    lot = doc.get("lot") or 0
+    g = (doc["last"] - doc["entry"]) * lot
+    col = LGREEN if g > 0 else LRED if g < 0 else TEXT
+    c = _C(colour, label, doc["last_at"][11:16], 820)
+    c.title(doc["symbol"], sub)
+    c.big("P&L now (1 lot, before charges)", "%s   %+.1f%%" % (_rs(g, True), _pct(doc["entry"], doc["last"])), col)
+    t3 = (doc.get("targets") or [doc["entry"] * 1.3])[-1]
+    c.ladder(doc.get("sl_option") or doc["entry"] * 0.8, doc["entry"], doc["last"], t3)
+    return c.png()
+
+
+def holding(doc):
+    return _live(doc, VIOLET, "HOLDING", "5-minute check passed · trade stays open")
+
+
+def update(doc):
+    return _live(doc, BLUE, "OPEN TRADE", "Bought %s at %s" % (_px(doc["entry"]), doc["entry_at"][11:16]))
+
+
+def result(doc):
+    win = doc["net"] > 0
+    c = _C(GREEN if win else RED, "CLOSED · %s" % ("PROFIT" if win else "LOSS"), doc["exit_at"][11:16], 820)
+    c.title(doc["symbol"], "Exit: %s" % doc.get("reason", ""))
+    c.big("Net P&L (1 lot, after %s charges)" % _rs(doc.get("charges") or 0), _rs(doc["net"], True), LGREEN if win else LRED)
+    c.boxes([("Bought · %s" % doc["entry_at"][11:16], _px(doc["entry"]), TEXT),
+             ("Sold · %s" % doc["exit_at"][11:16], _px(doc["exit"]), LGREEN if win else LRED),
+             ("Move", "%+.1f%%" % _pct(doc["entry"], doc["exit"]), LGREEN if win else LRED)])
+    return c.png()
+
+
+def no_trade(stamp):
+    c = _C(GREY, "NO TRADE TODAY", stamp, 420)
+    c.title("Nothing confirmed by 13:00", "No position taken · nothing to do")
+    return c.png()
+
+
+def summary(day, pick, month):
+    """pick: None or (symbol, net, reason); month: (trades, wins, net)."""
+    c = _C(VIOLET, "DAY SUMMARY", day, 700)
+    if pick:
+        c.title(pick[0], "Today's pick · %s" % pick[2])
+        c.big("Today (1 lot, after charges)", _rs(pick[1], True), LGREEN if pick[1] > 0 else LRED)
+    else:
+        c.title("No trade today", "Nothing confirmed by 13:00")
+        c.y += 20
+    n, w, net = month
+    c.boxes([("Month trades", str(n), TEXT), ("Wins", "%d of %d" % (w, n), LGREEN if w * 2 >= n else LAMBER),
+             ("Month P&L", _rs(net, True), LGREEN if net > 0 else LRED if net < 0 else TEXT)])
+    return c.png()

@@ -1,14 +1,17 @@
 """Telegram feed for the PICK OF THE DAY (the instruments of optionlab/nifty_orb.pick_set: 11 from 14 Dec 2026). Paper trade, places no order.
 The only thing Telegram carries (telegram_alerts.PICK_ONLY). Messages never explain the rule (user's choice, 10 Dec 2026).
+Picture cards (optionlab/pick_cards.py, user's choice 12 Dec 2026); only BUY and the result ring, the rest arrive silently.
 
-  9:16     system check: the GitHub job is running, Upstox prices arrive, Telegram works; the day's watchlist
-  9:45+    every minute: the pick's ENTRY card once it triggers, "5-min check passed" once it is still held after the
-           5-minute check (from 14 Dec 2026), and its result card when it closes
-  9:45+    every 10 minutes: "no pick triggered yet", or the pick's P&L while it is open
-  13:00    "no pick today" once, if nothing triggered
+  9:16           READY: system check and the 11 instruments' opening prices
+  every minute   BUY card once the pick triggers; HOLDING once it passes the 5-minute check; the result when it closes
+  every 30 min   OPEN TRADE card while the pick is open
+  10:30, 12:00   NO PICK YET (only if nothing triggered)
+  13:00          NO TRADE TODAY once, if nothing triggered
+  15:16+         DAY SUMMARY: today's pick and the month so far
 What was sent is kept in state/picks/telegram-pick-YYYY-MM-DD.json so a restarted job does not repeat it.
 """
 import datetime as dt
+import glob
 import json
 import os
 
@@ -18,7 +21,8 @@ from . import nifty_orb as orb
 from . import telegram_alerts as tg
 
 FOOT = "Paper trade, 1 lot. Not investment advice."
-HIDE = ("vol_ratio", "vol_ok", "wide_ratio", "slots_used", "take", "priority", "poke", "pick_ok", "or_rvol", "flow")
+UPDATE_MIN = 30
+WAIT_AT = ("10:30", "12:00")
 
 
 def _state(day):
@@ -40,41 +44,46 @@ def _on():
     return bool(os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"))
 
 
-def _send(text):
-    return tg.send(text, pick=True)
+def _send(text, silent=False):
+    return tg.send(text, pick=True, silent=silent)
 
 
-def _card(event, doc, caption, text):
-    """The colour card (without the rule's checks) with a caption; plain text if it cannot be drawn or sent."""
+def _post(make, caption, text, silent):
+    """A picture card with a one-line caption; plain text if it cannot be drawn or sent."""
     try:
-        from .telegram_cards import card
-        if tg.send_photo(card(event, {k: v for k, v in doc.items() if k not in HIDE}), caption + "\n" + FOOT, pick=True):
+        if tg.send_photo(make(), caption, pick=True, silent=silent):
             return True
     except Exception:     # noqa: BLE001  (no Pillow, bad data)
         pass
-    return _send(text)
+    return _send(text, silent)
+
+
+def _rs(x):
+    return ("+" if x > 0 else "−" if x < 0 else "") + "₹" + format(abs(round(x)), ",")
 
 
 def morning_check(log=print):
-    """9:16: one message saying the automation works, with the watchlist's opening prices."""
+    """9:16: the READY card, with the watchlist's opening prices."""
+    from . import pick_cards as pc
     now = dt.datetime.now(config.IST)
     day = now.date()
     p, st = _state(day)
     if "check" in st["sent"] or not _on():
         return False
-    rows, got = [], 0
+    rows = []
     for ix in orb.pick_set(day):
         try:
             b = orb.candles(orb.INDEXES[ix]["key"], day)
         except Exception:     # noqa: BLE001
             b = []
-        got += bool(b)
-        rows.append("• %s: %s" % (tg.NAMES.get(ix, ix), ("open %s" % format(b[0][1], ",.2f")) if b else "no price yet"))
+        rows.append((tg.NAMES.get(ix, ix), b[0][1] if b else None))
+    got = sum(v is not None for _, v in rows)
+    stamp = now.strftime("%H:%M")
     if got:
-        head = "✅ %s system check: GitHub job running, prices arriving (%d of %d), Telegram OK." % (now.strftime("%H:%M"), got, len(rows))
+        ok = _post(lambda: pc.ready(rows, stamp), "READY · %s · %d instruments watched" % (stamp, len(rows)),
+                   "READY %s: system OK, prices arriving (%d of %d). Pick alert from 09:45.\n%s" % (stamp, got, len(rows), FOOT), True)
     else:
-        head = "⚠️ %s system check: GitHub job running and Telegram OK, but NO prices yet (holiday or feed problem)." % now.strftime("%H:%M")
-    ok = _send("%s\n\n🎯 Today's watchlist:\n%s\n\nUpdates every 10 minutes from 9:45.\n%s" % (head, "\n".join(rows), FOOT))
+        ok = _send("⚠️ %s system check: job running and Telegram OK, but NO prices yet (holiday or feed problem).\n%s" % (stamp, FOOT))
     if ok:
         st["sent"].append("check")
         _save(p, st)
@@ -88,11 +97,6 @@ def _pick(docs):
     return next((d for d in docs if d.get("index") == best and d.get("status") in ("open", "closed")), None)
 
 
-def _ticks(pk):
-    m = pk.get("nifty_move")
-    return "NIFTY %s · before 10:00 %s" % ("✓" if m is not None and m > orb.PICK_MKT else "✗", "✓" if pk.get("early") else "✗")
-
-
 def check5_due(pk):
     """True once the 5-minute check's candle has closed (entry minute + 5, closed one minute later) and the trade is held."""
     if str(pk.get("day")) < str(orb.EARLY_FROM) or not pk.get("entry_at") or not pk.get("last_at"):
@@ -101,8 +105,32 @@ def check5_due(pk):
     return pk["status"] == "open" and pk["last_at"] >= t.strftime("%Y-%m-%d %H:%M")
 
 
+def month_so_far(day):
+    """(trades, wins, net) of the pick of the day from the 1st of day's month to day."""
+    n = w = 0
+    net = 0.0
+    seen = set()
+    for f in sorted(glob.glob(os.path.join(orb.PICKS, "option-*-%s-*.json" % str(day)[:7]))):
+        d0 = os.path.basename(f)[-15:-5]
+        if d0 > str(day) or d0 in seen:
+            continue
+        seen.add(d0)
+        best = orb.pick_of_day(d0)
+        if not best:
+            continue
+        try:
+            with open(orb._path(d0, best), encoding="utf-8") as fh:
+                d = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        if d.get("status") == "closed" and d.get("net") is not None:
+            n, w, net = n + 1, w + (d["net"] > 0), net + d["net"]
+    return n, w, net
+
+
 def update(docs, log=print, ten_min=False):
-    """Call every minute (the pick's entry and result) and every 10 minutes (ten_min=True: no-pick / P&L)."""
+    """Call every minute (BUY, HOLDING, result, waiting / no trade, summary) and every 10 minutes (ten_min: OPEN TRADE)."""
+    from . import pick_cards as pc
     if not _on() or not docs:
         return 0
     now = dt.datetime.now(config.IST)
@@ -110,42 +138,57 @@ def update(docs, log=print, ten_min=False):
         return 0
     day = next((d["day"] for d in docs if d.get("day")), now.date().isoformat())
     p, st = _state(day)
+    hm = now.strftime("%H:%M")
     n = 0
     pk = _pick(docs)
     if pk is not None and "entry" not in st["sent"]:
-        sl = ("Rs %s" % pk["sl_option"]) if pk.get("sl_option") else "range"
-        text = "🎯 PICK OF THE DAY: BUY %s (expiry %s)\nEntry Rs %s at %s · 1 lot (%d qty) · capital about Rs %s\nStop-loss %s\nTargets %s\n%s\n%s" % (
-            pk["symbol"], pk["expiry"], pk["entry"], pk["entry_at"][11:], pk.get("lot") or 0,
-            format(round(pk["entry"] * (pk.get("lot") or 0)), ","), sl, tg._tline(pk), _ticks(pk), FOOT)
-        if _card("entry", pk, "🎯 PICK OF THE DAY: BUY %s at Rs %s (%s) · %s" % (pk["symbol"], pk["entry"], pk["entry_at"][11:], _ticks(pk)), text):
+        sl = ("₹%s" % pk["sl_option"]) if pk.get("sl_option") else "range"
+        text = "🎯 BUY %s (expiry %s)\nBuy ₹%s at %s · stop-loss %s · 1 lot (%d qty)\n%s" % (
+            pk["symbol"], pk["expiry"], pk["entry"], pk["entry_at"][11:], sl, pk.get("lot") or 0, FOOT)
+        if _post(lambda: pc.buy(pk), "🎯 BUY %s at ₹%s · %s" % (pk["symbol"], pk["entry"], pk["entry_at"][11:16]), text, False):
             st["sent"].append("entry")
+            st["last"] = now.isoformat(timespec="seconds")      # the first OPEN TRADE card comes 30 minutes later
             n += 1
-    if pk is not None and pk["status"] == "open" and "entry" in st["sent"] and "check5" not in st["sent"] and check5_due(pk):
-        text = "✅ %s · 5-min check passed: %s holding\nEntry Rs %s at %s → now Rs %s\n%s" % (
-            pk["last_at"][11:], pk["symbol"], pk["entry"], pk["entry_at"][11:], pk["last"], FOOT)
-        if _send(text):
+    if pk is not None and "entry" in st["sent"] and "check5" not in st["sent"] and check5_due(pk):
+        text = "✅ %s · HOLDING %s · ₹%s → ₹%s\n%s" % (pk["last_at"][11:], pk["symbol"], pk["entry"], pk["last"], FOOT)
+        if _post(lambda: pc.holding(pk), "HOLDING · %s · 5-min check passed" % pk["symbol"], text, True):
             st["sent"].append("check5")
             n += 1
     if pk is not None and pk["status"] == "closed" and "result" not in st["sent"]:
-        text = "🎯 PICK CLOSED: %s %s\nEntry Rs %s at %s, exit Rs %s at %s (%s)\nNet P&L %s for 1 lot after Rs %s charges\n%s" % (
-            "PROFIT" if pk["net"] > 0 else "LOSS", pk["symbol"], pk["entry"], pk["entry_at"][11:], pk["exit"], pk["exit_at"][11:],
-            orb.neutral_why(pk.get("why")), tg._rs(pk["net"]), format(pk["charges"], ",.0f"), FOOT)
-        if _card("exit", pk, "🎯 PICK CLOSED: %s %s · net %s" % ("PROFIT" if pk["net"] > 0 else "LOSS", pk["symbol"], tg._rs(pk["net"])), text):
+        c = dict(pk, reason=orb.neutral_why(pk.get("why")))
+        res = "PROFIT" if pk["net"] > 0 else "LOSS"
+        text = "🏁 CLOSED · %s %s\nBought ₹%s at %s → sold ₹%s at %s (%s)\nNet %s after ₹%s charges\n%s" % (
+            res, pk["symbol"], pk["entry"], pk["entry_at"][11:], pk["exit"], pk["exit_at"][11:], c["reason"], _rs(pk["net"]),
+            format(pk["charges"], ",.0f"), FOOT)
+        if _post(lambda: pc.result(c), "🏁 %s %s · net %s" % (res, pk["symbol"], _rs(pk["net"])), text, False):
             st["sent"].append("result")
             n += 1
-    if ten_min and (not st.get("last") or (now - dt.datetime.fromisoformat(st["last"])).total_seconds() >= 9.5 * 60):
-        text = None
-        if pk is not None and pk["status"] == "open":
-            text = "🎯 PICK P&L %s · %s\nEntry Rs %s at %s → now Rs %s\nP&L %s (1 lot, before charges)\nStop-loss %s · targets %s\n%s" % (
-                pk["last_at"][11:], pk["symbol"], pk["entry"], pk["entry_at"][11:], pk["last"], tg._rs(pk["gross"]),
-                ("Rs %s" % pk["sl_option"]) if pk.get("sl_option") else "range", tg._tline(pk), FOOT)
-        elif pk is None and now.time() < dt.time(13, 1):
-            text = "⏳ %s · No pick triggered yet.\n%s" % (now.strftime("%H:%M"), FOOT)
-        elif pk is None and "nopick" not in st["sent"]:
-            text = "No pick today: nothing triggered by 13:00.\n" + FOOT
-            st["sent"].append("nopick")
-        if text and _send(text):
+    if ten_min and pk is not None and pk["status"] == "open" and "entry" in st["sent"] and \
+            (not st.get("last") or (now - dt.datetime.fromisoformat(st["last"])).total_seconds() >= (UPDATE_MIN - 0.5) * 60):
+        text = "📊 OPEN %s · %s · ₹%s → ₹%s · P&L %s (before charges)\n%s" % (
+            pk["last_at"][11:], pk["symbol"], pk["entry"], pk["last"], _rs(pk["gross"]), FOOT)
+        if _post(lambda: pc.update(pk), "OPEN TRADE · %s · %s" % (pk["symbol"], _rs(pk["gross"])), text, True):
             st["last"] = now.isoformat(timespec="seconds")
+            n += 1
+    if pk is None:
+        due = [t for t in WAIT_AT if hm >= t and "wait" + t not in st["sent"]]
+        if due and now.time() < dt.time(13, 0):
+            for t in due:                         # a restarted job sends only one card for both
+                st["sent"].append("wait" + t)
+            if _post(lambda: pc.waiting(hm), "NO PICK YET · %s" % hm, "⏳ %s · No pick yet. Last possible entry 13:00.\n%s" % (hm, FOOT), True):
+                n += 1
+        elif now.time() >= dt.time(13, 1) and "nopick" not in st["sent"]:
+            if _post(lambda: pc.no_trade(hm), "NO TRADE TODAY", "⚪ No trade today: nothing confirmed by 13:00.\n" + FOOT, True):
+                st["sent"].append("nopick")
+                n += 1
+    if now.time() >= dt.time(15, 16) and "summary" not in st["sent"] and (pk is None or pk["status"] == "closed"):
+        m = month_so_far(day)
+        pick = (pk["symbol"], pk["net"], orb.neutral_why(pk.get("why"))) if pk is not None else None
+        label = dt.date.fromisoformat(str(day)).strftime("%a %d %b")
+        text = "📋 DAY SUMMARY %s\n%s\nMonth so far: %d trades · %d wins · %s\n%s" % (
+            label, ("Pick %s · %s" % (pick[0], _rs(pick[1]))) if pick else "No trade today", m[0], m[1], _rs(m[2]), FOOT)
+        if _post(lambda: pc.summary(label, pick, m), "DAY SUMMARY · %s" % label, text, True):
+            st["sent"].append("summary")
             n += 1
     _save(p, st)
     if n:
@@ -153,28 +196,27 @@ def update(docs, log=print, ten_min=False):
     return n
 
 
-if __name__ == "__main__":     # python -m optionlab.pick_alerts --sample : the feed with made-up numbers, marked SAMPLE
+if __name__ == "__main__":     # python -m optionlab.pick_alerts --sample : the cards with made-up numbers, marked SAMPLE
     import sys
     if "--sample" in sys.argv:
-        _send("SAMPLE (made-up numbers): the PICK OF THE DAY feed, in order. 1) 9:16 check  2) 'no pick triggered yet' "
-              "every 10 min  3) the pick  4) 5-min check passed  5) its P&L every 10 min  6) the result.")
-        ok = _send("✅ 09:16 system check: GitHub job running, prices arriving (11 of 11), Telegram OK.\n\n🎯 Today's watchlist:\n"
-                   "• NIFTY 50: open 25,700.00\n• SENSEX: open 83,800.00\n• BANKNIFTY: open 63,900.00\n• BSE Ltd: open 4,030.00\n"
-                   "• Laurus Labs: open 2,715.00\n• PNB: open 100.85\n• Adani Ent: open 2,470.00\n• Godrej Prop: open 1,840.00\n"
-                   "• ABB: open 7,410.00\n• REC Ltd: open 291.50\n• Dixon: open 12,650.00\n\nUpdates every 10 minutes from 9:45.\n" + FOOT)
-        ok &= _send("⏳ 09:55 · No pick triggered yet.\n" + FOOT)
-        d = {"day": "SAMPLE", "index": "PNB", "range_high": 101.0, "range_low": 99.6, "symbol": "PNB 101 CE", "side": "CE",
-             "strike": 101, "expiry": "2026-12-29", "lot": 8000, "entry": 3.2, "entry_at": "2026-12-11 10:04",
-             "sl_option": 2.55, "sl_index": 99.6, "status": "open", "take": True, "pick": True, "vol_ratio": 3.3,
-             "nifty_move": 0.21, "early": False, "targets": [3.52, 3.84, 4.16], "target_hits": [], "last": 3.2,
-             "last_at": "2026-12-11 10:04", "gross": 0.0}
-        ok &= _card("entry", d, "🎯 PICK OF THE DAY: BUY PNB 101 CE at Rs 3.2 (10:04) · " + _ticks(d), "")
-        ok &= _send("✅ 10:10 · 5-min check passed: PNB 101 CE holding\nEntry Rs 3.2 at 10:04 → now Rs 3.31\n" + FOOT)
-        ok &= _send("🎯 PICK P&L 10:15 · PNB 101 CE\nEntry Rs 3.2 at 10:04 → now Rs 3.45\nP&L +Rs 2,000 (1 lot, before charges)\n"
-                    "Stop-loss Rs 2.55 · targets T1 Rs 3.52 · T2 Rs 3.84 · T3 Rs 4.16\n" + FOOT)
-        c = dict(d, status="closed", exit=4.16, exit_at="2026-12-11 11:38", why="Target T3", gross=7680.0, charges=120.0, net=7560.0,
-                 last=4.16, last_at="2026-12-11 11:38", target_hits=[{"t": 1, "at": "10:31", "price": 3.52},
-                                                                      {"t": 2, "at": "11:02", "price": 3.84}, {"t": 3, "at": "11:38", "price": 4.16}])
-        ok &= _card("exit", c, "🎯 PICK CLOSED: PROFIT PNB 101 CE · net +Rs 7,560", "")
+        from . import pick_cards as pc
+        _send("SAMPLE (made-up numbers): the PICK OF THE DAY cards, in the order they arrive. Only BUY and CLOSED ring.", True)
+        rows = [("NIFTY 50", 25700), ("SENSEX", 83800), ("BANKNIFTY", 63900), ("BSE Ltd", 4030), ("Laurus Labs", 2715), ("PNB", 100.85),
+                ("Adani Ent", 2470), ("Godrej Prop", 1840), ("ABB", 7410), ("REC Ltd", 291.5), ("Dixon", 12650)]
+        d = {"day": "2026-12-14", "index": "PNB", "symbol": "PNB 101 CE", "side": "CE", "strike": 101, "expiry": "2026-12-29", "lot": 8000,
+             "entry": 3.2, "entry_at": "2026-12-14 10:04", "sl_option": 2.55, "status": "open", "targets": [3.52, 3.84, 4.16],
+             "last": 3.31, "last_at": "2026-12-14 10:10", "gross": 880.0}
+        steps = [(lambda: pc.ready(rows, "09:16"), "SAMPLE · READY · 09:16 · 11 instruments watched", True),
+                 (lambda: pc.waiting("10:30"), "SAMPLE · NO PICK YET · 10:30", True),
+                 (lambda: pc.buy(d), "SAMPLE · 🎯 BUY PNB 101 CE at ₹3.2 · 10:04", False),
+                 (lambda: pc.holding(d), "SAMPLE · HOLDING · PNB 101 CE · 5-min check passed", True),
+                 (lambda: pc.update(dict(d, last=3.62, last_at="2026-12-14 10:40")), "SAMPLE · OPEN TRADE · PNB 101 CE · +₹3,360", True),
+                 (lambda: pc.result(dict(d, status="closed", exit=4.16, exit_at="2026-12-14 11:38", net=7560, charges=120, reason="Target hit")),
+                  "SAMPLE · 🏁 PROFIT PNB 101 CE · net +₹7,560", False),
+                 (lambda: pc.result(dict(d, status="closed", exit=3.05, exit_at="2026-12-14 10:10", net=-1310, charges=110, reason="5-min exit")),
+                  "SAMPLE · 🏁 LOSS (another day) · net −₹1,310", True),
+                 (lambda: pc.no_trade("13:00"), "SAMPLE · NO TRADE TODAY (a day with no pick)", True),
+                 (lambda: pc.summary("Mon 14 Dec", ("PNB 101 CE", 7560, "Target hit"), (8, 5, 12400)), "SAMPLE · DAY SUMMARY · Mon 14 Dec", True)]
+        ok = all([tg.send_photo(make(), cap, pick=True, silent=silent) for make, cap, silent in steps])
         print("sent" if ok else "NOT sent")
         sys.exit(0 if ok else 1)

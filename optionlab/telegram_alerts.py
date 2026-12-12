@@ -31,13 +31,14 @@ NEAR = 0.001          # "get ready" when the index is within 0.1% of the range e
 PICK_ONLY = True
 
 
-def send(text, pick=False):
+def send(text, pick=False, silent=False):
     if PICK_ONLY and not pick:
         return True
     tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
     if not (tok and chat):
         return False
-    data = urllib.parse.urlencode({"chat_id": chat, "text": text, "disable_web_page_preview": "true"}).encode()
+    data = urllib.parse.urlencode({"chat_id": chat, "text": text, "disable_web_page_preview": "true",
+                                   "disable_notification": "true" if silent else "false"}).encode()
     try:
         urllib.request.urlopen("https://api.telegram.org/bot%s/sendMessage" % tok, data, timeout=20).read()
         return True
@@ -124,8 +125,8 @@ def send_reel(day, docs, log=print, force=False, note=""):
     return ok
 
 
-def send_photo(png, caption, pick=False):
-    """Send a PNG card with a short caption (multipart upload). False if it could not be sent."""
+def send_photo(png, caption, pick=False, silent=False):
+    """Send a PNG card with a short caption (multipart upload); silent = no sound on the phone. False if not sent."""
     if PICK_ONLY and not pick:
         return True
     tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -133,7 +134,7 @@ def send_photo(png, caption, pick=False):
         return False
     bnd = "----nifty%s" % uuid.uuid4().hex
     parts = []
-    for k, v in (("chat_id", chat), ("caption", caption)):
+    for k, v in (("chat_id", chat), ("caption", caption), ("disable_notification", "true" if silent else "false")):
         parts.append(("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (bnd, k, v)).encode("utf-8"))
     parts.append(("--%s\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"alert.png\"\r\n"
                   "Content-Type: image/png\r\n\r\n" % bnd).encode() + png + b"\r\n")
