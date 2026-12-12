@@ -195,7 +195,7 @@ def build():
     with open(os.path.join(DOCS, "sw.js"), "w", encoding="utf-8") as fh:
         fh.write(SW)
     manifest = {"name": "NIFTY Option Lab", "short_name": "Option Lab", "start_url": "./", "scope": "./", "display": "standalone",
-                "orientation": "portrait", "background_color": "#f4f1ea", "theme_color": "#f4f1ea",
+                "orientation": "portrait", "background_color": "#f6f4ff", "theme_color": "#7c3aed",
                 "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
                           {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
                           {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
@@ -255,8 +255,8 @@ def _icons():
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>NIFTY Option Lab</title><meta name="description" content="Paper-trading dashboard: live option trades, results and backtests.">
-<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#151412" media="(prefers-color-scheme: dark)"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet"><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#7c3aed"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet"><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Option Lab">
 <script>try{var t=localStorage.getItem("theme");if(t&&t!=="system")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
@@ -508,64 +508,101 @@ dialog#menu[open]{transform:none}dialog#menu::backdrop{background:rgba(0,0,0,.45
  .bnav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:5px 1px;border-radius:12px;margin:0 2px}
  .bnav button svg{width:21px;height:21px}.bnav button[aria-current=page]{color:var(--brand);background:color-mix(in srgb,var(--brand) 13%,transparent)}
  .cols{grid-template-columns:1fr}.brand small{display:none}.kpi .v{font-size:21px}}
-/* ===== "desk" theme: flat, warm paper, one ink accent, serif section heads (overrides everything above) ===== */
-:root{--bg:#f4f1ea;--surface:#fffdf8;--surface2:#f0ece3;--surface3:#e6e0d4;--text:#1c1b18;--muted:#6e695f;--line:#ddd6c8;
---brand:#1f3a5f;--brand2:#1f3a5f;--brandtx:#fff;--up:#1a7f4b;--upbg:#e3f1e8;--dn:#b3261e;--dnbg:#f8e5e2;--warn:#9a5b00;--warnbg:#f7ecd6;
---info:#1f3a5f;--infobg:#e4e9f0;--grad:var(--brand);--glow:transparent;--shadow:none;--shadow2:0 10px 30px rgba(28,27,24,.14);
---sans:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
---serif:"Source Serif 4",Georgia,"Times New Roman",serif;--r:6px}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#151412;--surface:#1c1b18;--surface2:#24221e;--surface3:#2d2a25;
---text:#ece7dc;--muted:#9d968a;--line:#34312b;--brand:#9dbbe3;--brand2:#9dbbe3;--brandtx:#151412;--up:#5fbf86;--upbg:rgba(95,191,134,.12);
---dn:#ee7b70;--dnbg:rgba(238,123,112,.12);--warn:#e0a84a;--warnbg:rgba(224,168,74,.12);--info:#9dbbe3;--infobg:rgba(157,187,227,.12);
---grad:var(--brand);--glow:transparent;--shadow:none;--shadow2:0 12px 36px rgba(0,0,0,.5)}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#151412;--surface:#1c1b18;--surface2:#24221e;--surface3:#2d2a25;
---text:#ece7dc;--muted:#9d968a;--line:#34312b;--brand:#9dbbe3;--brand2:#9dbbe3;--brandtx:#151412;--up:#5fbf86;--upbg:rgba(95,191,134,.12);
---dn:#ee7b70;--dnbg:rgba(238,123,112,.12);--warn:#e0a84a;--warnbg:rgba(224,168,74,.12);--info:#9dbbe3;--infobg:rgba(157,187,227,.12);
---grad:var(--brand);--glow:transparent;--shadow:none;--shadow2:0 12px 36px rgba(0,0,0,.5)}
-body{background:var(--bg)!important;font-feature-settings:normal;letter-spacing:0}
-header.top{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--text)}
-.brand{font-family:var(--serif);font-weight:700;font-size:20px;letter-spacing:-.01em}
-.brand>span{background:none;color:var(--text);-webkit-text-fill-color:var(--text)}
-.brand small{font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
-.brand img{border-radius:4px;box-shadow:none}
-nav.tabs{background:none;border:0;border-radius:0;padding:0;gap:4px}
-nav.tabs button{border-radius:0;padding:8px 10px;font-weight:500;color:var(--muted)}
-nav.tabs button:hover{background:none;color:var(--text)}
-nav.tabs button[aria-current=page]{background:none;color:var(--text);box-shadow:inset 0 -2px 0 var(--text);font-weight:600}
-.iconbtn{border-radius:var(--r)}.iconbtn:hover{transform:none;background:var(--surface2)}
-h2{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:-.01em;border-top:2px solid var(--text);padding-top:10px;margin-top:30px}
-h2 .sub{font-family:var(--sans);font-size:12.5px;font-weight:400}
-.view.on{animation:none}
-.card,.list,.chart,.empty,details.acc,.blist,.upd,.kpi,.chtip,.more-btn,input.search,.ixpick,.ixchip,.reel video{border-radius:var(--r)!important;box-shadow:none!important}
-.card{transition:none}.tile:hover,.card:hover{transform:none!important;box-shadow:none!important;border-color:var(--muted)}
-.tile::before,.card.pick::before{height:2px!important;background:var(--ix,var(--text))!important}
-.card.pick.win::before{background:var(--up)!important}.card.pick.loss::before{background:var(--dn)!important}
-.kpi::after{display:none}
-.kpi .l,th,.kv div{letter-spacing:.06em;font-weight:600}
-.pill{border-radius:3px;font-weight:600;letter-spacing:.06em;padding:3px 7px}
-.p-gold{background:#e8b923;color:#1c1b18}
-.chip{border-radius:3px}
-.seg{border-radius:var(--r);padding:3px}.seg button{border-radius:4px;font-weight:500}
-.seg button[aria-pressed=true],.chipgrid button[aria-pressed=true]{background:var(--text)!important;color:var(--bg)!important;box-shadow:none!important}
-.chipgrid button{border-radius:var(--r)}.chipgrid button[aria-pressed=true] .n{color:var(--bg)!important}
-.prog,.prog i{border-radius:1px}
-.pnl,.kpi .v{font-weight:600;letter-spacing:-.01em}
-th{background:var(--surface)!important;border-bottom:1px solid var(--text)}
+/* ===== "colour" theme (13 Dec 2026): gradient cards, one colour per strategy, same palette as the Telegram cards ===== */
+:root{--bg:#f6f4ff;--surface:#ffffff;--surface2:#f1eefe;--surface3:#e7e2fd;--text:#1e1b4b;--muted:#6b6894;--line:#e9e5fb;
+--brand:#7c3aed;--brand2:#ec4899;--brandtx:#fff;--up:#059669;--upbg:#d1fae5;--dn:#e11d48;--dnbg:#ffe4e6;--warn:#c2410c;--warnbg:#ffedd5;
+--info:#2563eb;--infobg:#dbeafe;--glow:rgba(124,58,237,.18);
+--grad:linear-gradient(120deg,#6366f1 0%,#a855f7 50%,#ec4899 100%);
+--g-pick:linear-gradient(135deg,#10b981 0%,#059669 55%,#0d9488 100%);--g-fake:linear-gradient(135deg,#a855f7 0%,#7c3aed 55%,#4f46e5 100%);
+--g-board:linear-gradient(135deg,#38bdf8 0%,#2563eb 60%,#4f46e5 100%);--g-recent:linear-gradient(135deg,#fbbf24 0%,#f97316 55%,#ea580c 100%);
+--g-rose:linear-gradient(135deg,#fb7185 0%,#e11d48 100%);
+--shadow:0 2px 6px rgba(76,29,149,.06),0 12px 28px rgba(76,29,149,.08);--shadow2:0 18px 40px rgba(76,29,149,.18);
+--sans:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--r:18px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c0a1d;--surface:#17142f;--surface2:#211d40;--surface3:#2b2652;
+--text:#f1efff;--muted:#a19dc8;--line:#2a2550;--brand:#c4b5fd;--brandtx:#0c0a1d;--up:#34d399;--upbg:rgba(52,211,153,.15);--dn:#fb7185;--dnbg:rgba(251,113,133,.15);
+--warn:#fdba74;--warnbg:rgba(253,186,116,.13);--info:#93c5fd;--infobg:rgba(147,197,253,.14);--glow:rgba(168,85,247,.28);
+--shadow:0 12px 30px rgba(0,0,0,.4);--shadow2:0 18px 44px rgba(0,0,0,.55)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c0a1d;--surface:#17142f;--surface2:#211d40;--surface3:#2b2652;
+--text:#f1efff;--muted:#a19dc8;--line:#2a2550;--brand:#c4b5fd;--brandtx:#0c0a1d;--up:#34d399;--upbg:rgba(52,211,153,.15);--dn:#fb7185;--dnbg:rgba(251,113,133,.15);
+--warn:#fdba74;--warnbg:rgba(253,186,116,.13);--info:#93c5fd;--infobg:rgba(147,197,253,.14);--glow:rgba(168,85,247,.28);
+--shadow:0 12px 30px rgba(0,0,0,.4);--shadow2:0 18px 44px rgba(0,0,0,.55)}
+body{font-family:var(--sans);background:radial-gradient(700px 380px at -5% -5%,rgba(168,85,247,.20),transparent 70%),radial-gradient(640px 360px at 105% 0%,rgba(236,72,153,.16),transparent 70%),
+ radial-gradient(800px 420px at 50% 110%,rgba(16,185,129,.12),transparent 70%),var(--bg);background-attachment:fixed}
+/* header: one gradient band */
+header.top{background:var(--grad);border:0;box-shadow:0 8px 24px rgba(124,58,237,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+.brand,.brand>span{color:#fff;-webkit-text-fill-color:#fff;background:none;font-weight:800;font-size:19px;letter-spacing:-.02em}
+.brand small{color:rgba(255,255,255,.8);-webkit-text-fill-color:rgba(255,255,255,.8);font-weight:600}
+.brand img{border-radius:12px;background:#fff;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+nav.tabs{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px}
+nav.tabs button{color:rgba(255,255,255,.88);border-radius:999px;padding:7px 14px;font-weight:700}
+nav.tabs button:hover{background:rgba(255,255,255,.18);color:#fff}
+nav.tabs button[aria-current=page]{background:#fff;color:#6d28d9;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.iconbtn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:14px}
+.mkt,.mkt *{color:#fff!important}.mkt button,.mkt button *{color:#6d28d9!important}.mkt button{background:#fff!important;border:0!important}
+/* headings */
+h2{font-weight:800;font-size:21px;letter-spacing:-.02em;margin:28px 0 12px}
+h2 .sub{font-weight:500}
+/* strategy banners: one gradient each */
+#pickday,#fakebo,#board,.sec>h2,#v-history>h2:first-child,#v-portfolio>h2:first-child,#v-stats-in>h2:first-child,#v-backtest>h2:first-of-type,#v-compare>h2:first-of-type,#v-highs>h2:first-of-type,#v-reels>h2:first-of-type{
+ color:#fff;background:var(--grad);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+#pickday{background:var(--g-pick)}#fakebo{background:var(--g-fake)}#board{background:var(--g-board)}#sec-recent>h2{background:var(--g-recent)}
+#pickday .sub,#fakebo .sub,#board .sub,.sec>h2 .sub,#v-history>h2:first-child .sub,#v-portfolio>h2:first-child .sub,#v-stats-in>h2:first-child .sub,#v-backtest>h2:first-of-type .sub,#v-compare>h2:first-of-type .sub,#v-highs>h2:first-of-type .sub,#v-reels>h2:first-of-type .sub{color:rgba(255,255,255,.88)}
+#pickday::after,#fakebo::after,#board::after,.sec>h2::after{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.14)}
+.sec>h2 .secbtn{color:#fff}.sec>h2 .cnt{background:rgba(255,255,255,.25);color:#fff}
+/* surfaces */
+.card,.list,.chart,.blist,.upd,.empty,details.acc{border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow2)}
+.upd{background:linear-gradient(135deg,color-mix(in srgb,#a855f7 10%,var(--surface)),var(--surface))}
+.chip{border-radius:999px;background:var(--surface);box-shadow:var(--shadow);border:0}
+/* the summary bar: big gradient hero */
+.sumbar{background:var(--grad);color:#fff;border-radius:24px;box-shadow:0 14px 34px rgba(124,58,237,.30);padding:18px 20px;position:relative;overflow:hidden}
+.sumbar::after{content:"";position:absolute;right:-60px;bottom:-80px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.sumbar .v{font-size:24px}.sumbar .sp svg *{stroke:#fff}
+/* KPI tiles: a different gradient each */
+.kpis>.kpi,.kpis>div{border:0;border-radius:18px;color:#fff;box-shadow:var(--shadow);padding:14px 16px}
+.kpis>:nth-child(4n+1){background:var(--g-fake)}.kpis>:nth-child(4n+2){background:var(--g-pick)}.kpis>:nth-child(4n+3){background:var(--g-recent)}.kpis>:nth-child(4n+4){background:var(--g-board)}
+.kpis>* .l,.kpis>* .s,.kpis>* .k{color:rgba(255,255,255,.85)}.kpis>* .v,.kpis>* .v.up,.kpis>* .v.dn{color:#fff}
+.kpi::after{background:rgba(255,255,255,.14)}
+/* glance ring card */
+.glance{background:linear-gradient(135deg,color-mix(in srgb,#10b981 8%,var(--surface)),color-mix(in srgb,#a855f7 8%,var(--surface)))}
+/* live board rows and tiles: tinted by the instrument colour */
+.brow{border-bottom:1px solid var(--line)}.brow:hover{background:color-mix(in srgb,var(--ix) 10%,var(--surface))}
+.bbar{width:6px;border-radius:0 6px 6px 0;background:linear-gradient(180deg,var(--ix),color-mix(in srgb,var(--ix) 40%,#fff))}
+.tile{border-left:0;background:linear-gradient(160deg,color-mix(in srgb,var(--ix) 16%,var(--surface)) 0%,var(--surface) 70%)}
+.tile::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--ix)}
+.bmore{border-radius:999px}
+.bname{flex-wrap:wrap;white-space:normal;row-gap:4px}.bname .pill{font-size:9px;padding:2px 6px}
+.tile>.row{flex-wrap:wrap;row-gap:6px}.tile>.row>span:last-child{flex-wrap:wrap;gap:4px!important}.tile .pill{font-size:9.5px;padding:3px 7px}
+/* controls */
+.seg{border-radius:999px;background:var(--surface);border:0;box-shadow:var(--shadow)}
+.seg button{border-radius:999px;font-weight:700}
+.seg button[aria-pressed=true],.chipgrid button[aria-pressed=true]{background:var(--grad);color:#fff;box-shadow:0 4px 12px var(--glow)}
+.chipgrid button{border-radius:999px}
+select.sel,input.search{border-radius:999px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.pill{border-radius:999px;font-weight:800}
+.p-up{background:var(--g-pick);color:#fff}.p-dn{background:var(--g-rose);color:#fff}.p-warn{background:var(--g-recent);color:#fff}.p-info{background:var(--g-board);color:#fff}
+/* tables */
+th{background:linear-gradient(90deg,color-mix(in srgb,#a855f7 12%,var(--surface)),color-mix(in srgb,#ec4899 8%,var(--surface)));color:var(--text)}
 tbody tr:hover td{background:var(--surface2)}
-details.acc>summary .t{font-family:var(--serif);font-weight:600}
-dialog#tradedlg{border-radius:8px}
-.tdh{background:var(--surface)!important;color:var(--text)!important;border-bottom:1px solid var(--text)}
-.tdh h3{font-family:var(--serif);font-weight:700}
-.tdh .x,.tdnav button{background:var(--surface2)!important;color:var(--text)!important;border-radius:4px!important}
-.dot.up,.dot.dn{box-shadow:none}
-.banner{border-radius:var(--r)}
-@media (max-width:640px){dialog#tradedlg{border-radius:10px 10px 0 0}}
-.sumbar{border-radius:var(--r)!important;box-shadow:none!important;background:#1f3a5f!important;color:#fff!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sumbar{background:#24221e!important;color:var(--text)!important;border:1px solid var(--line)}}
-:root[data-theme=dark] .sumbar{background:#24221e!important;color:var(--text)!important;border:1px solid var(--line)}
-select.sel,.btd,.tdkv div,.kv div,.calm{border-radius:4px!important}.calg span{border-radius:2px}
-.bnav{background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-top:1px solid var(--text)!important}
-.bnav button{border-radius:4px!important;font-weight:500!important}.bnav button[aria-current=page]{color:var(--text)!important;background:none!important;box-shadow:inset 0 2px 0 var(--text)}
+/* jump chips */
+.jump button{border-radius:999px;background:var(--surface);box-shadow:var(--shadow);border:0;font-weight:700}
+/* dialogs */
+.tdh{background:var(--grad);color:#fff}.tdh .x,.tdnav button{background:rgba(255,255,255,.2);color:#fff;border-radius:999px}
+dialog#tradedlg{border-radius:22px}dialog#menu{background:var(--surface)}
+.mhead{background:var(--grad);color:#fff;border:0}.mhead button{color:#fff}
+.mgrp button{border-radius:14px;font-weight:600}.mgrp button:hover,.mgrp button:focus-visible{background:var(--surface2)}
+.mgrp button[data-mgo=pickday]{border-left:5px solid #10b981}.mgrp button[data-mgo=fakebo]{border-left:5px solid #8b5cf6}
+.mgrp button[data-mgo=board]{border-left:5px solid #2563eb}.mgrp button[data-mgo=recent]{border-left:5px solid #f97316}
+/* bottom bar (phones) and the last-updated strip */
+.lastupd{background:color-mix(in srgb,var(--surface) 92%,transparent)}
+@media (max-width:820px){
+ header.top .bar{padding:10px 14px}
+ .bnav{background:var(--surface);border-top:0;box-shadow:0 -8px 24px rgba(76,29,149,.12);border-radius:22px 22px 0 0}
+ .bnav button{border-radius:14px;color:var(--muted)}
+ .bnav button[aria-current=page]{background:var(--grad);color:#fff;box-shadow:0 6px 14px var(--glow)}
+ .sumbar .v{font-size:20px}}
+footer{border-top:0;background:var(--surface);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+@media (prefers-reduced-motion:reduce){.card:hover{transform:none}}
 /* pick of the day cards: same design as the Telegram cards (optionlab/pick_cards.py) */
 .pcs{display:grid;gap:12px;margin:8px 0 14px}@media(min-width:900px){.pcs{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}}
 .pc{background:#0f172a;color:#f1f5f9;border-radius:14px!important;overflow:hidden;font-variant-numeric:tabular-nums}
