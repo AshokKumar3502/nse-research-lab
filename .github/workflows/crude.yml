@@ -3,10 +3,11 @@
 # late start only delays the Telegram alert, never changes the prices. Writes docs/data/crude.json for the app.
 name: Crude paper trial
 
+# STOPPED 13 Dec 2026 (user's choice: the app is options-only). To restart, put back:
+#   schedule:
+#     - cron: "35 4-17 * * 1-5"   # 10:05 ... 23:05 IST
+#     - cron: "40 18 * * 1-5"     # 00:10 IST: session close
 on:
-  schedule:
-    - cron: "35 4-17 * * 1-5"   # 10:05 ... 23:05 IST
-    - cron: "40 18 * * 1-5"     # 00:10 IST: session close
   workflow_dispatch:
 
 permissions:
