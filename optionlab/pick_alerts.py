@@ -1,4 +1,4 @@
-"""Telegram feed for the PICK OF THE DAY (the 6 stocks of optionlab/nifty_orb.PICK_SET). Paper trade, places no order.
+"""Telegram feed for the PICK OF THE DAY (the instruments of optionlab/nifty_orb.pick_set: 11 from 14 Dec 2026). Paper trade, places no order.
 The only thing Telegram carries (telegram_alerts.PICK_ONLY). Messages never explain the rule (user's choice, 10 Dec 2026).
 
   9:16     system check: the GitHub job is running, Upstox prices arrive, Telegram works; the day's watchlist
@@ -62,7 +62,7 @@ def morning_check(log=print):
     if "check" in st["sent"] or not _on():
         return False
     rows, got = [], 0
-    for ix in orb.PICK_SET:
+    for ix in orb.pick_set(day):
         try:
             b = orb.candles(orb.INDEXES[ix]["key"], day)
         except Exception:     # noqa: BLE001

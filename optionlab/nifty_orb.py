@@ -89,11 +89,22 @@ INDEXES = {
             "sl_from": dt.date(2026, 12, 10), "start": dt.date(2026, 12, 10), "file": "abb",
             "list": minute.INSTRUMENTS_URL, "id": "OW"},
     "DLF": {"key": "NSE_EQ|INE271C01023", "step": 10, "segment": "NSE_FO", "name": "DLF LIMITED",
-            "sl_from": dt.date(2026, 12, 10), "start": dt.date(2026, 12, 10), "file": "dlf",
+            "sl_from": dt.date(2026, 12, 10), "start": dt.date(2026, 12, 10), "end": dt.date(2026, 12, 11), "file": "dlf",
             "list": minute.INSTRUMENTS_URL, "id": "OQ"},
     "INDHOTEL": {"key": "NSE_EQ|INE053A01029", "step": 10, "segment": "NSE_FO", "name": "THE INDIAN HOTELS CO. LTD",
-            "sl_from": dt.date(2026, 12, 10), "start": dt.date(2026, 12, 10), "file": "indhotel",
+            "sl_from": dt.date(2026, 12, 10), "start": dt.date(2026, 12, 10), "end": dt.date(2026, 12, 11), "file": "indhotel",
             "list": minute.INSTRUMENTS_URL, "id": "OH"},
+    # back from 14 Dec 2026 (user's choice: the 11 instruments that made money in the 11 Sep - 11 Dec replay of the
+    # 3-min confirmation rule); DLF and Indian Hotels stop after 11 Dec (kept above so their past trades stay in the app)
+    "LAURUSLABS": {"key": "NSE_EQ|INE947Q01028", "step": 20, "segment": "NSE_FO", "name": "LAURUS LABS LIMITED",
+                   "sl_from": dt.date(2026, 12, 14), "start": dt.date(2026, 12, 14), "file": "lauruslabs",
+                   "list": minute.INSTRUMENTS_URL, "id": "OL"},
+    "ADANIENT": {"key": "NSE_EQ|INE423A01024", "step": 50, "segment": "NSE_FO", "name": "ADANI ENTERPRISES LIMITED",
+                 "sl_from": dt.date(2026, 12, 14), "start": dt.date(2026, 12, 14), "file": "adanient",
+                 "list": minute.INSTRUMENTS_URL, "id": "OA"},
+    "DIXON": {"key": "NSE_EQ|INE935N01020", "step": 100, "segment": "NSE_FO", "name": "DIXON TECHNO (INDIA) LTD",
+              "sl_from": dt.date(2026, 12, 14), "start": dt.date(2026, 12, 14), "file": "dixon",
+              "list": minute.INSTRUMENTS_URL, "id": "OD"},
 }
 
 
@@ -191,6 +202,20 @@ def take_rank(day, index, entry_at, priority):
 PICK_FROM = dt.date(2026, 12, 10)
 PICK_SET = ("RECLTD", "GODREJPROP", "PNB", "ABB", "DLF", "INDHOTEL")
 PICK_RVOL, PICK_FLOW = 0.75, 0.083
+# FINAL STRATEGY (user's choice, from 14 Dec 2026), on these 11 instruments: after the breakout minute, wait for the next
+# 3-minute candle (3 one-minute candles); enter when a later 1-minute candle (until 13:00) closes the minute having crossed
+# its high (CE) / low (PE), at the next minute's open; no trade if it breaks the other end first. Pick = the first entry
+# whose stock passes the volume + flow filters (indexes have no volume: no filter). Exit: the 5-minute check, then T3 /
+# option-low stop / 15:15. 11 Sep - 11 Dec 2026 replay (model prices, Rs 245 a trade off): one a day +Rs 39,666 on 59
+# trades; 2022-26 (17 instruments) the 3-min entry beat the breakout entry. The 11 were chosen on that same 3-month
+# replay, so the list is in-sample: unproven.
+CONFIRM_FROM = dt.date(2026, 12, 14)
+FINAL_SET = ("NIFTY", "SENSEX", "BANKNIFTY", "BSE", "LAURUSLABS", "PNB", "ADANIENT", "GODREJPROP", "ABB", "RECLTD", "DIXON")
+NO_VOLUME = ("NIFTY", "SENSEX", "BANKNIFTY")
+
+
+def pick_set(day):
+    return FINAL_SET if str(day) >= str(CONFIRM_FROM) else PICK_SET
 # 5-MINUTE EXIT (user's choice, from 14 Dec 2026): on the 6 pick stocks, if the option's close 5 minutes after entry is
 # below the entry, sell then. 58 real trades: avg +Rs 14 -> +Rs 510, worst -15,961 -> -5,083. Small sample, chosen after
 # seeing the data: unproven.
@@ -230,6 +255,8 @@ def open_rvol(index, day, bars):
 
 def pick_check(index, day, idx, entry_ts, side):
     """(or_rvol, flow, ok) for a stock entry, from candles before the entry minute; ok None if unknown."""
+    if index in NO_VOLUME:
+        return None, None, True                  # index candles carry no volume: no filter (as the 3-month replay)
     pre = [b for b in idx if b[0] < entry_ts]
     rvol = open_rvol(index, day, pre)
     vol = sum(b[5] for b in pre)
@@ -242,7 +269,7 @@ def pick_check(index, day, idx, entry_ts, side):
 def pick_of_day(day):
     """The instrument that is today's pick: the earliest entry (then INDEXES order) among the stocks passing pick_check."""
     best = None
-    for n, ix in enumerate(PICK_SET):
+    for n, ix in enumerate(pick_set(day)):
         try:
             with open(_path(day, ix), encoding="utf-8") as fh:
                 d = json.load(fh)
@@ -321,8 +348,9 @@ def run(day=None, log=print, index="NIFTY"):
     if day.weekday() >= 5:
         doc["status"] = "no market"
         return _save(doc, p)
-    if day < ix.get("start", day):
-        doc.update(status="not started", note="%s paper trading starts on %s" % (index, ix["start"]))
+    if day < ix.get("start", day) or day > ix.get("end", day):
+        doc.update(status="not started", note=("%s paper trading starts on %s" % (index, ix["start"])) if day < ix.get("start", day)
+                   else "%s paper trading stopped after %s" % (index, ix["end"]))
         return doc                           # not saved: no trade before the start day
     idx = [b for b in candles(ix["key"], day) if b[0] + dt.timedelta(minutes=1) <= now]
     if not idx and day < config.today_ist():
@@ -371,6 +399,35 @@ def run(day=None, log=print, index="NIFTY"):
         return _save(doc, p)
     j, side, sig_ts = sig
     record_width(index, day, width)
+    bo_bar = idx[j]                          # the breakout entry minute: the pick filters use the candles before it
+    if day >= CONFIRM_FROM:                  # final strategy: wait for the 3-minute candle after the breakout minute
+        conf = idx[j:j + 3]
+        doc.update(signal_at="%s %s" % (day, sig_ts.strftime("%H:%M")), side=side)
+        if len(conf) < 3:
+            doc.update(status="waiting", note="Breakout: the 3-minute candle is forming")
+            return _save(doc, p)
+        h3, l3 = max(b[2] for b in conf), min(b[3] for b in conf)
+        doc.update(confirm_high=round(h3, 2), confirm_low=round(l3, 2))
+        e, dead = None, None
+        for k in range(j + 3, len(idx)):
+            b = idx[k]
+            if b[0].time() >= LAST_ENTRY:
+                dead = "Not confirmed by 13:00"
+                break
+            if (b[3] <= l3) if side == "CE" else (b[2] >= h3):
+                dead = "Broke the other end of the 3-minute candle first"
+                break
+            if (b[2] > h3) if side == "CE" else (b[3] < l3):
+                e = k
+                break
+        if e is None or e + 1 >= len(idx):   # entry at the open of the minute after the crossing minute
+            done = dead is not None or (e is None and (day < now.date() or now.time() >= LAST_ENTRY))
+            doc.update(status="no trade" if done else "waiting",
+                       note=(dead or "Not confirmed by 13:00") if done else "Breakout: waiting for the 3-minute confirmation")
+            return _save(doc, p)
+        j = e + 1
+        doc["rule"] = ("%s 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; "
+                       "SL = the option's own 9:15-9:45 low; T3 or 15:15" % index)
     entry_bar = idx[j]
     strike = round(entry_bar[1] / ix["step"]) * ix["step"]
     cs = [c for c in contracts(day, index) if c["type"] == side and c["strike"] == strike and c["expiry"] >= str(day)]
@@ -407,11 +464,11 @@ def run(day=None, log=print, index="NIFTY"):
     else:                                    # breakout minute's volume vs normal; only the indices' decides TAKE (tested)
         r = vol_ratio(index, day, sig_ts.strftime("%H:%M"))
         doc.update(vol_ratio=r, vol_ok=(None if r is None else r >= VOL_MIN) if index in VOL_GROUP else None)
-    if index in PICK_SET and day >= PICK_FROM:
+    if index in pick_set(day) and day >= PICK_FROM:
         if "pick_ok" in old:
             doc.update(or_rvol=old.get("or_rvol"), flow=old.get("flow"), pick_ok=old["pick_ok"])
         else:
-            r, f, ok = pick_check(index, day, idx, entry_bar[0], side)
+            r, f, ok = pick_check(index, day, idx, bo_bar[0], side)
             doc.update(or_rvol=r, flow=f, pick_ok=ok)
         if "nifty_move" in old:
             doc["nifty_move"] = old["nifty_move"]
@@ -423,7 +480,7 @@ def run(day=None, log=print, index="NIFTY"):
     doc["take"] = old["take"] if "take" in old else \
         doc.get("vol_ok") is not False and take_rank(day, index, doc["entry_at"], doc.get("priority")) < MAX_TAKE
     t3 = entry * (1 + T1 + 0.20)   # sell the whole lot at T3 (else the stop or 15:15)
-    early_at = ob[0] + dt.timedelta(minutes=EARLY_MIN) if index in PICK_SET and day >= EARLY_FROM else None
+    early_at = ob[0] + dt.timedelta(minutes=EARLY_MIN) if index in pick_set(day) and day >= EARLY_FROM else None
     for b in (idx[j:] if opt_low is None else [opt[t] for t in sorted(opt) if t >= ob[0]]):
         ob_ = at_or_after(b[0])
         if ob_ is not None and ob_[2] >= t3 and b[0].time() < EXIT:

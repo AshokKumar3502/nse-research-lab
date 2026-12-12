@@ -279,7 +279,8 @@ def _messages(doc, sent):
 
 
 NAMES = {"NIFTY": "NIFTY 50", "SENSEX": "SENSEX", "BANKNIFTY": "BANKNIFTY", "GODREJPROP": "Godrej Prop", "BSE": "BSE Ltd", "RECLTD": "REC Ltd",
-         "PNB": "PNB", "ABB": "ABB", "DLF": "DLF", "INDHOTEL": "Indian Hotels"}
+         "PNB": "PNB", "ABB": "ABB", "DLF": "DLF", "INDHOTEL": "Indian Hotels", "LAURUSLABS": "Laurus Labs",
+         "ADANIENT": "Adani Ent", "DIXON": "Dixon"}
 
 
 def board_rows(docs):
