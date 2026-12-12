@@ -105,6 +105,22 @@ def index_exit(c5, sig, sd_entry):
     return None
 
 
+def option_levels(t, day, strike):
+    """Rough option prices when the index reaches the stop / the target: Black-Scholes at the IV implied by the
+    entry price, at the entry time (no time decay counted, so a late stop costs a little more). {} if it cannot."""
+    from optionlab.replay import _bs, _iv, _years
+    call = t["side"] == "CE"
+    try:
+        at = dt.datetime.combine(dt.date.fromisoformat(str(day)), dt.time.fromisoformat(t["entry_at"]))
+        T = _years(at, dt.date.fromisoformat(t["expiry"]))
+        iv = _iv(t["entry"], t["index_entry"], strike, T, call)
+        if not iv or T <= 0:
+            return {}
+        return {"opt_stop": round(_bs(t["stop"], strike, T, iv, call), 2), "opt_target": round(_bs(t["target"], strike, T, iv, call), 2)}
+    except (KeyError, ValueError, TypeError):
+        return {}
+
+
 def _path(index, day):
     return os.path.join(config.DATA, "picks", "fakebo-%s-%s.json" % (index.lower(), day))
 
@@ -160,6 +176,7 @@ def run(day=None, index="NIFTY", log=print):
                  signal_at=c5[s["i"]][0].strftime("%H:%M"), entry_at=ob[0].strftime("%H:%M"), index_entry=round(en_ix, 2),
                  stop=s["stop"], target=round(en_ix + (1 if s["side"] == "CE" else -1) * R_TARGET * risk, 2),
                  symbol="%s %d %s" % (index, strike, s["side"]), expiry=con["expiry"], lot=con["lot"], entry=ob[1], status="open")
+        t.update(option_levels(t, day, strike))
         x = index_exit(c5, s, en_ix)
         if x:
             xb = opt.get(x[0]) or next((opt[k] for k in sorted(opt) if k >= x[0]), None) or ob
@@ -200,12 +217,13 @@ def messages(day, index, t):
     entry = ("🔁 FAKE BREAKOUT · %s · BUY %s\n%s\n"
              "Level %s (%s) hit %d times, broke %s by %.2f%% and closed back inside on the %s 5-min candle.\n"
              "Entry %s: option Rs %s (index %s)\n"
-             "Stop: index %s %s · Target 2R: index %s · else exit 15:15\n"
+             "Stop: index %s %s%s · Target 2R: index %s%s · else exit 15:15\n"
              "Lot %d · expiry %s\nUnproven paper trial. Not investment advice."
              % (index, t["side"], t["symbol"], format(t["level"], ",.2f"), sd, t["touches"],
                 "above" if t["side"] == "PE" else "below", t["run_pct"], t["signal_at"], t["entry_at"], t["entry"],
                 format(t["index_entry"], ",.2f"), "above" if t["side"] == "PE" else "below", format(t["stop"], ",.2f"),
-                format(t["target"], ",.2f"), t["lot"], t["expiry"]))
+                " (option ≈ Rs %s)" % t["opt_stop"] if t.get("opt_stop") else "", format(t["target"], ",.2f"),
+                " (option ≈ Rs %s)" % t["opt_target"] if t.get("opt_target") else "", t["lot"], t["expiry"]))
     if t.get("status") != "closed":
         return entry, None
     why = {"stop": "Stop-loss (index back past the fake-break extreme)", "2R target": "Target 2R reached", "15:15": "Time exit 15:15"}[t["why"]]
@@ -246,6 +264,7 @@ if __name__ == "__main__":
              "index_entry": 84719.94, "stop": 84951.17, "target": 84257.48, "symbol": "SENSEX 84700 PE", "expiry": "2026-12-17",
              "lot": 20, "entry": 665.35, "status": "closed", "exit_at": "13:45", "exit": 821.85, "why": "2R target",
              "charges": 76.33, "net": 3054}
+        t.update(option_levels(t, "2026-12-09", 84700))
         from optionlab import pick_cards as pc
         from optionlab.telegram_alerts import send_photo
         ok = [send("SAMPLE: the FAKE BREAKOUT cards from 14 Dec (NIFTY & SENSEX paper trial). "

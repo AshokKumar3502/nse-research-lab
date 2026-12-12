@@ -247,13 +247,17 @@ def fb_buy(t, index):
     c = _C(GREEN if call else RED, "BUY  %s" % ("▲ CALL" if call else "▼ PUT"), t["entry_at"], kicker="FAKE BREAKOUT · %s" % index)
     c.title(t["symbol"], _opt(t))
     up = t["side"] == "PE"
+    os_, ot = t.get("opt_stop"), t.get("opt_target")
     c.boxes([("Buy price", _px(t["entry"]), TEXT), ("Lot", "%s qty" % format(lot, ","), TEXT),
+             ("Stop-loss · option ≈", _px(os_) if os_ else "—", LRED), ("Target · option ≈", _px(ot) if ot else "—", LGREEN),
              ("Stop · index %s" % ("above" if up else "below"), format(t["stop"], ",.0f"), LRED),
-             ("Target · index %s" % ("at or below" if up else "at or above"), format(t["target"], ",.0f"), LGREEN)], cols=2)
+             ("Target · index %s" % ("at/below" if up else "at/above"), format(t["target"], ",.0f"), LGREEN)], cols=2)
+    if os_ and ot:
+        c.row("Loss at stop ≈ %s  ·  profit at target ≈ %s" % (_rs((os_ - t["entry"]) * lot, True), _rs((ot - t["entry"]) * lot, True)), TEXT, 30, True)
     c.row("%s %s · hit %d times" % ("Resistance" if up else "Support", format(t["level"], ",.2f"), t["touches"]), TEXT, 30, True)
     c.row("Broke %s by %.2f%%, closed back on the %s candle" % ("above" if up else "below", t["run_pct"], t["signal_at"]), MUTED, 28)
     c.row("Capital %s  ·  index %s at entry" % (_rs(t["entry"] * lot), format(t["index_entry"], ",.2f")), MUTED, 28)
-    c.banner("EXIT", "Stop or target on the index · otherwise sold at 15:15", LAMBER, (66, 46, 12))
+    c.banner("EXIT", "Exit on the INDEX level · option ≈ if hit soon, lower later in the day", LAMBER, (66, 46, 12))
     return c.png("Unproven paper trial · 1 lot · Not investment advice")
 
 
