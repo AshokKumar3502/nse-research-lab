@@ -216,6 +216,28 @@ def messages(day, index, t):
     return entry, ex
 
 
+def alerts(doc, log=print):
+    """Telegram: a BUY card when a trade opens and a CLOSED card when it ends, once each (state/picks/telegram-pick-fakebo-DAY.json)."""
+    from optionlab import pick_alerts as pa, pick_cards as pc
+    if not pa._on() or doc.get("day", "") < str(START):
+        return
+    p, st = pa._state("fakebo-" + doc["day"])
+    for t in doc.get("trades", []):
+        if t.get("entry") is None:
+            continue
+        en, ex = messages(doc["day"], doc["index"], t)
+        k = "%s:%s:%s" % (doc["index"], t["entry_at"], t["side"])
+        if "buy:" + k not in st["sent"] and pa._post(lambda: pc.fb_buy(t, doc["index"]),
+                                                      "Fake breakout · %s · BUY %s" % (doc["index"], t["symbol"]), en, False):
+            st["sent"].append("buy:" + k)
+            log("telegram fake breakout: BUY %s" % t["symbol"])
+        if ex and "exit:" + k not in st["sent"] and pa._post(lambda: pc.fb_result(t, doc["index"]),
+                                                             "Fake breakout · %s · closed %s" % (doc["index"], _rs(t["net"])), ex, False):
+            st["sent"].append("exit:" + k)
+            log("telegram fake breakout: closed %s %s" % (t["symbol"], t["net"]))
+    pa._save(p, st)
+
+
 if __name__ == "__main__":
     import sys
     if "--sample" in sys.argv:          # a real past trade (SENSEX 9 Dec 2026, real option prices), marked SAMPLE
@@ -224,9 +246,11 @@ if __name__ == "__main__":
              "index_entry": 84719.94, "stop": 84951.17, "target": 84257.48, "symbol": "SENSEX 84700 PE", "expiry": "2026-12-17",
              "lot": 20, "entry": 665.35, "status": "closed", "exit_at": "13:45", "exit": 821.85, "why": "2R target",
              "charges": 76.33, "net": 3054}
-        en, ex = messages("2026-12-09", "SENSEX", t)
-        ok = [send("SAMPLE: how the FAKE BREAKOUT alerts would look (NIFTY & SENSEX, paper trial from 14 Dec). "
-                   "This is a real past trade: SENSEX, Wed 9 Dec 2026, real option prices.", pick=True),
-              send(en, pick=True), send(ex, pick=True)]
+        from optionlab import pick_cards as pc
+        from optionlab.telegram_alerts import send_photo
+        ok = [send("SAMPLE: the FAKE BREAKOUT cards from 14 Dec (NIFTY & SENSEX paper trial). "
+                   "A real past trade: SENSEX, Wed 9 Dec 2026, real option prices.", pick=True),
+              send_photo(pc.fb_buy(t, "SENSEX"), "SAMPLE · Fake breakout · SENSEX · BUY %s" % t["symbol"], pick=True),
+              send_photo(pc.fb_result(t, "SENSEX"), "SAMPLE · Fake breakout · SENSEX · closed %s" % _rs(t["net"]), pick=True)]
         print("sent %d of 3" % sum(ok))
         sys.exit(0 if all(ok) else 1)

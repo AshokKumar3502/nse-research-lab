@@ -308,6 +308,7 @@ def _fakebo(day=None):
     for ix in fake_bo.SET:
         try:
             d = fake_bo.run(day, index=ix, log=log)
+            fake_bo.alerts(d, log=log)                   # Telegram BUY / CLOSED cards, once each
             st = [t.get("status") for t in d.get("trades", [])]
             changed |= _FB.get(ix) not in (None, st)
             _FB[ix] = st

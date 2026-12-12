@@ -41,11 +41,11 @@ def _pct(a, b):
 
 
 class _C:
-    def __init__(self, colour, label, stamp, h=None):
+    def __init__(self, colour, label, stamp, h=None, kicker="PICK OF THE DAY"):
         self.im = Image.new("RGB", (W, 1600), BG)        # cropped to the content in png()
         self.d = ImageDraw.Draw(self.im)
         self.d.rectangle([0, 0, W, 132], fill=colour)
-        self.d.text((52, 22), "PICK OF THE DAY", font=font(26, True), fill=(255, 255, 255, 200))
+        self.d.text((52, 22), kicker, font=font(26, True), fill=(255, 255, 255, 200))
         self.d.text((52, 54), label, font=font(56, True), fill=(255, 255, 255))
         tw = self.d.textlength(stamp, font=font(34, True))
         self.d.text((W - 52 - tw, 70), stamp, font=font(34, True), fill=(255, 255, 255))
@@ -235,3 +235,34 @@ def summary(day, rows):
     c.boxes([("%s · %d trades, %d wins" % (nm, m[0], m[1]), _rs(m[2], True), LGREEN if m[2] > 0 else LRED if m[2] < 0 else TEXT)
              for nm, _, m in rows])
     return c.png()
+
+
+# ---- fake-breakout paper trial (optionlab/fake_bo.py): t = one trade dict, index = "NIFTY" / "SENSEX"
+FB_WHY = {"stop": "Stop-loss · index back past the fake-break high/low", "2R target": "Target reached (2R on the index)",
+          "15:15": "Time exit 15:15"}
+
+
+def fb_buy(t, index):
+    call, lot = t["side"] == "CE", t.get("lot") or 0
+    c = _C(GREEN if call else RED, "BUY  %s" % ("▲ CALL" if call else "▼ PUT"), t["entry_at"], kicker="FAKE BREAKOUT · %s" % index)
+    c.title(t["symbol"], _opt(t))
+    up = t["side"] == "PE"
+    c.boxes([("Buy price", _px(t["entry"]), TEXT), ("Lot", "%s qty" % format(lot, ","), TEXT),
+             ("Stop · index %s" % ("above" if up else "below"), format(t["stop"], ",.0f"), LRED),
+             ("Target · index %s" % ("at or below" if up else "at or above"), format(t["target"], ",.0f"), LGREEN)], cols=2)
+    c.row("%s %s · hit %d times" % ("Resistance" if up else "Support", format(t["level"], ",.2f"), t["touches"]), TEXT, 30, True)
+    c.row("Broke %s by %.2f%%, closed back on the %s candle" % ("above" if up else "below", t["run_pct"], t["signal_at"]), MUTED, 28)
+    c.row("Capital %s  ·  index %s at entry" % (_rs(t["entry"] * lot), format(t["index_entry"], ",.2f")), MUTED, 28)
+    c.banner("EXIT", "Stop or target on the index · otherwise sold at 15:15", LAMBER, (66, 46, 12))
+    return c.png("Unproven paper trial · 1 lot · Not investment advice")
+
+
+def fb_result(t, index):
+    win = t["net"] > 0
+    c = _C(GREEN if win else RED, "CLOSED · %s" % ("PROFIT" if win else "LOSS"), t["exit_at"], kicker="FAKE BREAKOUT · %s" % index)
+    c.title(t["symbol"], "Exit: %s" % FB_WHY.get(t.get("why"), t.get("why", "")))
+    c.big("Net P&L (1 lot, after %s charges)" % _rs(t.get("charges") or 0), _rs(t["net"], True), LGREEN if win else LRED)
+    c.boxes([("Bought · %s" % t["entry_at"], _px(t["entry"]), TEXT),
+             ("Sold · %s" % t["exit_at"], _px(t["exit"]), LGREEN if win else LRED),
+             ("Move", "%+.1f%%" % _pct(t["entry"], t["exit"]), LGREEN if win else LRED)])
+    return c.png("Unproven paper trial · 1 lot · Not investment advice")
