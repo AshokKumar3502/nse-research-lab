@@ -1,0 +1,49 @@
+# Saves REAL expiry-day option candles (NIFTY Tuesday, SENSEX Thursday) to state/expiry/ after the close, for
+# testing expiry strategies later. Upstox drops expired contracts from its history feed, so this must run the same
+# day. On a day with no expiry it does nothing. The second run is a backup; an already-saved day is skipped.
+name: Expiry option recorder
+
+on:
+  schedule:
+    - cron: "10 10 * * 1-5"   # 15:40 IST
+    - cron: "40 11 * * 1-5"   # 17:10 IST (backup)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: expiry-record
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONIOENCODING: utf-8
+      NSEWH_DATA: ${{ github.workspace }}/cloud-data
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Save today's expiring option candles
+        run: python -m optionlab.expiry_record
+
+      - name: Commit
+        run: |
+          git config user.name "nse-research-lab bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/expiry || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "Expiry option candles $(date -u +%F)"
+          for i in 1 2 3; do git pull -q --rebase -X theirs && git push && exit 0; sleep 5; done
+          exit 1
