@@ -227,29 +227,41 @@ self.addEventListener("fetch", e => {
 
 
 def _icons():
-    """App icons (PNG) for the home screen: gradient square with a rising line."""
+    """App icons (PNG) for the home screen: the logo.svg design, full-bleed (the OS rounds the corners)."""
     try:
+        import numpy as np
         from PIL import Image, ImageDraw
     except ImportError:
         return
     for n in (192, 512):
         out = os.path.join(DOCS, "icon-%d.png" % n)
-        if os.path.exists(out):
-            continue
-        im = Image.new("RGB", (n, n))
-        px = im.load()
-        a, b = (99, 102, 241), (34, 211, 238)
-        for yy in range(n):
-            for xx in range(n):
-                t = (xx + yy) / (2 * n)
-                px[xx, yy] = tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+        if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(os.path.join(DOCS, "logo.svg")):
+            continue                                     # redraw only when the logo changed
+        k = 4 * n / 512                                  # draw 4x the size, then shrink: smooth edges
+        S = 4 * n
+        t = (np.add.outer(np.arange(S), np.arange(S)) / (2 * S - 2))[..., None]
+        c0, c1, c2 = (np.array(c, float) for c in ((49, 46, 129), (124, 58, 237), (219, 39, 119)))
+        g = np.where(t < .55, c0 + (c1 - c0) * (t / .55), c1 + (c2 - c1) * ((t - .55) / .45))
+        im = Image.fromarray(g.astype("uint8"), "RGB")
+        glow = Image.new("L", (S, S), 0)
+        ImageDraw.Draw(glow).ellipse([(420 - 120) * k, (92 - 120) * k, (420 + 120) * k, (92 + 120) * k], fill=15)
+        im.paste((255, 255, 255), (0, 0), glow)
         d = ImageDraw.Draw(im)
-        w = max(4, n // 18)
-        pts = [(n * .18, n * .70), (n * .40, n * .48), (n * .55, n * .60), (n * .82, n * .28)]
-        d.line(pts, fill=(255, 255, 255), width=w, joint="curve")
-        r = w * 1.1
-        d.ellipse([n * .82 - r, n * .28 - r, n * .82 + r, n * .28 + r], fill=(255, 255, 255))
-        im.save(out, "PNG", optimize=True)
+        x = 84
+        while x < 428:                                   # dashed zero line
+            d.line([(x * k, 318 * k), (min(x + 20, 428) * k, 318 * k)], fill=(200, 190, 235), width=int(10 * k))
+            x += 42
+
+        def arm(p, q, col):
+            w = 46 * k
+            d.line([(p[0] * k, p[1] * k), (q[0] * k, q[1] * k)], fill=col, width=int(w))
+            for xx, yy in (p, q):
+                d.ellipse([xx * k - w / 2, yy * k - w / 2, xx * k + w / 2, yy * k + w / 2], fill=col)
+        arm((116, 128), (256, 360), (251, 113, 133))     # PUT side
+        arm((256, 360), (396, 128), (52, 211, 153))      # CALL side
+        for r, col in ((34, (255, 255, 255)), (14, (124, 58, 237))):
+            d.ellipse([(256 - r) * k, (360 - r) * k, (256 + r) * k, (360 + r) * k], fill=col)
+        im.resize((n, n), Image.LANCZOS).save(out, "PNG", optimize=True)
 
 
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
