@@ -1,4 +1,4 @@
-# Saves REAL expiry-day option candles (NIFTY Tue, SENSEX Thu; BANKNIFTY, FINNIFTY, MIDCPNIFTY monthly) to state/expiry/ after the close, for
+# Saves REAL expiry-day option candles (NIFTY Tue, SENSEX Thu; BANKNIFTY, FINNIFTY, MIDCPNIFTY, BANKEX monthly) to state/expiry/ after the close, for
 # testing expiry strategies later. Upstox drops expired contracts from its history feed, so this must run the same
 # day. On a day with no expiry it does nothing. The second run is a backup; an already-saved day is skipped.
 name: Expiry option recorder
