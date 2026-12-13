@@ -337,8 +337,8 @@ def candles(key, day):
 
 
 def contracts(day, index="NIFTY"):
-    """Today's NIFTY (or SENSEX) options from Upstox's instrument list (cached for the day)."""
-    ix = INDEXES[index]
+    """Today's NIFTY (or SENSEX) options from Upstox's instrument list (cached for the day). index: a name or an INDEXES-style dict."""
+    ix = INDEXES[index] if isinstance(index, str) else index
     p = os.path.join(config.DATA, "options", "%s-contracts-%s.json" % (ix["file"], day))
     if os.path.exists(p):
         with open(p, encoding="utf-8") as fh:

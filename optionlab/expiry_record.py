@@ -1,4 +1,5 @@
-"""Record REAL expiry-day option prices (NIFTY Tuesday, SENSEX Thursday, BANKNIFTY monthly) for later expiry-strategy tests.
+"""Record REAL expiry-day option prices (NIFTY Tuesday, SENSEX Thursday; BANKNIFTY,
+FINNIFTY and MIDCPNIFTY monthly) for later expiry-strategy tests.
 
 Upstox's free history feed drops a contract once it expires, so 0DTE option candles have to be saved the same
 day. After the close this saves today's 1-minute candles (open, high, low, close, volume, OI) of every option
@@ -12,7 +13,13 @@ from warehouse.loaders import minute
 from optionlab.nifty_orb import CANDLES, INDEXES, contracts
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "state", "expiry")
-PAD = {"NIFTY": 8, "SENSEX": 12, "BANKNIFTY": 10}   # strikes beyond the day's low/high, in steps (400 / 1200 / 1000 points)
+PAD = {"NIFTY": 8, "SENSEX": 12, "BANKNIFTY": 10, "FINNIFTY": 10, "MIDCPNIFTY": 16}  # strikes beyond the day's
+#        low/high, in strike steps: 400 / 1200 / 1000 / 500 / 400 points
+# recorded only, never paper-traded, so kept out of nifty_orb.INDEXES
+EXTRA = {"FINNIFTY": {"key": "NSE_INDEX|Nifty Fin Service", "step": 50, "segment": "NSE_FO", "name": "FINNIFTY",
+                      "file": "finnifty", "list": minute.INSTRUMENTS_URL},
+         "MIDCPNIFTY": {"key": "NSE_INDEX|NIFTY MID SELECT", "step": 25, "segment": "NSE_FO", "name": "MIDCPNIFTY",
+                        "file": "midcpnifty", "list": minute.INSTRUMENTS_URL}}
 
 
 def today_candles(key, day):
@@ -27,11 +34,11 @@ def today_candles(key, day):
 
 
 def record(index, day, log=print):
-    ix = INDEXES[index]
+    ix = EXTRA.get(index) or INDEXES[index]
     p = os.path.join(OUT, "%s-%s.csv.gz" % (ix["file"], day))
     if os.path.exists(p):
         return log("%s %s: already saved" % (index, day))
-    opts = [c for c in contracts(day, index) if c["expiry"] == day.isoformat()]
+    opts = [c for c in contracts(day, ix) if c["expiry"] == day.isoformat()]
     if not opts:
         return log("%s %s: no expiry today" % (index, day))
     spot = today_candles(ix["key"], day)
