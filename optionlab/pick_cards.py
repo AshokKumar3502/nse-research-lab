@@ -18,6 +18,7 @@ import io
 from PIL import Image, ImageDraw
 
 from .telegram_cards import font
+from .nifty_orb import NIFTY_WARN
 
 W = 1080
 BG, PANEL, LINE = (15, 23, 42), (30, 41, 59), (51, 65, 85)
@@ -168,6 +169,11 @@ def buy(doc):
              ("Stop-loss · option", _px(sl) if sl else "Range", LRED), ("Target · option (+%.0f%%)" % _pct(doc["entry"], t3), _px(t3), LGREEN)], cols=2)
     c.row("Loss at stop %s  ·  profit at target %s" % (_rs((sl - doc["entry"]) * lot, True) if sl else "—", _rs((t3 - doc["entry"]) * lot, True)), TEXT, 30, True)
     c.row("Capital %s  ·  sell when the OPTION hits stop or target" % _rs(doc["entry"] * lot), MUTED, 28)
+    m = doc.get("nifty_move")
+    if m is not None and m < NIFTY_WARN:      # info only: the pick still trades
+        c.banner("NIFTY AGAINST THE TRADE (%+.2f%%)" % m, "NIFTY moved the other way since 9:15 · caution, info only", LRED, (69, 20, 20))
+    elif m is not None:
+        c.row("NIFTY ok since 9:15 (%+.2f%% the trade's way)" % m, MUTED, 28)
     c.banner("5-MIN CHECK at %s" % check_time(doc), "Stays open only if the option is above %s · otherwise closed at once" % _px(doc["entry"]),
              LAMBER, (66, 46, 12))
     return c.png()

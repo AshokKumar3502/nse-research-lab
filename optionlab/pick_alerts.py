@@ -161,9 +161,11 @@ def update(docs, log=print, ten_min=False):
         tag = _tag(names)
         if "entry" + k not in st["sent"]:
             sl = ("₹%s" % pk["sl_option"]) if pk.get("sl_option") else "range"
-            text = "🎯 %sBUY %s (expiry %s)\nBuy ₹%s at %s · stop-loss %s · 1 lot (%d qty)\n%s" % (
-                tag, pk["symbol"], pk["expiry"], pk["entry"], pk["entry_at"][11:], sl, pk.get("lot") or 0, FOOT)
-            if _post(lambda: pc.buy(pk), "🎯 %sBUY %s at ₹%s · %s" % (tag, pk["symbol"], pk["entry"], pk["entry_at"][11:16]), text, False):
+            m = pk.get("nifty_move")
+            warn = " · ⚠️ NIFTY against (%+.2f%%)" % m if m is not None and m < orb.NIFTY_WARN else ""   # info only
+            text = "🎯 %sBUY %s (expiry %s)%s\nBuy ₹%s at %s · stop-loss %s · 1 lot (%d qty)\n%s" % (
+                tag, pk["symbol"], pk["expiry"], warn, pk["entry"], pk["entry_at"][11:], sl, pk.get("lot") or 0, FOOT)
+            if _post(lambda: pc.buy(pk), "🎯 %sBUY %s at ₹%s · %s%s" % (tag, pk["symbol"], pk["entry"], pk["entry_at"][11:16], warn), text, False):
                 st["sent"].append("entry" + k)
                 st["last" + k] = now.isoformat(timespec="seconds")      # the first OPEN TRADE card comes 30 minutes later
                 n += 1
