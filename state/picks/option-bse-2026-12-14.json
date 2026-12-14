@@ -1,8 +1,8 @@
 {
  "day": "2026-12-14",
  "index": "BSE",
- "status": "open",
- "updated": "15:15",
+ "status": "closed",
+ "updated": "15:20",
  "rule": "BSE 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 1.9433,
  "wide_ratio": 1.212,
@@ -10,8 +10,8 @@
  "range_high": 4115.0,
  "range_low": 4035.1,
  "step": 50,
- "index_last": 4115.0,
- "index_last_at": "15:15",
+ "index_last": 4113.5,
+ "index_last_at": "15:20",
  "near": [],
  "poke": {},
  "warn": [],
@@ -41,8 +41,11 @@
   "1x"
  ],
  "take": true,
+ "exit": 102.75,
+ "exit_at": "2026-12-14 15:15",
  "last": 102.75,
  "last_at": "2026-12-14 15:15",
+ "why": "15:15 exit",
  "targets": [
   129.86,
   141.66,
@@ -1331,9 +1334,13 @@
   [
    "15:14",
    102.75
+  ],
+  [
+   "15:15",
+   102.75
   ]
  ],
  "gross": -3060.0,
- "charges": 0.0,
- "net": -3060.0
+ "charges": 86.71,
+ "net": -3146.71
 }
