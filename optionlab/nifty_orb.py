@@ -231,9 +231,10 @@ def pick_set(day):
 # below the entry, sell then. 58 real trades: avg +Rs 14 -> +Rs 510, worst -15,961 -> -5,083. Small sample, chosen after
 # seeing the data: unproven.
 EARLY_FROM, EARLY_MIN = dt.date(2026, 12, 14), 5
-# info ticks only (do not change the pick; 2022-26 tests): NIFTY moved > 0.088% the trade's way from its 9:15 open to the
-# candle before entry (all trades +419 vs -99 in 2025-26, adds nothing on top of the pick), and entry before 10:00
-PICK_MKT = 0.088
+# info ticks only (do not change the pick): entry before 10:00, and a WARNING when NIFTY moved more than 0.2% AGAINST
+# the trade from its 9:15 open to the candle before entry (14 Dec 2026 test: skipping those helped 2022-25 in the model,
+# not in the last year; requiring NIFTY "with" the trade cut profit) - unproven
+NIFTY_WARN = -0.2
 
 
 def nifty_move(day, entry_ts, side):

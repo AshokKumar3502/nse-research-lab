@@ -213,8 +213,8 @@ def _ticks(doc):
     m = doc.get("nifty_move")
     if m is None and "early" not in doc:
         return ""
-    from .nifty_orb import PICK_MKT
-    nm = "NIFTY with the trade %s (%+.2f%%)" % ("✓" if m > PICK_MKT else "✗", m) if m is not None else "NIFTY move unknown"
+    from .nifty_orb import NIFTY_WARN
+    nm = ("⚠️ NIFTY against the trade (%+.2f%%)" if m < NIFTY_WARN else "NIFTY ok (%+.2f%%)") % m if m is not None else "NIFTY move unknown"
     return "Info: %s · before 10:00 %s\n" % (nm, "✓" if doc.get("early") else "✗")
 
 
