@@ -1,5 +1,5 @@
 """Real-time Telegram alerts from an Android phone (Termux): the cloud live job's rules, checked 2 seconds after
-every minute starts, over the phone's own internet (Upstox blocks GitHub's servers since 15 Dec 2026).
+every minute starts (second 10 if Upstox's candle is late), over the phone's own internet (Upstox blocks GitHub's servers since 15 Dec 2026).
 
   python -m optionlab.phone            send the alerts (pick of the day + fake breakout), 9:15-15:21 IST
   python -m optionlab.phone --shadow   send nothing: log each alert it WOULD send, with the time (test day)
@@ -57,6 +57,15 @@ def shadow():
     os.environ["TELEGRAM_BOT_TOKEN"] = os.environ["TELEGRAM_CHAT_ID"] = "shadow"     # so the alert code runs
 
 
+def fresh(now):
+    """True when Upstox already has the minute that just ended (NIFTY as the sample; stocks can skip quiet minutes)."""
+    want = now.replace(second=0, microsecond=0, tzinfo=None) - dt.timedelta(minutes=1)
+    try:
+        return any(b[0] == want for b in nifty_orb.candles(nifty_orb.INDEX_KEY, now.date()))
+    except Exception:     # noqa: BLE001  (network blip: check anyway)
+        return True
+
+
 def check(now):
     """One pass: the fake breakout on 5-minute marks (first: it is the one waiting on a new candle), then every
     instrument's breakout rule and the pick-of-the-day feed."""
@@ -97,20 +106,23 @@ def main(argv):
         return log("weekend: nothing to do")
     log("phone alerts %sfor %s: getting ready" % ("(SHADOW: nothing is sent) " if is_shadow else "", day))
     seed(day)
-    last_alive = None
+    last_alive, late = None, 0
     while True:
         now = dt.datetime.now(config.IST)
         if now.time() >= STOP or "--force" in argv and last_alive:
             return log("done for today")
         nxt = (now + dt.timedelta(minutes=1)).replace(second=2, microsecond=0)
         if now.time() >= dt.time(9, 15) or "--force" in argv:
+            if now.time() >= dt.time(9, 16) and not fresh(now):     # the candle is late: look again at second 10
+                late += 1
+                time.sleep(max(0.0, (now.replace(second=10, microsecond=0) - dt.datetime.now(config.IST)).total_seconds()))
             t0 = time.time()
             docs = check(now)
             if last_alive is None or (now - last_alive).total_seconds() >= 600:
                 last_alive = now
                 log("alive · %s · check took %.1fs" % (", ".join("%s %s" % (d.get("index"), d.get("status")) for d in docs
                                                                 if d.get("status") not in ("waiting", "not started")) or "all waiting",
-                                                       time.time() - t0))
+                                                       time.time() - t0) + " · late candles today: %d" % late)
         time.sleep(max(0.5, (nxt - dt.datetime.now(config.IST)).total_seconds()))
 
 
