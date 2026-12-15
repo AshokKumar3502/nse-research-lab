@@ -212,7 +212,7 @@ def run(day=None, index="NIFTY", log=print):
         t = dict(side=s["side"], level=s["level"], touches=s["touches"], run_pct=s["run"], far=s["far"],
                  signal_at=c5[s["i"]][0].strftime("%H:%M"), entry_at=ob[0].strftime("%H:%M"), index_entry=round(en_ix, 2),
                  stop=s["stop"], target=round(en_ix + (1 if s["side"] == "CE" else -1) * R_TARGET * risk, 2),
-                 symbol="%s %d %s" % (index, strike, s["side"]), expiry=con["expiry"], lot=con["lot"], entry=ob[1], status="open")
+                 symbol="%s %d %s" % (index, strike, s["side"]), expiry=con["expiry"], lot=con["lot"], key=con["key"], entry=ob[1], status="open")
         t.update(option_levels(t, day, strike))
         x = index_exit(c5, s, en_ix)
         if x:

@@ -1821,7 +1821,7 @@ let T = [], S = {};
 renderAll(); decorate();
 show(location.hash.slice(1) || "today");
 
-// ---------- live prices: GitHub refreshes data/live.json every 10 minutes in market hours
+// ---------- live trades: GitHub refreshes data/live.json every 10 minutes in market hours and when a trade opens or closes
 // on *.github.io the fresh file comes straight from the repository (address built from this page's own address);
 // on any other address (the shared link) a small proxy serves data/live.json from the same place
 const LIVE = location.hostname.endsWith(".github.io")
@@ -1905,6 +1905,34 @@ mkt(); setInterval(mkt, 30 * 1000);
     if (dy > 110) dlg.close();
   });
 })();
-pullLive(); setInterval(pullLive, 3 * 60 * 1000);
+// ---------- open option trades priced straight from Upstox's public 1-minute candles (this device's own internet,
+// not GitHub): every 15 s in market hours the last price and P&L move; entries and exits still come from data/live.json
+async function tickLive() {
+  const n = istNow();
+  if (document.hidden || n.wd === "Sat" || n.wd === "Sun" || n.m < 555 || n.m >= 930) return;
+  const open = [...(D.trades || []).filter(t => t.kind === "option"), ...(D.fakebo || []).flatMap(d => d.trades || [])]
+    .filter(t => t.status === "open" && t.key);
+  let changed = false;
+  await Promise.all(open.map(async t => {
+    try {
+      const r = await fetch("https://api.upstox.com/v3/historical-candle/intraday/" + encodeURIComponent(t.key) + "/minutes/1", {cache: "no-store"});
+      const c = (((await r.json()).data || {}).candles || [])[0];      // newest first
+      if (!c || c[4] === t.last) return;
+      const qty = t.qty || t.lot || 0, gross = Math.round((c[4] - t.entry) * qty);
+      t.last = c[4];
+      t.last_at = t.qty ? c[0].slice(0, 10) + " " + n.hm : n.hm;       // paper rows: "date HH:MM", fake breakout: "HH:MM"
+      t.gross = gross;
+      if (t.charges != null && t.net != null) t.net = Math.round(gross - t.charges);
+      (t.marks || []).slice(-1).forEach(m => { m.close = m.mark = c[4]; m.day_pnl = m.total_pnl = gross; m.at = n.hm; });
+      changed = true;
+    } catch (e) { /* offline or Upstox busy: keep what is shown */ }
+  }));
+  if (changed) {
+    const keep = location.hash.slice(1) || "today", y = window.scrollY;
+    renderAll(); show(keep); window.scrollTo(0, y); decorate();
+  }
+}
+pullLive(); setInterval(pullLive, 60 * 1000);
+tickLive(); setInterval(tickLive, 15 * 1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) pullLive(); });
 </script></body></html>"""

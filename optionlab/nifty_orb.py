@@ -622,6 +622,7 @@ def trades():
             continue
         out.append({"id": "%s-%s" % (ix["id"], d["day"]), "kind": "option", "index": index, "side": "long", "symbol": d["symbol"],
                     "industry": "%s option · expiry %s" % (index, d["expiry"]), "signal_date": d["day"], "expiry": d["expiry"],
+                    "key": d.get("key"),             # the app prices an open trade itself from Upstox with it
                     "sl_price": d.get("sl_option"), "path": d.get("path") or [], "near": d.get("near") or [],
                     "priority": bool(d.get("priority")), "take": d.get("take"),
                     "pick": (index in picks.setdefault(d["day"], picks_of_day(d["day"])).values()) if "pick_ok" in d else None,
