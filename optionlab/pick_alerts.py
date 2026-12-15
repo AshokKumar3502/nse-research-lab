@@ -5,8 +5,8 @@ Picture cards (optionlab/pick_cards.py, user's choice 12 Dec 2026); only BUY and
   9:16           READY: system check and the 8 pick stocks' opening prices
   every minute   for each pick (up to 3: 1x / 1.5x / 2x opening volume, often the same trade, tagged with its levels):
                  BUY card; HOLDING once it passes the 5-minute check; the result when it closes
-  every 10 min   OPEN TRADE card while the pick is open
-  10:30, 12:00   NO PICK YET (only if nothing triggered)
+  every 10 min   OPEN TRADE card while the pick is open, counted from the entry
+  every 15 min   NO PICK YET, 10:00-12:45 (only if nothing triggered)
   13:00          NO TRADE TODAY once, if nothing triggered
   15:16+         DAY SUMMARY: each level's pick today and its month so far
 What was sent is kept in state/picks/telegram-pick-YYYY-MM-DD.json so a restarted job does not repeat it.
@@ -23,7 +23,7 @@ from . import telegram_alerts as tg
 
 FOOT = "Paper trade, 1 lot. Not investment advice."
 UPDATE_MIN = 10
-WAIT_AT = ("10:30", "12:00")
+WAIT_AT = tuple("%02d:%02d" % divmod(m, 60) for m in range(10 * 60, 13 * 60, 15))   # "no pick yet" every 15 min, 10:00-12:45
 
 
 def _state(day):
@@ -143,8 +143,8 @@ def month_so_far(day, level=None):
     return n, w, net
 
 
-def update(docs, log=print, ten_min=False):
-    """Call every minute (BUY, HOLDING, result, waiting / no trade, summary) and every 10 minutes (ten_min: OPEN TRADE)."""
+def update(docs, log=print):
+    """Call every minute: BUY, HOLDING, OPEN TRADE (every UPDATE_MIN minutes from the entry), result, waiting / no trade, summary."""
     from . import pick_cards as pc
     if not _on() or not docs:
         return 0
@@ -188,7 +188,7 @@ def update(docs, log=print, ten_min=False):
                      ("❌ %s5-MIN CHECK FAILED · %s closed · net %s" if failed else "🏁 %s" + res + " %s · net %s") % (tag, pk["symbol"], _rs(pk["net"])), text, False):
                 st["sent"].append("result" + k)
                 n += 1
-        if ten_min and pk["status"] == "open" and "entry" + k in st["sent"] and \
+        if pk["status"] == "open" and "entry" + k in st["sent"] and \
                 (not st.get("last" + k) or (now - dt.datetime.fromisoformat(st["last" + k])).total_seconds() >= (UPDATE_MIN - 0.5) * 60):
             text = "📊 %sOPEN %s · %s · ₹%s → ₹%s · P&L %s (before charges)\n%s" % (
                 tag, pk["last_at"][11:], pk["symbol"], pk["entry"], pk["last"], _rs(pk["gross"]), FOOT)

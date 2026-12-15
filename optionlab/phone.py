@@ -83,7 +83,7 @@ def check(now):
             log("%s: %s" % (ix, e))
     nifty_orb.mark_pick(docs)
     try:
-        pick_alerts.update(docs, log=log, ten_min=now.minute % 10 == 0)
+        pick_alerts.update(docs, log=log)
     except Exception as e:     # noqa: BLE001
         log("pick feed: %s" % e)
     return docs

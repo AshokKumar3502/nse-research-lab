@@ -337,7 +337,7 @@ def live(every_min=10, until=(15, 20)):
         except Exception as e:     # noqa: BLE001
             log("telegram board: %s" % e)
         try:
-            pick_alerts.update(docs, log=log, ten_min=True)     # the pick of the day: no pick yet / its P&L
+            pick_alerts.update(docs, log=log)     # the pick of the day: no pick yet / its P&L
         except Exception as e:     # noqa: BLE001
             log("telegram pick feed: %s" % e)
         paper_update(db.connect(read_only=True), log=log)

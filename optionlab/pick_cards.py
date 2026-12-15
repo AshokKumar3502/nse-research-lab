@@ -2,7 +2,7 @@
 same layout every time, readable on a phone. PNG bytes, about 50 KB, rendered in ~0.1 s (as fast as a text message).
 
   ready(rows, stamp)          9:16  system OK + the 8 pick stocks' opening prices
-  waiting(stamp)              10:30 / 12:00  no pick yet
+  waiting(stamp)              every 15 min 10:00-12:45, no pick yet
   buy(doc)                    the pick's entry
   holding(doc)                passed the 5-minute check
   check_failed(doc)           failed the 5-minute check: position closed
