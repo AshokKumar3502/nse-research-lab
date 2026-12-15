@@ -1,24 +1,84 @@
 {
  "day": "2026-12-15",
  "index": "PNB",
- "status": "waiting",
- "updated": "11:02",
- "rule": "PNB 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
+ "status": "closed",
+ "updated": "16:22",
+ "rule": "PNB 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 1.0068,
  "wide_ratio": 0.83,
  "priority": false,
  "range_high": 146.19,
  "range_low": 144.72,
  "step": 1,
- "index_last": 144.51,
- "index_last_at": "11:01",
+ "index_last": 145.15,
+ "index_last_at": "15:40",
  "near": [],
  "poke": {},
  "warn": [],
- "slots_used": 0,
+ "slots_used": 2,
  "signal_at": "2026-12-15 10:55",
  "side": "PE",
  "confirm_high": 144.82,
  "confirm_low": 144.55,
- "note": "Breakout: waiting for the 3-minute confirmation"
+ "strike": 145,
+ "expiry": "2026-12-29",
+ "symbol": "PNB 145 PE",
+ "lot": 8000,
+ "key": "NSE_FO|127192",
+ "entry_at": "2026-12-15 11:01",
+ "entry": 3.99,
+ "sl_index": 146.19,
+ "sl_option": 3.11,
+ "vol_ratio": 2.34,
+ "vol_ok": null,
+ "or_rvol": 0.843,
+ "flow": 0.113,
+ "pick_ok": false,
+ "nifty_move": 0.652,
+ "early": false,
+ "pick": false,
+ "pick_levels": [],
+ "take": true,
+ "exit": 3.97,
+ "exit_at": "2026-12-15 11:06",
+ "last": 3.97,
+ "last_at": "2026-12-15 11:06",
+ "why": "5-min exit: option below entry",
+ "targets": [
+  4.39,
+  4.79,
+  5.19
+ ],
+ "target_hits": [],
+ "opt_high": 4.04,
+ "opt_high_at": "11:01",
+ "path": [
+  [
+   "11:01",
+   3.98
+  ],
+  [
+   "11:02",
+   3.92
+  ],
+  [
+   "11:03",
+   4.03
+  ],
+  [
+   "11:04",
+   3.99
+  ],
+  [
+   "11:05",
+   3.99
+  ],
+  [
+   "11:06",
+   3.97
+  ]
+ ],
+ "gross": -160.0,
+ "charges": 106.24,
+ "net": -266.24
 }

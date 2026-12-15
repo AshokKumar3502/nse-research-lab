@@ -1,8 +1,35 @@
 {
  "day": "2026-12-15",
  "index": "NIFTY",
- "trades": [],
- "updated": "09:55",
- "final": false,
- "net": 0
+ "trades": [
+  {
+   "side": "PE",
+   "level": 25899.9,
+   "touches": 4,
+   "run_pct": 0.58,
+   "far": 26050.2,
+   "signal_at": "09:45",
+   "entry_at": "09:50",
+   "index_entry": 25887.2,
+   "stop": 26058.02,
+   "target": 25545.56,
+   "symbol": "NIFTY 25900 PE",
+   "expiry": "2026-12-15",
+   "lot": 65,
+   "entry": 73.75,
+   "status": "closed",
+   "opt_stop": 16.07,
+   "opt_target": 354.46,
+   "exit_at": "15:15",
+   "exit": 1.6,
+   "why": "15:15",
+   "index_exit": 25911.95,
+   "gross": -4690,
+   "charges": 49.47,
+   "net": -4739
+  }
+ ],
+ "updated": "16:22",
+ "final": true,
+ "net": -4739
 }
