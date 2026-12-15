@@ -1,4 +1,4 @@
-# Saves REAL expiry-day option candles (NIFTY Tue, SENSEX Thu; BANKNIFTY, FINNIFTY, MIDCPNIFTY, BANKEX monthly) to state/expiry/ after the close, for
+# Saves REAL expiry-day option candles (NIFTY Tue, SENSEX Thu; BANKNIFTY, FINNIFTY, MIDCPNIFTY, BANKEX monthly) to the private Actions cache (never committed) after the close, for
 # testing expiry strategies later. Upstox drops expired contracts from its history feed, so this must run the same
 # day. On a day with no expiry it does nothing. The second run is a backup; an already-saved day is skipped.
 name: Expiry option recorder
@@ -10,7 +10,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  actions: write
 
 concurrency:
   group: expiry-record
@@ -35,15 +36,30 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Save today's expiring option candles
-        run: python -m optionlab.expiry_record
+      - name: Restore the private recordings
+        uses: actions/cache/restore@v4
+        with:
+          path: cloud-data/expiry
+          key: expiry-${{ github.run_id }}
+          restore-keys: expiry-
 
-      - name: Commit
+      - name: Save today's expiring option candles
+        id: rec
         run: |
-          git config user.name "nse-research-lab bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/expiry || exit 0
-          git diff --cached --quiet && exit 0
-          git commit -m "Expiry option candles $(date -u +%F)"
-          for i in 1 2 3; do git pull -q --rebase -X theirs && git push && exit 0; sleep 5; done
-          exit 1
+          before=$(ls cloud-data/expiry 2>/dev/null | wc -l)
+          python -m optionlab.expiry_record
+          after=$(ls cloud-data/expiry 2>/dev/null | wc -l)
+          echo "new=$([ "$after" -gt "$before" ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+
+      # private Actions cache, never committed (Upstox data must not be republished); one copy kept, older ones deleted
+      - if: steps.rec.outputs.new == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: cloud-data/expiry
+          key: expiry-${{ github.run_id }}
+
+      - if: steps.rec.outputs.new == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list --key expiry- --limit 100 --json key -q '.[].key' | grep -v "^expiry-${{ github.run_id }}$" | while read k; do gh cache delete "$k"; done || true

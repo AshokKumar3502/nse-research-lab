@@ -4,7 +4,8 @@ FINNIFTY, MIDCPNIFTY and BANKEX monthly) for later expiry-strategy tests.
 Upstox's free history feed drops a contract once it expires, so 0DTE option candles have to be saved the same
 day. After the close this saves today's 1-minute candles (open, high, low, close, volume, OI) of every option
 expiring today whose strike lies within PAD steps of the day's index range, plus the index itself, to
-state/expiry/<index>-<day>.csv.gz. Does nothing on a day with no expiry. Run: python -m optionlab.expiry_record
+data/expiry/<index>-<day>.csv.gz (private, never committed:
+Upstox data must not be republished). Does nothing on a day with no expiry. Run: python -m optionlab.expiry_record
 """
 import csv, datetime as dt, gzip, os, sys, urllib.parse
 
@@ -12,7 +13,7 @@ from warehouse import config, net
 from warehouse.loaders import minute
 from optionlab.nifty_orb import CANDLES, INDEXES, contracts
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "state", "expiry")
+OUT = os.path.join(config.DATA, "expiry")   # private: data/ is never committed; the cloud keeps it in the Actions cache
 PAD = {"NIFTY": 8, "SENSEX": 12, "BANKNIFTY": 10, "FINNIFTY": 10, "MIDCPNIFTY": 16, "BANKEX": 10}  # strikes beyond the day's
 #        low/high, in strike steps: 400 / 1200 / 1000 / 500 / 400 / 1000 points
 # recorded only, never paper-traded, so kept out of nifty_orb.INDEXES
@@ -43,8 +44,10 @@ def record(index, day, log=print):
     opts = [c for c in contracts(day, ix) if c["expiry"] == day.isoformat()]
     if not opts:
         return log("%s %s: no expiry today" % (index, day))
+    if day == config.today_ist() and dt.datetime.now(config.IST).time() < dt.time(15, 31):
+        return log("%s %s: market still open, not saving yet" % (index, day))   # GitHub can start the job hours early
     spot = today_candles(ix["key"], day)
-    if len(spot) < 300:                      # market not closed yet / holiday: try again on the next run
+    if len(spot) < 360:                      # holiday / short data: try again on the next run
         return log("%s %s: only %d index candles, not saving" % (index, day, len(spot)))
     pad = PAD[index] * ix["step"]
     lo, hi = min(r[3] for r in spot) - pad, max(r[2] for r in spot) + pad
