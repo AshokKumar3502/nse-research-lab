@@ -110,7 +110,7 @@ def send_reel(day, docs, log=print, force=False, note=""):
     _rows, _lines, total = board_rows([reel.public(d) for d in docs])
     cap = "🎬 Daily reel · %s · total %s\n%sReady for Instagram (9:16). %s" % (day.strftime("%d %b %Y"), _rs(total), note, FOOT)
     ok = send_video(made, cap)
-    try:                                         # keep it for the app's Reels tab
+    try:                                         # Reels tab upload: off, reels.PUBLISH (Telegram only)
         from . import reels
         tr = [d for d in docs if d.get("status") in ("open", "closed")]
         reels.publish(day, made, total, len(tr), sum(1 for d in tr if (d.get("net") or 0) > 0 and d.get("status") == "closed"),

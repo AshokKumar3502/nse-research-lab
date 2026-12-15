@@ -9,6 +9,7 @@ from warehouse import config
 
 INDEX = os.path.join(config.ROOT, "docs", "data", "reels.json")
 TAG = "reels"
+PUBLISH = False      # user 15 Dec 2026: no videos or images on the internet, Telegram only
 
 
 def _gh(*args):
@@ -17,6 +18,9 @@ def _gh(*args):
 
 def publish(day, path, total, trades, won, lost, log=print):
     """Upload the video and add it to reels.json. Returns True when uploaded."""
+    if not PUBLISH:
+        log("reels: publishing is off (user's choice 15 Dec 2026): the reel goes to Telegram only")
+        return False
     if not (shutil.which("gh") and (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"))):
         log("reels: no gh / token here, not stored")
         return False
