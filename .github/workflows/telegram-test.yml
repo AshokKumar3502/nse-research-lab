@@ -32,6 +32,10 @@ on:
         description: "Send the sample PICK OF THE DAY feed (9:16 check, no pick yet, GET READY, pick, P&L, result)"
         type: boolean
         default: false
+      pickbuy:
+        description: "With pickfeed: send only the sample BUY card (with and without the NIFTY-against warning)"
+        type: boolean
+        default: false
       fakebo:
         description: "Send the sample FAKE BREAKOUT alerts (NIFTY & SENSEX paper trial)"
         type: boolean
@@ -78,7 +82,7 @@ jobs:
       - if: ${{ inputs.results }}
         run: python -m papertrade.results_jump --sample
       - if: ${{ inputs.pickfeed }}
-        run: python -m optionlab.pick_alerts --sample
+        run: python -m optionlab.pick_alerts --sample ${{ inputs.pickbuy && '--buy' || '' }}
       - if: ${{ inputs.fakebo }}
         run: python -m optionlab.fake_bo --sample
       - if: ${{ !inputs.results && !inputs.pickfeed && !inputs.fakebo }}

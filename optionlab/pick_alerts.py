@@ -249,6 +249,9 @@ if __name__ == "__main__":     # python -m optionlab.pick_alerts --sample : the 
                  (lambda: pc.no_trade("13:00"), "SAMPLE · NO TRADE TODAY (a day with no pick)", True),
                  (lambda: pc.summary("Mon 14 Dec", [("1x", ("PNB 101 CE", 7560, "Target hit"), (8, 3, 4200)), ("1.5x", ("PNB 101 CE", 7560, "Target hit"), (5, 2, 6100)),
                                                      ("2x", None, (3, 2, 9800))]), "SAMPLE · DAY SUMMARY · Mon 14 Dec", True)]
+        if "--buy" in sys.argv:              # just the BUY card, with and without the NIFTY-against warning
+            steps = [(lambda: pc.buy(dict(d, nifty_move=-0.27)), "SAMPLE · 🎯 BUY PNB 101 CE at ₹3.2 · 10:04 · ⚠️ NIFTY against (-0.27%)", False),
+                     (lambda: pc.buy(dict(d, nifty_move=0.21)), "SAMPLE · 🎯 BUY PNB 101 CE at ₹3.2 · 10:04 (NIFTY ok)", True)]
         ok = all([tg.send_photo(make(), cap, pick=True, silent=silent) for make, cap, silent in steps])
         print("sent" if ok else "NOT sent")
         sys.exit(0 if ok else 1)
