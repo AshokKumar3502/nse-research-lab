@@ -48,7 +48,7 @@ def scan(c5, day):
     ph = [k for k in range(2, n - 2) if h[k] == max(h[k - 2:k + 3])]
     pl = [k for k in range(2, n - 2) if l[k] == min(l[k - 2:k + 3])]
     seen, out = set(), []
-    for i in range(n - 1):
+    for i in range(n):          # the last candle too: its signal enters at the next candle's open (live: the minute it opens)
         if ts[i].date() != day or not (FROM <= ts[i].time() <= LAST) or len(out) >= MAX_A_DAY:
             continue
         for sd, P, ext in ((-1, ph, h), (1, pl, l)):
@@ -105,10 +105,45 @@ def index_exit(c5, sig, sd_entry):
     return None
 
 
+def _lite_bs():
+    """Standard-library Black-Scholes, IV and year fraction, same formulas as optionlab.replay."""
+    import math
+    R = 0.065                                  # same rate as optionlab.replay
+    cdf = lambda x: 0.5 * (1 + math.erf(x / math.sqrt(2)))
+
+    def bs(S, K, T, s, call):
+        if T <= 1e-6:
+            return max(S - K, 0.0) if call else max(K - S, 0.0)
+        d1 = (math.log(S / K) + (R + 0.5 * s * s) * T) / (s * math.sqrt(T))
+        d2 = d1 - s * math.sqrt(T)
+        if call:
+            return S * cdf(d1) - K * math.exp(-R * T) * cdf(d2)
+        return K * math.exp(-R * T) * cdf(-d2) - S * cdf(-d1)
+
+    def iv(price, S, K, T, call):
+        lo, hi = 0.01, 3.0
+        if not (bs(S, K, T, lo, call) - price) * (bs(S, K, T, hi, call) - price) < 0:
+            return None                       # brentq would fail here too
+        for _ in range(100):
+            mid = (lo + hi) / 2
+            if (bs(S, K, T, lo, call) - price) * (bs(S, K, T, mid, call) - price) <= 0:
+                hi = mid
+            else:
+                lo = mid
+        return (lo + hi) / 2
+
+    def years(t, e):
+        return max((dt.datetime.combine(e, dt.time(15, 30)) - t).total_seconds() / (365 * 86400), 0.0)
+    return bs, iv, years
+
+
 def option_levels(t, day, strike):
     """Rough option prices when the index reaches the stop / the target: Black-Scholes at the IV implied by the
     entry price, at the entry time (no time decay counted, so a late stop costs a little more). {} if it cannot."""
-    from optionlab.replay import _bs, _iv, _years
+    try:
+        from optionlab.replay import _bs, _iv, _years
+    except ImportError:          # the phone engine: no numpy / scipy / duckdb
+        _bs, _iv, _years = _lite_bs()
     call = t["side"] == "CE"
     try:
         at = dt.datetime.combine(dt.date.fromisoformat(str(day)), dt.time.fromisoformat(t["entry_at"]))
@@ -147,18 +182,20 @@ def run(day=None, index="NIFTY", log=print):
             bars = no.candles(ix["key"], d)
             if bars:
                 prev = bars + prev
-    today = [b for b in no.candles(ix["key"], day) if b[0] + dt.timedelta(minutes=1) <= now]
+    raw = no.candles(ix["key"], day)
+    today = [b for b in raw if b[0] + dt.timedelta(minutes=1) <= now]
     if not today:
         return doc
     c5 = five(prev + today)
     if c5[-1][0] + dt.timedelta(minutes=4) > today[-1][0]:
         c5 = c5[:-1]                                     # the last 5-min candle is still forming
     for s in scan(c5, day):
-        if s["entry_i"] >= len(c5):
+        nxt = next((b for b in raw if b[0] == c5[-1][0] + dt.timedelta(minutes=5)), None) if s["entry_i"] == len(c5) else None
+        if s["entry_i"] >= len(c5) and nxt is None:
             doc["trades"].append(dict(side=s["side"], level=s["level"], signal_at=c5[s["i"]][0].strftime("%H:%M"),
                                       status="waiting", note="Entry at the next 5-min candle's open"))
             continue
-        en_t, en_ix = c5[s["entry_i"]][0], c5[s["entry_i"]][1]
+        en_t, en_ix = (c5[s["entry_i"]][0], c5[s["entry_i"]][1]) if nxt is None else (nxt[0], nxt[1])   # nxt: the 5-min candle just opened
         if (en_ix - s["stop"]) * (1 if s["side"] == "CE" else -1) <= 0:
             continue                                         # opened past the stop: no trade (as in the backtest)
         strike = round(en_ix / ix["step"]) * ix["step"]

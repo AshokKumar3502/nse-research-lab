@@ -21,9 +21,13 @@ import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
-import pandas as pd
+from .. import config, net
 
-from .. import config, net, store
+try:        # the phone engine (Termux) has no pandas: its alerts only use fetch_upstox / _throttle
+    import pandas as pd
+    from .. import store
+except ImportError:
+    pd = store = None
 
 INSTRUMENTS_URL = "https://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gz"
 CANDLE_URL = "https://api.upstox.com/v3/historical-candle/%s/minutes/1/%s/%s"

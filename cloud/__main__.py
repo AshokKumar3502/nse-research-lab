@@ -270,15 +270,8 @@ def _git_push(paths, message):
 
 
 def _mark_pick(docs):
-    """After all instruments ran: only the day's real pick keeps pick=True (several can enter in the same minute)."""
     from optionlab import nifty_orb
-    day = next((d["day"] for d in docs if d.get("day")), None)
-    if day:
-        best = nifty_orb.picks_of_day(day)
-        for d in docs:
-            if "pick" in d:
-                d["pick"] = d.get("index") in best.values()
-                d["pick_levels"] = [nifty_orb.level_name(lv) for lv, ix in best.items() if lv is not None and ix == d.get("index")]
+    nifty_orb.mark_pick(docs)
 
 
 _FB = {}

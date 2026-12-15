@@ -28,7 +28,8 @@ jobs:
       NSEWH_DATA: ${{ github.workspace }}/cloud-data
       NSEWH_SOURCE: ${{ github.workspace }}/cloud-data/src
       PYTHONIOENCODING: utf-8
-      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      # repo variable PHONE_ALERTS=on: the phone sends the trade cards (deploy/PHONE.md), so the cloud stays quiet
+      TELEGRAM_BOT_TOKEN: ${{ vars.PHONE_ALERTS != 'on' && secrets.TELEGRAM_BOT_TOKEN || '' }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
     steps:
       - uses: actions/checkout@v4

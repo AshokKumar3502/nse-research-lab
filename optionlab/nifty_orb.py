@@ -306,6 +306,17 @@ def picks_of_day(day):
     return out
 
 
+def mark_pick(docs):
+    """After all instruments ran: only the day's real pick keeps pick=True (several can enter in the same minute)."""
+    day = next((d["day"] for d in docs if d.get("day")), None)
+    if day:
+        best = picks_of_day(day)
+        for d in docs:
+            if "pick" in d:
+                d["pick"] = d.get("index") in best.values()
+                d["pick_levels"] = [level_name(lv) for lv, ix in best.items() if lv is not None and ix == d.get("index")]
+
+
 def pick_of_day(day, level=None):
     """The pick at a volume level (default: the lowest, i.e. the first pick of the day)."""
     p = picks_of_day(day)
@@ -400,7 +411,9 @@ def run(day=None, log=print, index="NIFTY"):
         doc.update(status="not started", note=("%s paper trading starts on %s" % (index, ix["start"])) if day < ix.get("start", day)
                    else "%s paper trading stopped after %s" % (index, ix["end"]))
         return doc                           # not saved: no trade before the start day
-    idx = [b for b in candles(ix["key"], day) if b[0] + dt.timedelta(minutes=1) <= now]
+    raw = candles(ix["key"], day)
+    idx = [b for b in raw if b[0] + dt.timedelta(minutes=1) <= now]
+    opening = raw[len(idx)] if len(raw) > len(idx) else None    # the minute trading now: its open is already final
     if not idx and day < config.today_ist():
         doc.update(status="no data", note="No prices for this past day yet")
         return doc                               # never overwrite a saved trade with an empty past day
@@ -468,7 +481,8 @@ def run(day=None, log=print, index="NIFTY"):
             if (b[2] > h3) if side == "CE" else (b[3] < l3):
                 e = k
                 break
-        if e is None or e + 1 >= len(idx):   # entry at the open of the minute after the crossing minute
+        just_opened = e is not None and e + 1 == len(idx) and opening is not None   # enter now, not a minute later
+        if (e is None or e + 1 >= len(idx)) and not just_opened:   # entry at the open of the minute after the crossing minute
             done = dead is not None or (e is None and (day < now.date() or now.time() >= LAST_ENTRY))
             doc.update(status="no trade" if done else "waiting",
                        note=(dead or "Not confirmed by 13:00") if done else "Breakout: waiting for the 3-minute confirmation")
@@ -476,7 +490,7 @@ def run(day=None, log=print, index="NIFTY"):
         j = e + 1
         doc["rule"] = ("%s 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; "
                        "SL = the option's own 9:15-9:45 low; T3 or 15:15" % index)
-    entry_bar = idx[j]
+    entry_bar = idx[j] if j < len(idx) else opening
     strike = round(entry_bar[1] / ix["step"]) * ix["step"]
     cs = [c for c in contracts(day, index) if c["type"] == side and c["strike"] == strike and c["expiry"] >= str(day)]
     if not cs:                               # stock strikes are not always on the grid: the nearest listed strike
