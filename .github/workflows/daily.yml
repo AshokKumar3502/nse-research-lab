@@ -108,3 +108,9 @@ jobs:
         # a GitHub Pages hiccup must not mark the day's job as failed: picks and paper trades are already
         # committed above, and the next run publishes the site again
         continue-on-error: true
+      - name: Retry the Pages deploy once (GitHub sometimes cannot see the just-uploaded site for a few seconds)
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 20
+      - if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
