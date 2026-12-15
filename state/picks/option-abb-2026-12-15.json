@@ -2,7 +2,7 @@
  "day": "2026-12-15",
  "index": "ABB",
  "status": "waiting",
- "updated": "09:50",
+ "updated": "10:00",
  "rule": "ABB 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.9336,
  "wide_ratio": 0.65,
@@ -10,9 +10,17 @@
  "range_high": 7490.0,
  "range_low": 7420.5,
  "step": 100,
- "index_last": 7461.5,
- "index_last_at": "09:50",
- "near": [],
+ "index_last": 7428.5,
+ "index_last_at": "10:00",
+ "near": [
+  {
+   "side": "PE",
+   "at": "09:59",
+   "price": 7427.0,
+   "edge": 7420.5,
+   "strike": 7400
+  }
+ ],
  "poke": {},
  "warn": [],
  "slots_used": 0,
