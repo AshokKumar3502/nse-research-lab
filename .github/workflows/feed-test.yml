@@ -1,0 +1,30 @@
+# Manual only: checks that Upstox's live Market Data Feed V3 accepts the read-only analytics token
+# (UPSTOX_ANALYTICS_TOKEN). Prints status and counts only (this repo's logs are public).
+name: Live feed test
+
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "How long to listen"
+        default: "45"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONIOENCODING: utf-8
+      UPSTOX_ANALYTICS_TOKEN: ${{ secrets.UPSTOX_ANALYTICS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install upstox-python-sdk
+      - run: python -m optionlab.feed_test ${{ inputs.seconds }}
