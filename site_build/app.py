@@ -442,9 +442,6 @@ details.acc>summary:hover{background:var(--surface2)}
 .bmore{border:0;background:var(--surface2);color:var(--muted);width:30px;height:30px;border-radius:9px;font-size:18px;line-height:1;cursor:pointer}
 .bmore:hover{color:var(--text)}
 @media (max-width:420px){.brow{grid-template-columns:5px minmax(0,1fr) auto 30px;gap:10px}.bspark{display:none}}
-/* reels */
-.reels{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
-.reel video{width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;display:block}
 /* market status bar */
 .mkt{max-width:1180px;margin:0 auto;padding:0 16px 8px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)}
 .mkt .st{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--text)}.mkt .st .dot{width:9px;height:9px}
@@ -555,10 +552,10 @@ nav.tabs button[aria-current=page]{background:#fff;color:#6d28d9;box-shadow:0 4p
 h2{font-weight:800;font-size:21px;letter-spacing:-.02em;margin:28px 0 12px}
 h2 .sub{font-weight:500}
 /* strategy banners: one gradient each */
-#pickday,#fakebo,#board,.sec>h2,#v-history>h2:first-child,#v-portfolio>h2:first-child,#v-stats-in>h2:first-child,#v-backtest>h2:first-of-type,#v-compare>h2:first-of-type,#v-highs>h2:first-of-type,#v-reels>h2:first-of-type{
+#pickday,#fakebo,#board,.sec>h2,#v-history>h2:first-child,#v-portfolio>h2:first-child,#v-stats-in>h2:first-child,#v-backtest>h2:first-of-type,#v-compare>h2:first-of-type,#v-highs>h2:first-of-type{
  color:#fff;background:var(--grad);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
 #pickday{background:var(--g-pick)}#fakebo{background:var(--g-fake)}#board{background:var(--g-board)}#sec-recent>h2{background:var(--g-recent)}
-#pickday .sub,#fakebo .sub,#board .sub,.sec>h2 .sub,#v-history>h2:first-child .sub,#v-portfolio>h2:first-child .sub,#v-stats-in>h2:first-child .sub,#v-backtest>h2:first-of-type .sub,#v-compare>h2:first-of-type .sub,#v-highs>h2:first-of-type .sub,#v-reels>h2:first-of-type .sub{color:rgba(255,255,255,.88)}
+#pickday .sub,#fakebo .sub,#board .sub,.sec>h2 .sub,#v-history>h2:first-child .sub,#v-portfolio>h2:first-child .sub,#v-stats-in>h2:first-child .sub,#v-backtest>h2:first-of-type .sub,#v-compare>h2:first-of-type .sub,#v-highs>h2:first-of-type .sub{color:rgba(255,255,255,.88)}
 #pickday::after,#fakebo::after,#board::after,.sec>h2::after{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.14)}
 .sec>h2 .secbtn{color:#fff}.sec>h2 .cnt{background:rgba(255,255,255,.25);color:#fff}
 /* surfaces */
@@ -649,7 +646,6 @@ footer{border-top:0;background:var(--surface);border-radius:18px;padding:14px 16
 <section class="view" id="v-stats"><div id="v-portfolio"></div><div id="v-stats-in"></div></section>
 <section class="view" id="v-backtest"></section>
 <section class="view" id="v-compare"></section>
-<section class="view" id="v-reels"></section>
 <section class="view" id="v-highs"></section>
 <footer>Paper trading 1 lot of NIFTY options a day on real NSE option prices, after Zerodha charges. For education and research only; not
 investment advice, and the author is not a SEBI-registered adviser. Nothing here places orders.</footer>
@@ -676,7 +672,6 @@ const I = {
  history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
  backtest: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v4M7 15v6M17 3v8M17 17v4"/><rect x="4.5" y="7" width="5" height="8" rx="1"/><rect x="14.5" y="11" width="5" height="6" rx="1"/></svg>',
  highs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 16l4-6 4 3 6-9"/><circle cx="19" cy="4" r="1.6"/></svg>',
- reels: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 8h18M8 3l3 5M14 3l3 5"/><path d="M10 12l5 3-5 3z" fill="currentColor"/></svg>',
  compare: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-6"/><path d="M7 19l4-3 3 1 5-4" opacity=".5"/></svg>',
  stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
@@ -697,7 +692,7 @@ setTheme(cur);
 $("#theme").onclick = () => { cur = themes[(themes.indexOf(cur) + 1) % 3]; setTheme(cur); };
 
 // ---------- navigation
-const views = [["today", "Dashboard"], ["backtest", "Backtest"], ["compare", "Compare"], ["reels", "Reels"], ["highs", "Exit vs High"], ["history", "History"], ["stats", "Stats"]];
+const views = [["today", "Dashboard"], ["backtest", "Backtest"], ["compare", "Compare"], ["highs", "Exit vs High"], ["history", "History"], ["stats", "Stats"]];
 $("nav.tabs").innerHTML = views.map(([k, l]) => `<button data-v="${k}">${l}</button>`).join("");
 $(".bnav").innerHTML = views.map(([k, l]) => `<button data-v="${k}" aria-label="${l}">${I[k]}<span>${{highs: "Highs", today: "Home"}[k] || l}</span></button>`).join("");
 function show(v) {
@@ -709,7 +704,6 @@ function show(v) {
   if (v === "backtest") loadBacktest();
   if (v === "highs") loadHighs();
   if (v === "compare") loadCompare();
-  if (v === "reels") loadReels();
   window.scrollTo(0, 0);
 }
 // ---------- MCX crude oil paper trial (unproven): data/crude.json, refreshed hourly by its own job
@@ -1470,25 +1464,6 @@ document.addEventListener("click", e => {
   if (bv) { BVIEW = bv.dataset.bv; try { localStorage.setItem("boardView", BVIEW); } catch (er) {} rerenderHome(); }
 }, true);
 
-// ---------- REELS: every daily video, newest first (stored in the repository's "reels" release)
-function reelUrl(file) {
-  return location.hostname.endsWith(".github.io")
-    ? "https://github.com/" + location.hostname.split(".")[0] + "/" + location.pathname.split("/")[1] + "/releases/download/reels/" + file
-    : "reels/" + file;
-}
-async function loadReels() {
-  const box = $("#v-reels");
-  box.innerHTML = `<h2>Reels<span class="sub">The daily recap video · made after each close · ready for Instagram</span></h2><div class="empty" role="status">Loading…</div>`;
-  let doc;
-  try { const r = await fetch("data/reels.json?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) throw 0; doc = await r.json(); }
-  catch (e) { box.innerHTML = `<h2>Reels</h2><div class="empty">The first reel appears here after the next close.</div>`; return; }
-  const it = doc.items || [];
-  box.innerHTML = `<h2>Reels<span class="sub">${it.length} daily recap video${it.length === 1 ? "" : "s"} · tap to play · use "Open" to save</span></h2>` + (it.length ? `<div class="reels">` + it.map(x =>
-    `<div class="card reel"><video preload="none" controls playsinline${x.cover ? ` poster="${esc(reelUrl(x.cover))}"` : ""} src="${esc(reelUrl(x.file))}"></video>
-      <div class="row" style="margin-top:10px"><b>${esc(fdl(x.date))}</b><span class="pnl ${cl(x.total)}" style="font-size:16px">${sgn(x.total)}</span></div>
-      <div class="row" style="margin-top:4px"><span class="ind">${x.trades} trade${x.trades === 1 ? "" : "s"} · ${x.won} won · ${x.lost} lost</span>
-      <span style="display:flex;gap:12px">${x.cover ? `<a class="linkbtn" href="${esc(reelUrl(x.cover))}" target="_blank" rel="noopener">Cover ↗</a>` : ""}<a class="linkbtn" href="${esc(reelUrl(x.file))}" target="_blank" rel="noopener">Open ↗</a></span></div></div>`).join("") + `</div>` : `<div class="empty">No reels yet.</div>`);
-}
 document.addEventListener("keydown", e => { const t = e.target.closest && e.target.closest(".tile, .brow"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); t.click(); } });
 
 // ---------- BACKTEST extras: P&L calendar (one year) and weekday table, from the same backtest file
