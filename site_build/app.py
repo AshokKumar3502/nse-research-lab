@@ -512,9 +512,9 @@ dialog#menu[open]{transform:none}dialog#menu::backdrop{background:rgba(0,0,0,.45
 .mgrp button:hover,.mgrp button:focus-visible{background:var(--surface2)}.mgrp button small{color:var(--muted);font-size:12px}
 @media (max-width:820px){nav.tabs{display:none}nav.tabs+.iconbtn{margin-left:auto}
  .lastupd{bottom:calc(62px + env(safe-area-inset-bottom));font-size:11.5px}main{padding-bottom:136px}
- .bnav{display:grid;grid-template-columns:repeat(7,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--surface) 90%,transparent);
+ .bnav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--surface) 90%,transparent);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
- .bnav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:5px 1px;border-radius:12px;margin:0 2px}
+ .bnav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:5px 1px;border-radius:12px;margin:0 2px}
  .bnav button svg{width:21px;height:21px}.bnav button[aria-current=page]{color:var(--brand);background:color-mix(in srgb,var(--brand) 13%,transparent)}
  .cols{grid-template-columns:1fr}.brand small{display:none}.kpi .v{font-size:21px}}
 /* ===== "colour" theme (13 Dec 2026): gradient cards, one colour per strategy, same palette as the Telegram cards ===== */
