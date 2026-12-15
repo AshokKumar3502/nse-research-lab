@@ -630,6 +630,18 @@ footer{border-top:0;background:var(--surface);border-radius:18px;padding:14px 16
 .pc .lad s{position:absolute;top:17px;width:18px;height:18px;border-radius:50%;border:3px solid #0f172a;transform:translateX(-50%);text-decoration:none}
 .pc .lad .nw{top:-2px;font-size:12px}
 .pclv{font-weight:700;font-size:13px;letter-spacing:.04em;margin:10px 0 -2px;color:var(--muted,#64748b)}
+/* phones: a table wider than the screen becomes stacked rows, each value labelled by its column (stackTables() sets
+   table.stk and data-l); bigger tap targets and no text under 11px */
+@media (max-width:560px){
+.list>table.stk{min-width:0;width:100%}.list>table.stk thead{display:none}
+.list>table.stk tr{display:block;padding:8px 14px;border-bottom:1px solid var(--line)}
+.list>table.stk td,.list>table.stk tbody th{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:3px 0;border:0;white-space:normal;text-align:right}
+.list>table.stk td::before,.list>table.stk tbody th::before{content:attr(data-l);color:var(--muted);font-size:12px;font-weight:600;text-align:left;flex:none}
+.list>table.stk [data-l=""]::before{content:none}
+.pill,.bname .pill,.tile .pill{font-size:11px}.calg .h{font-size:11px}
+.seg button{min-height:38px}.bmore{width:38px;height:38px}.linkbtn{min-height:38px;padding:8px 0}
+summary{padding-block:10px}.bsub{white-space:normal}
+}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="bar">
@@ -705,7 +717,23 @@ function show(v) {
   if (v === "highs") loadHighs();
   if (v === "compare") loadCompare();
   window.scrollTo(0, 0);
+  setTimeout(stackTables, 80);
 }
+// phones: a table wider than the screen becomes stacked rows, each cell labelled by its column header (CSS: table.stk)
+function stackTables() {
+  document.querySelectorAll(".list>table").forEach(t => {
+    if (!t.offsetParent) return;                 // a hidden screen: done when it is shown
+    t.classList.remove("stk");
+    if (innerWidth > 560 || t.scrollWidth <= t.parentElement.clientWidth + 4) return;
+    const heads = [...t.querySelectorAll("thead th")].map(th => th.textContent.trim());
+    t.querySelectorAll("tbody tr").forEach(tr => [...tr.children].forEach((td, i) => { td.dataset.l = heads[i] || ""; }));
+    t.classList.add("stk");
+  });
+}
+const restack = () => { clearTimeout(stackTables.t); stackTables.t = setTimeout(stackTables, 120); };
+addEventListener("resize", restack);
+document.addEventListener("toggle", restack, true);           // an opened section shows its tables
+new MutationObserver(restack).observe(document.body, {childList: true, subtree: true});   // screens that load later (Compare, Backtest)
 // ---------- MCX crude oil paper trial (unproven): data/crude.json, refreshed hourly by its own job
 async function loadCrude() {
   const url = location.hostname.endsWith(".github.io")
