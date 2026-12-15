@@ -344,7 +344,18 @@ def contracts(day, index="NIFTY"):
     if os.path.exists(p):
         with open(p, encoding="utf-8") as fh:
             return json.load(fh)
-    rows = json.loads(net.get(ix["list"], timeout=120).decode("utf-8"))
+    try:
+        rows = json.loads(net.get(ix["list"], timeout=120).decode("utf-8"))
+    except (net.NotPublished, OSError) as e:
+        # Upstox's CDN sometimes answers 403 to GitHub's cloud machines (15 Dec 2026, all market hours): use the latest
+        # saved list instead; contracts are listed weeks ahead, so it still has today's options
+        old = sorted(f for f in glob.glob(os.path.join(os.path.dirname(p), "%s-contracts-*.json" % ix["file"]))
+                     if os.path.basename(f)[-15:-5] < str(day))
+        if not old:
+            raise
+        print("contracts %s %s: %s, using %s" % (ix["file"], day, e, os.path.basename(old[-1])))
+        with open(old[-1], encoding="utf-8") as fh:
+            return json.load(fh)
     keep = [{"key": x["instrument_key"], "strike": float(x["strike_price"]), "type": x["instrument_type"],
              "expiry": dt.datetime.fromtimestamp(x["expiry"] / 1000, config.IST).date().isoformat(),
              "lot": int(x.get("lot_size") or 0), "symbol": x.get("trading_symbol")}
