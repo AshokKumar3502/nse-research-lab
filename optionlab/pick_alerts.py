@@ -5,7 +5,7 @@ Picture cards (optionlab/pick_cards.py, user's choice 12 Dec 2026); only BUY and
   9:16           READY: system check and the 8 pick stocks' opening prices
   every minute   for each pick (up to 3: 1x / 1.5x / 2x opening volume, often the same trade, tagged with its levels):
                  BUY card; HOLDING once it passes the 5-minute check; the result when it closes
-  every 30 min   OPEN TRADE card while the pick is open
+  every 10 min   OPEN TRADE card while the pick is open
   10:30, 12:00   NO PICK YET (only if nothing triggered)
   13:00          NO TRADE TODAY once, if nothing triggered
   15:16+         DAY SUMMARY: each level's pick today and its month so far
@@ -22,7 +22,7 @@ from . import nifty_orb as orb
 from . import telegram_alerts as tg
 
 FOOT = "Paper trade, 1 lot. Not investment advice."
-UPDATE_MIN = 30
+UPDATE_MIN = 10
 WAIT_AT = ("10:30", "12:00")
 
 
@@ -167,7 +167,7 @@ def update(docs, log=print, ten_min=False):
                 tag, pk["symbol"], pk["expiry"], warn, pk["entry"], pk["entry_at"][11:], sl, pk.get("lot") or 0, FOOT)
             if _post(lambda: pc.buy(pk), "🎯 %sBUY %s at ₹%s · %s%s" % (tag, pk["symbol"], pk["entry"], pk["entry_at"][11:16], warn), text, False):
                 st["sent"].append("entry" + k)
-                st["last" + k] = now.isoformat(timespec="seconds")      # the first OPEN TRADE card comes 30 minutes later
+                st["last" + k] = now.isoformat(timespec="seconds")      # the first OPEN TRADE card comes UPDATE_MIN minutes later
                 n += 1
         if "entry" + k in st["sent"] and "check5" + k not in st["sent"] and check5_due(pk):
             text = "✅ %s%s · 5-MIN CHECK PASSED · %s holding · ₹%s → ₹%s\n%s" % (tag, pk["last_at"][11:], pk["symbol"], pk["entry"], pk["last"], FOOT)

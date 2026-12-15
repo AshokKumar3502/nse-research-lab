@@ -6,7 +6,7 @@ same layout every time, readable on a phone. PNG bytes, about 50 KB, rendered in
   buy(doc)                    the pick's entry
   holding(doc)                passed the 5-minute check
   check_failed(doc)           failed the 5-minute check: position closed
-  update(doc)                 open position, every 30 minutes
+  update(doc)                 open position, every 10 minutes
   result(doc)                 closed: profit / loss
   no_trade(stamp)             13:00 nothing confirmed
   summary(day, rows)         15:20 each level's pick today and its month so far
