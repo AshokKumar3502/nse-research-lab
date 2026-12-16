@@ -1,17 +1,17 @@
 {
  "day": "2026-12-16",
  "index": "ABB",
- "status": "waiting",
- "updated": "12:10",
- "rule": "ABB 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
+ "status": "open",
+ "updated": "12:15",
+ "rule": "ABB 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 2.608,
  "wide_ratio": 1.816,
  "priority": true,
  "range_high": 7625.0,
  "range_low": 7430.0,
  "step": 100,
- "index_last": 7430.5,
- "index_last_at": "12:10",
+ "index_last": 7415.5,
+ "index_last_at": "12:15",
  "near": [
   {
    "side": "PE",
@@ -30,5 +30,42 @@
  "side": "PE",
  "confirm_high": 7455.5,
  "confirm_low": 7423.5,
- "note": "Breakout: waiting for the 3-minute confirmation"
+ "strike": 7400,
+ "expiry": "2026-12-29",
+ "symbol": "ABB 7400 PE",
+ "lot": 125,
+ "key": "NSE_FO|70132",
+ "entry_at": "2026-12-16 12:14",
+ "entry": 136.85,
+ "sl_index": 7625.0,
+ "sl_option": 75.0,
+ "vol_ratio": 7.5,
+ "vol_ok": null,
+ "or_rvol": 2.418,
+ "flow": -0.044,
+ "pick_ok": false,
+ "nifty_move": 0.272,
+ "early": false,
+ "pick": false,
+ "pick_levels": [],
+ "take": true,
+ "last": 137.0,
+ "last_at": "2026-12-16 12:15",
+ "targets": [
+  150.53,
+  164.22,
+  177.91
+ ],
+ "target_hits": [],
+ "opt_high": 137.0,
+ "opt_high_at": "12:14",
+ "path": [
+  [
+   "12:14",
+   137.0
+  ]
+ ],
+ "gross": 18.75,
+ "charges": 0.0,
+ "net": 18.75
 }
