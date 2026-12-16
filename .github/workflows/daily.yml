@@ -51,6 +51,7 @@ jobs:
       NSEWH_SOURCE: ${{ github.workspace }}/cloud-data/src
       PYTHONIOENCODING: utf-8
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      PHONE_ALERTS: ${{ vars.PHONE_ALERTS }}      # on: the phone sends the trade cards; the 9:16 system check still comes from here
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
     steps:
       - uses: actions/checkout@v4
