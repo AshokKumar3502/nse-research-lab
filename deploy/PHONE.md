@@ -57,6 +57,12 @@ With your Upstox **analytics token** on the phone, a stop-loss or target touch i
 ("STOP-LOSS HIT NOW", "T3 TARGET HIT NOW") instead of after the minute. The token is free and read-only, cannot trade,
 and lasts a year. It is in Upstox → Developer Apps → **Analytics Token**.
 
+Install Upstox's official Python SDK once (a few minutes):
+
+```
+pip install upstox-python-sdk
+```
+
 Add one line to `~/.nse-phone.env` (`nano ~/.nse-phone.env`):
 
 ```

@@ -8,7 +8,7 @@ every minute starts (or as soon as Upstox has the candle, up to second 30), over
 Needs NSEWH_DATA set to a folder outside this repo (its own trades and alerts-sent lists live there), and
 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID in the phone's environment (not for --shadow). With UPSTOX_ANALYTICS_TOKEN
 too, an open trade's stop-loss / target touch is alerted within a second from Upstox's live feed (optionlab/live_feed.py)
-instead of after the minute. Standard library + Pillow only. Paper trading only: it never places an order.
+instead of after the minute (needs upstox-python-sdk). Otherwise standard library + Pillow only. Paper trading only: it never places an order.
 """
 import datetime as dt
 import glob
