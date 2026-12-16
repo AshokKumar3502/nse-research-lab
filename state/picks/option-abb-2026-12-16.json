@@ -1,8 +1,8 @@
 {
  "day": "2026-12-16",
  "index": "ABB",
- "status": "open",
- "updated": "15:10",
+ "status": "closed",
+ "updated": "15:20",
  "rule": "ABB 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 2.608,
  "wide_ratio": 1.816,
@@ -10,8 +10,8 @@
  "range_high": 7625.0,
  "range_low": 7430.0,
  "step": 100,
- "index_last": 7440.0,
- "index_last_at": "15:09",
+ "index_last": 7439.0,
+ "index_last_at": "15:20",
  "near": [
   {
    "side": "PE",
@@ -49,8 +49,11 @@
  "pick": false,
  "pick_levels": [],
  "take": true,
- "last": 117.25,
- "last_at": "2026-12-16 15:10",
+ "exit": 119.55,
+ "exit_at": "2026-12-16 15:15",
+ "last": 119.55,
+ "last_at": "2026-12-16 15:15",
+ "why": "15:15 exit",
  "targets": [
   150.53,
   164.22,
@@ -763,9 +766,33 @@
   [
    "15:09",
    117.25
+  ],
+  [
+   "15:10",
+   117.25
+  ],
+  [
+   "15:11",
+   117.45
+  ],
+  [
+   "15:12",
+   117.05
+  ],
+  [
+   "15:13",
+   117.55
+  ],
+  [
+   "15:14",
+   120.2
+  ],
+  [
+   "15:15",
+   121.4
   ]
  ],
- "gross": -2450.0,
- "charges": 0.0,
- "net": -2450.0
+ "gross": -2162.5,
+ "charges": 75.9,
+ "net": -2238.4
 }
