@@ -1,5 +1,5 @@
 """Real-time Telegram alerts from an Android phone (Termux): the cloud live job's rules, checked 2 seconds after
-every minute starts (second 10 if Upstox's candle is late), over the phone's own internet (Upstox blocks GitHub's servers since 15 Dec 2026).
+every minute starts (or as soon as Upstox has the candle, up to second 30), over the phone's own internet (Upstox blocks GitHub's servers since 15 Dec 2026).
 
   python -m optionlab.phone            send the alerts (pick of the day + fake breakout), 9:15-15:21 IST
   python -m optionlab.phone --shadow   send nothing: log each alert it WOULD send, with the time (test day)
@@ -66,6 +66,16 @@ def fresh(now):
         return True
 
 
+def candle_delay(now):
+    """Seconds after the minute's end until Upstox has its candle, looking every 2 s up to second 30 (None: still
+    missing; the check then runs on what there is)."""
+    while not fresh(now):
+        if dt.datetime.now(config.IST).second >= 30:
+            return None
+        time.sleep(2)
+    return dt.datetime.now(config.IST).second
+
+
 def check(now):
     """One pass: the fake breakout on 5-minute marks (first: it is the one waiting on a new candle), then every
     instrument's breakout rule and the pick-of-the-day feed."""
@@ -89,6 +99,16 @@ def check(now):
     return docs
 
 
+def delay_note(delays):
+    got = sorted(d for d in delays if d is not None)
+    if not got:
+        return ""
+    return " · candle in after %ds median, %ds slowest, %d missing by :30" % (got[len(got) // 2], got[-1], len(delays) - len(got))
+
+
+assert delay_note([2, 4, None, 6]) == " · candle in after 4s median, 6s slowest, 1 missing by :30"
+
+
 def main(argv):
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
@@ -106,23 +126,22 @@ def main(argv):
         return log("weekend: nothing to do")
     log("phone alerts %sfor %s: getting ready" % ("(SHADOW: nothing is sent) " if is_shadow else "", day))
     seed(day)
-    last_alive, late = None, 0
+    last_alive, delays = None, []
     while True:
         now = dt.datetime.now(config.IST)
         if now.time() >= STOP or "--force" in argv and last_alive:
             return log("done for today")
         nxt = (now + dt.timedelta(minutes=1)).replace(second=2, microsecond=0)
         if now.time() >= dt.time(9, 15) or "--force" in argv:
-            if now.time() >= dt.time(9, 16) and not fresh(now):     # the candle is late: look again at second 10
-                late += 1
-                time.sleep(max(0.0, (now.replace(second=10, microsecond=0) - dt.datetime.now(config.IST)).total_seconds()))
+            if now.time() >= dt.time(9, 16):          # wait (up to second 30) for Upstox to publish the minute that just ended
+                delays.append(candle_delay(now))
             t0 = time.time()
             docs = check(now)
             if last_alive is None or (now - last_alive).total_seconds() >= 600:
                 last_alive = now
                 log("alive · %s · check took %.1fs" % (", ".join("%s %s" % (d.get("index"), d.get("status")) for d in docs
                                                                 if d.get("status") not in ("waiting", "not started")) or "all waiting",
-                                                       time.time() - t0) + " · late candles today: %d" % late)
+                                                       time.time() - t0) + delay_note(delays))
         time.sleep(max(0.5, (nxt - dt.datetime.now(config.IST)).total_seconds()))
 
 
