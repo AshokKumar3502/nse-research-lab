@@ -1,8 +1,8 @@
 {
  "day": "2026-12-16",
  "index": "ADANIENT",
- "status": "open",
- "updated": "10:33",
+ "status": "closed",
+ "updated": "10:37",
  "rule": "ADANIENT 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 1.4954,
  "wide_ratio": 1.157,
@@ -10,8 +10,8 @@
  "range_high": 2473.5,
  "range_low": 2436.9,
  "step": 50,
- "index_last": 2430.5,
- "index_last_at": "10:33",
+ "index_last": 2428.9,
+ "index_last_at": "10:37",
  "near": [
   {
    "side": "PE",
@@ -49,8 +49,11 @@
  "pick": false,
  "pick_levels": [],
  "take": true,
- "last": 70.5,
- "last_at": "2026-12-16 10:33",
+ "exit": 70.7,
+ "exit_at": "2026-12-16 10:36",
+ "last": 70.7,
+ "last_at": "2026-12-16 10:36",
+ "why": "5-min exit: option below entry",
  "targets": [
   79.81,
   87.06,
@@ -67,9 +70,25 @@
   [
    "10:32",
    70.5
+  ],
+  [
+   "10:33",
+   70.0
+  ],
+  [
+   "10:34",
+   70.25
+  ],
+  [
+   "10:35",
+   70.0
+  ],
+  [
+   "10:36",
+   70.7
   ]
  ],
- "gross": -633.45,
- "charges": 0.0,
- "net": -633.45
+ "gross": -571.65,
+ "charges": 88.02,
+ "net": -659.67
 }
