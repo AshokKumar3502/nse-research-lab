@@ -2,7 +2,7 @@
  "day": "2026-12-16",
  "index": "ADANIENT",
  "status": "waiting",
- "updated": "10:10",
+ "updated": "10:20",
  "rule": "ADANIENT 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.4954,
  "wide_ratio": 1.157,
@@ -10,9 +10,17 @@
  "range_high": 2473.5,
  "range_low": 2436.9,
  "step": 50,
- "index_last": 2445.0,
- "index_last_at": "10:10",
- "near": [],
+ "index_last": 2439.0,
+ "index_last_at": "10:20",
+ "near": [
+  {
+   "side": "PE",
+   "at": "10:15",
+   "price": 2438.5,
+   "edge": 2436.9,
+   "strike": 2450
+  }
+ ],
  "poke": {},
  "warn": [],
  "slots_used": 0,
