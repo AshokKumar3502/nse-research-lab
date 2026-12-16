@@ -6,14 +6,17 @@ every minute starts (or as soon as Upstox has the candle, up to second 30), over
   python -m optionlab.phone --force    run on a weekend too (a quick test: only the start-up and one check)
 
 Needs NSEWH_DATA set to a folder outside this repo (its own trades and alerts-sent lists live there), and
-TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID in the phone's environment (not for --shadow). Standard library + Pillow
-only. Paper trading only: it never places an order.
+TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID in the phone's environment (not for --shadow). With UPSTOX_ANALYTICS_TOKEN
+too, an open trade's stop-loss / target touch is alerted within a second from Upstox's live feed (optionlab/live_feed.py)
+instead of after the minute. Standard library + Pillow only. Paper trading only: it never places an order.
 """
 import datetime as dt
 import glob
+import json
 import os
 import shutil
 import sys
+import threading
 import time
 
 from warehouse import config
@@ -109,6 +112,68 @@ def delay_note(delays):
 assert delay_note([2, 4, None, 6]) == " · candle in after 4s median, 6s slowest, 1 missing by :30"
 
 
+class Exits:
+    """Instant exit alerts from the live feed: the moment an open pick's option touches its stop-loss or T3, or the
+    index touches an open fake-breakout trade's stop or target. One Telegram text each; the CLOSED card still follows
+    after the minute, and the trade's record does not change."""
+
+    def __init__(self, day):
+        self.day, self.p = day, os.path.join(tg.STATE, "telegram-fast-%s.json" % day)
+        try:
+            with open(self.p, encoding="utf-8") as fh:
+                self.sent = set(json.load(fh))
+        except (OSError, ValueError):
+            self.sent = set()
+        self.levels, self.lock = [], threading.Lock()
+
+    def update(self, docs):
+        """The levels to watch after a minute check -> the instrument keys the feed must follow."""
+        lv = []
+        for pk, _ in pick_alerts._picks(docs):
+            if pk.get("status") != "open" or not pk.get("key"):
+                continue
+            k = "%s:%s" % (pk["index"], pk["entry_at"])
+            if pk.get("sl_option"):
+                lv.append(("sl:" + k, pk["key"], "below", pk["sl_option"],
+                           "🔴 STOP-LOSS HIT NOW · %s at ₹{px:.2f} (stop ₹%s)" % (pk["symbol"], pk["sl_option"])))
+            if pk.get("targets"):
+                lv.append(("t3:" + k, pk["key"], "above", pk["targets"][-1],
+                           "🎯 T3 TARGET HIT NOW · %s at ₹{px:.2f} (target ₹%s)" % (pk["symbol"], pk["targets"][-1])))
+        for ix in fake_bo.SET:
+            try:
+                with open(fake_bo._path(ix, self.day), encoding="utf-8") as fh:
+                    d = json.load(fh)
+            except (OSError, ValueError):
+                continue
+            for t in d.get("trades", []):
+                if t.get("status") != "open":
+                    continue
+                up, k = t["side"] == "CE", "%s:%s:%s" % (ix, t["entry_at"], t["side"])
+                ixkey = nifty_orb.INDEXES[ix]["key"]
+                lv.append(("fbsl:" + k, ixkey, "below" if up else "above", t["stop"],
+                           "🔴 FAKE BREAKOUT STOP HIT NOW · %s at {px:,.2f} (stop %s) · %s" % (ix, t["stop"], t["symbol"])))
+                lv.append(("fbtg:" + k, ixkey, "above" if up else "below", t["target"],
+                           "🎯 FAKE BREAKOUT TARGET HIT NOW · %s at {px:,.2f} (target %s) · %s" % (ix, t["target"], t["symbol"])))
+        with self.lock:
+            self.levels = [x for x in lv if x[0] not in self.sent]
+            return {x[1] for x in self.levels}
+
+    def on_price(self, key, px):
+        with self.lock:
+            hit = [x for x in self.levels if x[1] == key and (px <= x[3] if x[2] == "below" else px >= x[3])]
+            if not hit:
+                return
+            self.levels = [x for x in self.levels if x not in hit]
+            self.sent |= {x[0] for x in hit}
+            os.makedirs(os.path.dirname(self.p), exist_ok=True)
+            with open(self.p, "w", encoding="utf-8") as fh:
+                json.dump(sorted(self.sent), fh)
+        at = dt.datetime.now(config.IST).strftime("%H:%M:%S")
+        for x in hit:
+            pick_alerts._send("%s · %s\nThe CLOSED card follows after the minute.\n%s" % (x[4].format(px=px), at, pick_alerts.FOOT))
+            log("instant exit alert: %s at %s" % (x[0], px))
+
+
 def main(argv):
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
@@ -126,6 +191,13 @@ def main(argv):
         return log("weekend: nothing to do")
     log("phone alerts %sfor %s: getting ready" % ("(SHADOW: nothing is sent) " if is_shadow else "", day))
     seed(day)
+    exits, feed = Exits(day), None
+    if os.environ.get("UPSTOX_ANALYTICS_TOKEN"):
+        from .live_feed import Watcher
+        feed = Watcher(os.environ["UPSTOX_ANALYTICS_TOKEN"], exits.on_price, log)
+        feed.start()
+    else:
+        log("no UPSTOX_ANALYTICS_TOKEN: exit alerts come after the minute")
     last_alive, delays = None, []
     while True:
         now = dt.datetime.now(config.IST)
@@ -137,6 +209,8 @@ def main(argv):
                 delays.append(candle_delay(now))
             t0 = time.time()
             docs = check(now)
+            if feed:
+                feed.watch(exits.update(docs))     # connects only while a trade is open
             if last_alive is None or (now - last_alive).total_seconds() >= 600:
                 last_alive = now
                 log("alive · %s · check took %.1fs" % (", ".join("%s %s" % (d.get("index"), d.get("status")) for d in docs

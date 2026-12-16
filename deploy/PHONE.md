@@ -51,6 +51,26 @@ on its own internet. It checks 2 seconds after every minute starts, from 9:15 to
    - Leave Termux open in the background. Don't swipe it away from recent apps.
    - The script holds a wake lock while it runs; a notification shows it.
 
+## Instant exit alerts (optional, recommended)
+
+With your Upstox **analytics token** on the phone, a stop-loss or target touch is alerted within about a second
+("STOP-LOSS HIT NOW", "T3 TARGET HIT NOW") instead of after the minute. The token is free and read-only, cannot trade,
+and lasts a year. It is in Upstox → Developer Apps → **Analytics Token**.
+
+Add one line to `~/.nse-phone.env` (`nano ~/.nse-phone.env`):
+
+```
+UPSTOX_ANALYTICS_TOKEN=your-analytics-token
+```
+
+Test it (works any time; outside market hours it just connects and shows no prices):
+
+```
+cd ~/nse-research-lab && set -a && . ~/.nse-phone.env && set +a && python -m optionlab.live_feed 15
+```
+
+It should print `live feed: connected`. The engine only opens the live connection while a trade is open.
+
 ## Check it
 
 - Quick test any time: `NSEWH_DATA=~/nse-data python -m optionlab.phone --shadow --force` (run it inside `~/nse-research-lab`).
