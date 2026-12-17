@@ -1,8 +1,8 @@
 {
  "day": "2026-12-17",
  "index": "SENSEX",
- "status": "waiting",
- "updated": "10:50",
+ "status": "no trade",
+ "updated": "10:54",
  "rule": "SENSEX 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.5445,
  "wide_ratio": 1.009,
@@ -10,8 +10,8 @@
  "range_high": 83407.57,
  "range_low": 82955.14,
  "step": 100,
- "index_last": 83448.02,
- "index_last_at": "10:49",
+ "index_last": 83426.84,
+ "index_last_at": "10:54",
  "near": [
   {
    "side": "PE",
@@ -32,7 +32,13 @@
   "low": "09:57",
   "high": "10:48"
  },
- "warn": [],
+ "warn": [
+  "Already broke the other side at 09:57 (fake-out risk)"
+ ],
  "slots_used": 3,
- "note": "Watching for a breakout until 13:00"
+ "signal_at": "2026-12-17 10:48",
+ "side": "CE",
+ "confirm_high": 83489.61,
+ "confirm_low": 83438.28,
+ "note": "Broke the other end of the 3-minute candle first"
 }
