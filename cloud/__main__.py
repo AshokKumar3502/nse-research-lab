@@ -272,6 +272,10 @@ def _git_push(paths, message):
 def _mark_pick(docs):
     from optionlab import nifty_orb
     nifty_orb.mark_pick(docs)
+    try:
+        nifty_orb.review(docs)                    # after 15:16: the 5-min exits' / NIFTY skips' what-if
+    except Exception as e:     # noqa: BLE001
+        print("review: %s" % e)
 
 
 _FB = {}

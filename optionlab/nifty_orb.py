@@ -605,16 +605,18 @@ def run(day=None, log=print, index="NIFTY"):
     f1 = T1
     tg = [round(entry * (1 + k), 2) for k in (f1, f1 + 0.10, f1 + 0.20)]   # T1/T2/T3; the trade sells everything at T3
     end = doc.get("exit_at") or "%s 23:59" % day
-    hits, best, best_at = [], entry, doc["entry_at"][11:]
+    hits, best, best_at, held = [], entry, doc["entry_at"][11:], []
     for t in sorted(opt):
         if t < ob[0] or "%s %s" % (day, t.strftime("%H:%M")) > end:
             continue
         b = opt[t]
+        held.append(b)
         if b[2] > best:
             best, best_at = b[2], t.strftime("%H:%M")
         while len(hits) < 3 and b[2] >= tg[len(hits)]:
             hits.append({"t": len(hits) + 1, "at": t.strftime("%H:%M"), "price": tg[len(hits)]})
-    doc.update(targets=tg, target_hits=hits, opt_high=best, opt_high_at=best_at)
+    mfe, mae = excursion(entry, [b[2] for b in held], [b[3] for b in held])
+    doc.update(targets=tg, target_hits=hits, opt_high=best, opt_high_at=best_at, mfe_pct=mfe, mae_pct=mae)
     # the option's price minute by minute from entry to exit (or now), for the app's trade screen
     doc["path"] = [[t.strftime("%H:%M"), round(opt[t][4], 2)] for t in sorted(opt)
                    if t >= ob[0] and "%s %s" % (day, t.strftime("%H:%M")) <= end]
@@ -627,6 +629,68 @@ def run(day=None, log=print, index="NIFTY"):
 
 
 T1 = 0.10   # first target +10% on every instrument; T2 +20%, T3 +30%: the whole lot is sold at T3
+
+
+def excursion(entry, highs, lows):
+    """(MFE %, MAE %): the option's best high and worst low while held, against the entry (0 when nothing traded)."""
+    if not entry:
+        return None, None
+    return round((max(highs, default=entry) / entry - 1) * 100, 2), round((min(lows, default=entry) / entry - 1) * 100, 2)
+
+
+assert excursion(100, [110, 130], [95, 90]) == (30.0, -10.0) and excursion(50, [], []) == (0.0, 0.0)
+
+# DIAGNOSTICS (user's choice, 17 Dec 2026): after REVIEW_AT, a trade closed by the 5-minute check, or an entry skipped
+# by the NIFTY filter, gets "regret" = what the same trade would have done without that rule (normal stop / T3 / 15:15,
+# the other rules unchanged), replayed once on the day's real candles. Information only: the record does not change.
+REVIEW_AT = dt.time(15, 16)
+REGRET_RULES = {"early": "5-min check", "nifty": "NIFTY skip"}
+
+
+def what_if(day, index, rule):
+    """The trade with one rule switched off ('early' or 'nifty'): {'net', 'why', 'exit', 'exit_at'}, or None when it would
+    not have traded. Runs the engine in a throwaway folder: the real records and alerts are untouched."""
+    import shutil
+    import tempfile
+    global PICKS, WIDTHS, EARLY_FROM, NIFTY_SKIP_FROM, LIVE_PRICE
+    keep = PICKS, WIDTHS, EARLY_FROM, NIFTY_SKIP_FROM, LIVE_PRICE
+    tmp = tempfile.mkdtemp()
+    try:
+        PICKS, WIDTHS, LIVE_PRICE = tmp, os.path.join(tmp, "w.json"), None
+        if rule == "early":
+            EARLY_FROM = dt.date.max
+        else:
+            NIFTY_SKIP_FROM = dt.date.max
+        d = run(day, log=lambda *a: None, index=index)
+        if d.get("status") != "closed":
+            return None
+        return {"net": d.get("net"), "why": neutral_why(d.get("why")), "exit": d.get("exit"), "exit_at": (d.get("exit_at") or "")[11:]}
+    finally:
+        PICKS, WIDTHS, EARLY_FROM, NIFTY_SKIP_FROM, LIVE_PRICE = keep
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def review(docs, now=None):
+    """After REVIEW_AT: fill 'regret' once on today's 5-minute exits and NIFTY skips (saved to their records)."""
+    now = now or dt.datetime.now(config.IST).replace(tzinfo=None)
+    if now.time() < REVIEW_AT:
+        return 0
+    n = 0
+    for d in docs:
+        rule = "early" if str(d.get("why") or "").startswith("5-min") else "nifty" if d.get("skipped") == "nifty" else None
+        if rule is None or "regret" in d or not d.get("day") or not d.get("index"):
+            continue
+        try:
+            w = what_if(dt.date.fromisoformat(d["day"]), d["index"], rule)
+        except Exception as e:     # noqa: BLE001  (a network blip: try again next minute)
+            print("what-if %s: %s" % (d["index"], e))
+            continue
+        actual = d.get("net") or 0.0
+        d["regret"] = dict(w or {"net": None}, rule=REGRET_RULES[rule],
+                           better=None if not w else round(w["net"] - actual, 2))      # > 0: the rule cost money today
+        _save(d, _path(dt.date.fromisoformat(d["day"]), d["index"]))
+        n += 1
+    return n
 
 
 
@@ -666,6 +730,7 @@ def trades():
                     "last": d["last"], "last_at": d["last_at"], "gross": d["gross"], "charges": d["charges"],
                     "net": d["net"], "flag": None, "targets": d.get("targets"), "target_hits": d.get("target_hits") or [],
                     "opt_high": d.get("opt_high"), "opt_high_at": d.get("opt_high_at"),
+                    "mfe_pct": d.get("mfe_pct"), "mae_pct": d.get("mae_pct"), "regret": d.get("regret"),
                     "marks": [{"date": d["day"], "session": 1, "close": d["last"], "mark": d["last"],
                                "at": d["last_at"][11:], "day_pnl": d["gross"], "total_pnl": d["gross"]}]})
     return out

@@ -17,10 +17,21 @@ class Watcher(threading.Thread):
         super().__init__(daemon=True)
         self.token, self.on_price, self.log = token, on_price, log
         self.want, self.extra, self.last, self.lock = set(), set(), {}, threading.Lock()
+        self.tick_at, self.opened_at, self.reset = {}, None, False
 
     def watch(self, keys):
         with self.lock:
             self.want = set(keys)
+
+    def quiet(self, key):
+        """Seconds since `key`'s last tick (or since connecting, if none yet); None while not connected."""
+        if self.opened_at is None:
+            return None
+        return round(time.time() - max(self.tick_at.get(key, 0.0), self.opened_at))
+
+    def reconnect(self):
+        """Close and reopen the connection on the next loop (the stale-feed watchdog)."""
+        self.reset = True
 
     def ltp(self, key, wait=8.0):
         """A fresh last traded price of one instrument, subscribing to it for the moment (None: no tick within `wait` s)."""
@@ -42,7 +53,7 @@ class Watcher(threading.Thread):
         for k, v in ((m or {}).get("feeds") or {}).items():
             ltp = ((v or {}).get("ltpc") or {}).get("ltp")
             if ltp is not None:
-                self.last[k] = float(ltp)
+                self.last[k], self.tick_at[k] = float(ltp), time.time()
                 self.on_price(k, float(ltp))
 
     def _open(self, keys):
@@ -65,14 +76,20 @@ class Watcher(threading.Thread):
             with self.lock:
                 want = self.want | self.extra
             try:
+                if self.reset:
+                    self.reset = False
+                    if s is not None:
+                        s.disconnect()
+                        s, have, self.opened_at = None, set(), None
+                        self.log("live feed: reconnecting (stale)")
                 if want and s is None:
-                    s, have = self._open(want), set(want)
+                    s, have, self.opened_at = self._open(want), set(want), time.time()
                 elif want - have:
                     s.subscribe(sorted(want - have), "ltpc")
                     have |= want
                 elif not want and s is not None:
                     s.disconnect()
-                    s, have = None, set()
+                    s, have, self.opened_at = None, set(), None
                     self.log("live feed: nothing to watch, disconnected")
             except Exception as e:     # noqa: BLE001  (not connected yet, SDK hiccup: try again next second)
                 self.log("live feed: %s: %s" % (type(e).__name__, str(e)[:160]))

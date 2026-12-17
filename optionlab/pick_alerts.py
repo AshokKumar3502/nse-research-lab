@@ -228,10 +228,56 @@ def update(docs, log=print):
         if _post(lambda: pc.summary(label, rows), "DAY SUMMARY · %s" % label, text, True):
             st["sent"].append("summary")
             n += 1
+    if now.time() >= orb.REVIEW_AT and "review" not in st["sent"] and not any(d.get("status") == "open" for d in docs) \
+            and (now.time() >= dt.time(15, 25) or all("regret" in d for d in docs if _needs_regret(d))):
+        text = day_review(docs, dt.date.fromisoformat(str(day)).strftime("%a %d %b"))
+        if text is None or _send(text + "\n" + FOOT, True):
+            st["sent"].append("review")
+            n += text is not None
     _save(p, st)
     if n:
         log("telegram pick feed: %d message(s)" % n)
     return n
+
+
+def _needs_regret(d):
+    return str(d.get("why") or "").startswith("5-min") or d.get("skipped") == "nifty"
+
+
+def day_review(docs, label):
+    """The 15:16+ diagnostics text for all of today's option trades (None if nothing traded or was skipped)."""
+    done = [d for d in docs if d.get("status") == "closed" and d.get("net") is not None]
+    skips = [d for d in docs if d.get("skipped") == "nifty"]
+    if not done and not skips:
+        return None
+    gross, chg = sum(d.get("gross") or 0 for d in done), sum(d.get("charges") or 0 for d in done)
+    lines = ["🔍 DAY REVIEW %s · all %d option trades" % (label, len(done))]
+    if done:
+        lines.append("Gross %s · charges ₹%s%s · net %s" % (_rs(gross), format(round(chg), ","),
+                     " (%d%% of gross)" % round(100 * chg / abs(gross)) if gross else "", _rs(gross - chg)))
+        mf = [d["mfe_pct"] for d in done if d.get("mfe_pct") is not None]
+        ma = [d["mae_pct"] for d in done if d.get("mae_pct") is not None]
+        if mf:
+            lines.append("While held: best move avg %+.1f%% · worst avg %+.1f%%" % (sum(mf) / len(mf), sum(ma) / len(ma)))
+    for rule, group in (("5-min check", [d for d in done if str(d.get("why") or "").startswith("5-min")]), ("NIFTY skip", skips)):
+        if not group:
+            continue
+        r = [d.get("regret") or {} for d in group]
+        cost = [x["better"] for x in r if x.get("better") is not None]
+        lines.append("%s: %d · would have done better %d · %s" % (
+            rule, len(group), sum(c > 0 for c in cost),
+            ("the rule %s %s" % ("saved" if sum(cost) < 0 else "cost", _rs(abs(sum(cost))).lstrip("+"))) if cost else "what-if not known"))
+        for d, x in zip(group, r):
+            if x.get("net") is not None:
+                lines.append("  %s %s: without it %s (%s)" % (d["index"], d.get("side", ""), _rs(x["net"]), x.get("why") or ""))
+    return "\n".join(lines)
+
+
+_t = day_review([{"index": "A", "side": "CE", "status": "closed", "net": -500.0, "gross": -440.0, "charges": 60.0, "why": "5-min exit: x",
+                  "mfe_pct": 2.0, "mae_pct": -8.0, "regret": {"net": 900.0, "why": "Target T3", "better": 1400.0}},
+                 {"index": "B", "side": "PE", "status": "no trade", "skipped": "nifty", "regret": {"net": -1100.0, "why": "Stop-loss", "better": -1100.0}}], "Thu")
+assert "net −₹500" in _t and "5-min check: 1 · would have done better 1 · the rule cost ₹1,400" in _t \
+    and "NIFTY skip: 1 · would have done better 0 · the rule saved ₹1,100" in _t and day_review([], "x") is None, _t
 
 
 if __name__ == "__main__":     # python -m optionlab.pick_alerts --sample : the cards with made-up numbers, marked SAMPLE

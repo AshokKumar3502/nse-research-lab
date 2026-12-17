@@ -119,6 +119,10 @@ def check(now):
 def publish(docs):
     nifty_orb.mark_pick(docs)
     try:
+        nifty_orb.review(docs)                    # after 15:16: what the 5-min exits / NIFTY skips would have done
+    except Exception as e:     # noqa: BLE001
+        log("review: %s" % e)
+    try:
         pick_alerts.update(docs, log=log)
     except Exception as e:     # noqa: BLE001
         log("pick feed: %s" % e)
@@ -136,6 +140,24 @@ assert lagging([{"index": "A", "status": "waiting", "index_last_at": "09:53"}, {
                 {"index": "C", "status": "open", "index_last_at": "09:53"}, {"index": "D", "status": "waiting"},
                 {"index": "E", "status": "waiting", "index_last_at": "09:54", "note": "No option trade yet after the signal"}],
                dt.datetime(2026, 12, 17, 9, 54, 10)) == {"A", "E"}
+
+
+# STALE-FEED WATCHDOG (user's choice, 17 Dec 2026): a "FEED STALE" Telegram alert when Upstox's 1-minute candles miss
+# STALE_MISSES minutes in a row (not in by second 30), or the live feed (while connected) has had no NIFTY tick for
+# STALE_FEED_SEC seconds - then the feed reconnects. At most one alert per STALE_COOLDOWN seconds.
+STALE_MISSES, STALE_FEED_SEC, STALE_COOLDOWN = 2, 90, 900
+
+
+def stale_reason(misses, feed_quiet):
+    """Why the data looks stale now (None: fine). misses = candles missed in a row; feed_quiet = s since NIFTY's last tick."""
+    if misses >= STALE_MISSES:
+        return "Upstox 1-minute candles: the last %d minutes did not arrive by second 30" % misses
+    if feed_quiet is not None and feed_quiet > STALE_FEED_SEC:
+        return "live feed: no NIFTY tick for %d s, reconnecting" % feed_quiet
+    return None
+
+
+assert stale_reason(1, 30) is None and stale_reason(2, None).startswith("Upstox") and "reconnecting" in stale_reason(0, 120)
 
 
 def delay_note(delays):
@@ -235,7 +257,7 @@ def main(argv):
         nifty_orb.LIVE_PRICE = feed.ltp          # BUY at the confirm, at the option's live price
     else:
         log("no UPSTOX_ANALYTICS_TOKEN: exit alerts come after the minute")
-    last_alive, delays = None, []
+    last_alive, delays, misses, alerted = None, [], 0, 0.0
     while True:
         now = dt.datetime.now(config.IST)
         if now.time() >= STOP or "--force" in argv and last_alive:
@@ -244,10 +266,22 @@ def main(argv):
         if now.time() >= dt.time(9, 15) or "--force" in argv:
             if now.time() >= dt.time(9, 16):          # wait (up to second 30) for Upstox to publish the minute that just ended
                 delays.append(candle_delay(now))
+                misses = misses + 1 if delays[-1] is None else 0
             t0 = time.time()
             docs = check(now)
             if feed:
-                feed.watch(exits.update(docs))     # connects only while a trade is open
+                keys = exits.update(docs)
+                feed.watch(keys | {nifty_orb.INDEX_KEY} if keys else keys)     # connects only while a trade is open; NIFTY = heartbeat
+            why = stale_reason(misses, feed.quiet(nifty_orb.INDEX_KEY) if feed else None) if now.time() < dt.time(15, 30) else None
+            if why and time.time() - alerted >= STALE_COOLDOWN:
+                alerted = time.time()
+                log("FEED STALE: " + why)
+                try:
+                    pick_alerts._send("⚠️ FEED STALE · %s · %s\nAlerts may be late until it recovers.\n%s" % (now.strftime("%H:%M"), why, pick_alerts.FOOT))
+                except Exception as e:     # noqa: BLE001
+                    log("stale alert: %s" % e)
+                if feed and "live feed" in why:
+                    feed.reconnect()
             if last_alive is None or (now - last_alive).total_seconds() >= 600:
                 last_alive = now
                 log("alive · %s · check took %.1fs" % (", ".join("%s %s" % (d.get("index"), d.get("status")) for d in docs
