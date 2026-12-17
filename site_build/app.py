@@ -86,7 +86,8 @@ def collect():
                 with open(p, encoding="utf-8") as fh:
                     o = json.load(fh)
                 option_day[ix] = {"day": o.get("day"), "status": o.get("status"), "near": o.get("near") or [],
-                                  "priority": bool(o.get("priority")), "warn": o.get("warn") or []}
+                                  "priority": bool(o.get("priority")),
+                                  "warn": (o.get("warn") or []) + ([o["note"]] if o.get("skipped") and o.get("note") else [])}
     except Exception:          # noqa: BLE001
         pass
     sw, it = _latest("swing-"), _latest("intraday-")
@@ -1590,7 +1591,7 @@ const kindPill = t => t.kind === "optbuy" ? `<span class="pill p-warn">Option bu
   : `<span class="pill ${t.side === "long" ? "p-up" : "p-dn"}">${t.side === "long" ? "Buy" : "Sell"}</span>`;
 const IXT = {RECLTD: "REC Ltd", GODREJPROP: "Godrej Prop", INDHOTEL: "Indian Hotels", JINDALSTEL: "Jindal Steel", BSE: "BSE Ltd", ADANIENT: "Adani Ent", DIXON: "Dixon", PNB: "PNB", LAURUSLABS: "Laurus Labs", BAJFINANCE: "Bajaj Finance", RBLBANK: "RBL Bank", DLF: "DLF", ABB: "ABB", POLYCAB: "Polycab"};
 const tk = t => (t && t.pick ? `<span class="pill p-gold" title="First stock today to confirm the breakout at this level of 9:15-9:45 volume vs normal (1x / 1.5x / 2x) with order flow its way (paper test from 14 Dec 2026; indexes are never the pick)">🎯 Pick${t.pick_levels && t.pick_levels.length ? " " + esc(t.pick_levels.join(" · ")) : " of the day"}</span>`
-    + (t.nifty_move != null ? `<span class="pill ${t.nifty_move < -0.2 ? "p-warn" : "p-mute"}" title="Info only: NIFTY's move from 9:15 to the entry, the trade's way (${t.nifty_move > 0 ? "+" : ""}${t.nifty_move}%). Warning below -0.2%: such picks did worse in 2022-25 tests (model), not in the last year">${t.nifty_move < -0.2 ? "⚠️ NIFTY against" : "NIFTY ok"}</span>` : "")
+    + (t.nifty_move != null ? `<span class="pill ${t.nifty_move < -0.2 ? "p-warn" : "p-mute"}" title="Info only: NIFTY's move from 9:15 to the entry, the trade's way (${t.nifty_move > 0 ? "+" : ""}${t.nifty_move}%). Below -0.2% was a warning until 17 Dec; from 18 Dec such entries are skipped">${t.nifty_move < -0.2 ? "⚠️ NIFTY against" : "NIFTY ok"}</span>` : "")
     + (t.early != null ? `<span class="pill ${t.early ? "p-up" : "p-mute"}" title="Info only: entry time">${t.early ? "Before 10:00 ✓" : "After 10:00"}</span>` : "") : "")
   + (!t || t.take == null || (t.pick && !t.take) ? "" : t.take ? `<span class="pill p-info">Take</span>` : `<span class="pill p-mute">Skip</span>`);
 const ixOf = t => t.index || (/^SENSEX/.test(t.symbol || "") ? "SENSEX" : "NIFTY");

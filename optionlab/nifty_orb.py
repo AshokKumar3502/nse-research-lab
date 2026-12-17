@@ -231,10 +231,13 @@ def pick_set(day):
 # below the entry, sell then. 58 real trades: avg +Rs 14 -> +Rs 510, worst -15,961 -> -5,083. Small sample, chosen after
 # seeing the data: unproven.
 EARLY_FROM, EARLY_MIN = dt.date(2026, 12, 14), 5
-# info ticks only (do not change the pick): entry before 10:00, and a WARNING when NIFTY moved more than 0.2% AGAINST
-# the trade from its 9:15 open to the candle before entry (14 Dec 2026 test: skipping those helped 2022-25 in the model,
-# not in the last year; requiring NIFTY "with" the trade cut profit) - unproven
+# NIFTY FILTER: when NIFTY moved more than 0.2% AGAINST the trade from its 9:15 open to the candle before entry, the
+# entry is a warning until 17 Dec and SKIPPED from 18 Dec 2026 (user's choice), on all 11 instruments; a skipped stock
+# has no entry, so the pick goes to the next one. 14 Dec 2026 test: skipping helped 2022-25 in the model, not in the
+# last year (+92.6k -> +85.3k); requiring NIFTY "with" the trade cut profit. 17 Dec would have skipped only LAURUSLABS
+# (NIFTY was with the 3 PEs at entry and turned after): unproven.
 NIFTY_WARN = -0.2
+NIFTY_SKIP_FROM = dt.date(2026, 12, 18)
 # phone only (optionlab.phone sets it): key -> the option's live price, so the BUY goes out at the confirm instead of a
 # minute later when Upstox publishes the entry minute. The record's entry stays that minute's open, set next minute.
 LIVE_PRICE = None
@@ -500,6 +503,12 @@ def run(day=None, log=print, index="NIFTY"):
         doc["rule"] = ("%s 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; "
                        "SL = the option's own 9:15-9:45 low; T3 or 15:15" % index)
     entry_bar = idx[j] if j < len(idx) else opening
+    if day >= NIFTY_SKIP_FROM and not old.get("entry_at"):     # a trade already open is never skipped afterwards
+        m = nifty_move(day, entry_bar[0], side)
+        if m is not None and m < NIFTY_WARN:
+            doc.update(status="no trade", nifty_move=m, skipped="nifty",
+                       note="Skipped: NIFTY %+.2f%% against the %s since 9:15 (filter: more than %.1f%% against)" % (m, side, -NIFTY_WARN))
+            return _save(doc, p)
     strike = round(entry_bar[1] / ix["step"]) * ix["step"]
     cs = [c for c in contracts(day, index) if c["type"] == side and c["strike"] == strike and c["expiry"] >= str(day)]
     if not cs:                               # stock strikes are not always on the grid: the nearest listed strike

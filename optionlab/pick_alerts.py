@@ -162,7 +162,7 @@ def update(docs, log=print):
         if "entry" + k not in st["sent"]:
             sl = ("₹%s" % pk["sl_option"]) if pk.get("sl_option") else "range"
             m = pk.get("nifty_move")
-            warn = " · ⚠️ NIFTY against (%+.2f%%)" % m if m is not None and m < orb.NIFTY_WARN else ""   # info only
+            warn = " · ⚠️ NIFTY against (%+.2f%%)" % m if m is not None and m < orb.NIFTY_WARN else ""   # before 18 Dec only: later such entries are skipped
             if pk.get("live_price") is not None and pk["entry"] == pk["live_price"]:
                 warn += " · live price (record: the %s open)" % pk["entry_at"][11:16]
             text = "🎯 %sBUY %s (expiry %s)%s\nBuy ₹%s at %s · stop-loss %s · 1 lot (%d qty)\n%s" % (
@@ -196,6 +196,11 @@ def update(docs, log=print):
                 tag, pk["last_at"][11:], pk["symbol"], pk["entry"], pk["last"], _rs(pk["gross"]), FOOT)
             if _post(lambda: pc.update(pk), "%sOPEN TRADE · %s · %s" % (tag, pk["symbol"], _rs(pk["gross"])), text, True):
                 st["last" + k] = now.isoformat(timespec="seconds")
+                n += 1
+    for d in docs:                                # the NIFTY filter skipped a confirmed entry (from 18 Dec 2026)
+        if d.get("skipped") == "nifty" and "skip:" + d["index"] not in st["sent"]:
+            if _send("⏭️ SKIPPED %s %s · %s\n%s" % (d["index"], d.get("side", ""), d.get("note", ""), FOOT), True):
+                st["sent"].append("skip:" + d["index"])
                 n += 1
     pk = picks[0][0] if picks else None
     if pk is None:

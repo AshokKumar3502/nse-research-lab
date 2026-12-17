@@ -170,7 +170,7 @@ def buy(doc):
     c.row("Loss at stop %s  ·  profit at target %s" % (_rs((sl - doc["entry"]) * lot, True) if sl else "—", _rs((t3 - doc["entry"]) * lot, True)), TEXT, 30, True)
     c.row("Capital %s  ·  sell when the OPTION hits stop or target" % _rs(doc["entry"] * lot), MUTED, 28)
     m = doc.get("nifty_move")
-    if m is not None and m < NIFTY_WARN:      # info only: the pick still trades
+    if m is not None and m < NIFTY_WARN:      # only before 18 Dec 2026: from then such entries are skipped
         c.banner("NIFTY AGAINST THE TRADE (%+.2f%%)" % m, "NIFTY moved the other way since 9:15 · caution, info only", LRED, (69, 20, 20))
     elif m is not None:
         c.row("NIFTY ok since 9:15 (%+.2f%% the trade's way)" % m, MUTED, 28)
