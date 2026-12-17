@@ -2,7 +2,7 @@
  "day": "2026-12-17",
  "index": "NIFTY",
  "status": "waiting",
- "updated": "09:55",
+ "updated": "10:00",
  "rule": "NIFTY 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.4947,
  "wide_ratio": 0.882,
@@ -10,8 +10,8 @@
  "range_high": 25596.2,
  "range_low": 25470.05,
  "step": 50,
- "index_last": 25488.5,
- "index_last_at": "09:54",
+ "index_last": 25473.6,
+ "index_last_at": "10:00",
  "near": [
   {
    "side": "PE",
@@ -23,6 +23,10 @@
  ],
  "poke": {},
  "warn": [],
- "slots_used": 1,
- "note": "Watching for a breakout until 13:00"
+ "slots_used": 2,
+ "signal_at": "2026-12-17 09:55",
+ "side": "PE",
+ "confirm_high": 25484.4,
+ "confirm_low": 25455.9,
+ "note": "Breakout: waiting for the 3-minute confirmation"
 }
