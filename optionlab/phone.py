@@ -94,12 +94,48 @@ def check(now):
             docs.append(nifty_orb.run(log=lambda *a: None, index=ix))
         except Exception as e:     # noqa: BLE001  (one instrument or a network blip must not stop the rest)
             log("%s: %s" % (ix, e))
+    publish(docs)
+    # 17 Dec: GODREJPROP confirmed at the 9:53 close but its BUY went at 9:56:18 - a stock's own candle (or the option's
+    # first trade) can reach Upstox after NIFTY's. Look again every 3 s until second 45 instead of a whole minute later.
+    late = lagging(docs, now)
+    while late and dt.datetime.now(config.IST).second < 45:
+        time.sleep(3)
+        moved = []
+        for i, d in enumerate(docs):
+            if d.get("index") in late:
+                try:
+                    docs[i] = nifty_orb.run(log=lambda *a: None, index=d["index"])
+                except Exception as e:     # noqa: BLE001
+                    log("%s: %s" % (d["index"], e))
+                if docs[i].get("status") != "waiting":
+                    moved.append("%s %s" % (d["index"], docs[i].get("status")))
+        if moved:
+            log("late candle: %s at :%02d" % (", ".join(moved), dt.datetime.now(config.IST).second))
+            publish(docs)
+        late = lagging(docs, now)
+    return docs
+
+
+def publish(docs):
     nifty_orb.mark_pick(docs)
     try:
         pick_alerts.update(docs, log=log)
     except Exception as e:     # noqa: BLE001
         log("pick feed: %s" % e)
-    return docs
+
+
+def lagging(docs, now):
+    """Instruments still waiting whose own candle for the minute that just ended is not in yet, or whose breakout waits
+    on the option's first trade. (index_last_at is set from 9:45, so the range minutes never retry.)"""
+    hhmm = now.strftime("%H:%M")
+    return {d["index"] for d in docs if d.get("status") == "waiting" and d.get("index_last_at")
+            and (d["index_last_at"] < hhmm or d.get("note") == "No option trade yet after the signal")}
+
+
+assert lagging([{"index": "A", "status": "waiting", "index_last_at": "09:53"}, {"index": "B", "status": "waiting", "index_last_at": "09:54"},
+                {"index": "C", "status": "open", "index_last_at": "09:53"}, {"index": "D", "status": "waiting"},
+                {"index": "E", "status": "waiting", "index_last_at": "09:54", "note": "No option trade yet after the signal"}],
+               dt.datetime(2026, 12, 17, 9, 54, 10)) == {"A", "E"}
 
 
 def delay_note(delays):
