@@ -277,3 +277,22 @@ def fb_result(t, index):
              ("Sold · %s" % t["exit_at"], _px(t["exit"]), LGREEN if win else LRED),
              ("Move", "%+.1f%%" % _pct(t["entry"], t["exit"]), LGREEN if win else LRED)])
     return c.png("Unproven paper trial · 1 lot · Not investment advice")
+
+
+TEAL, LTEAL = (13, 148, 136), (45, 212, 191)     # swing's own colour: never used by the option cards
+
+
+def swing(p, session, low20, test=False):
+    """The evening SWING STOCK OF THE DAY card (swing/scan.py alert): teal header so it never looks like an option alert."""
+    close, cap = p["ref_close"], 50000
+    qty, hold = int(cap // close) if close else 0, p.get("hold_sessions", 10)
+    c = _C(TEAL, "BUY · SWING %d DAYS" % hold, dt.date.fromisoformat(session).strftime("%d %b"),
+           kicker="%sSWING · STOCK OF THE DAY" % ("TEST · " if test else ""))
+    c.title(p["symbol"], p.get("industry") or None)
+    c.boxes([("Close %s" % dt.date.fromisoformat(session).strftime("%d %b"), _px(close), TEXT), ("Qty for ₹50,000", format(qty, ","), TEXT),
+             ("Exit if a day closes below", _px(low20) if low20 else "—", LRED), ("Hold", "%d sessions" % hold, LTEAL)], cols=2)
+    if low20:
+        c.row("Loss at that level ≈ %s (%.1f%%)  ·  sold at the next open" % (_rs((low20 - close) * qty, True), _pct(close, low20)), TEXT, 30, True)
+    c.banner("WHEN", "Buy 9:30 next session  ·  sell at the %dth session's close" % hold, LTEAL, (14, 54, 52))
+    c.row("Why this one: %s" % ("#1 star (distribution days + past results)" if p.get("top3") == 1 else "the model's top score"), MUTED, 28)
+    return c.png("Paper trade · ₹50,000 · Not investment advice")

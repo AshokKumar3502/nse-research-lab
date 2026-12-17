@@ -120,6 +120,19 @@ assert best([{"symbol": "A"}, {"symbol": "B", "top3": 1}])["symbol"] == "B" and 
 assert "below the 20-day low ₹1,234.50" in alert_text({"symbol": "X", "ref_close": 1300.0, "hold_sessions": 10}, "2026-12-18", 1234.5)
 
 
+def send_alert(p, session, low20, test=False):
+    """The teal swing card with the text as its caption; plain text if Pillow or the photo upload fails."""
+    from optionlab.telegram_alerts import send, send_photo
+    text = ("🧪 TEST (sample numbers)\n" if test else "") + alert_text(p, session, low20)
+    try:
+        from optionlab import pick_cards
+        if send_photo(pick_cards.swing(p, session, low20, test), text, pick=True):
+            return True
+    except Exception:          # noqa: BLE001 - the text alert must still go out
+        pass
+    return send(text, pick=True)
+
+
 def alert(con, doc, log=print):
     """Send the day's one swing alert once (a marker file per session stops repeats). False if nothing was sent."""
     p = best(doc.get("picks") or [])
@@ -130,9 +143,8 @@ def alert(con, doc, log=print):
     if os.path.exists(mark):
         return False
     from papertrade.book import _break_level
-    from optionlab.telegram_alerts import send
     session = datetime.date.fromisoformat(doc["session"])
-    if not send(alert_text(p, doc["session"], _break_level(con, p, "swing", session)), pick=True):
+    if not send_alert(p, doc["session"], _break_level(con, p, "swing", session)):
         log("swing alert: Telegram not sent")
         return False
     open(mark, "w").close()
