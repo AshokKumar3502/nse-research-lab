@@ -553,10 +553,10 @@ nav.tabs button[aria-current=page]{background:#fff;color:#6d28d9;box-shadow:0 4p
 h2{font-weight:800;font-size:21px;letter-spacing:-.02em;margin:28px 0 12px}
 h2 .sub{font-weight:500}
 /* strategy banners: one gradient each */
-#pickday,#fakebo,#board,.sec>h2,#v-history>h2:first-child,#v-portfolio>h2:first-child,#v-stats-in>h2:first-child,#v-backtest>h2:first-of-type,#v-compare>h2:first-of-type,#v-highs>h2:first-of-type{
+#pickday,#fakebo,#board,.sec>h2,#v-history>h2:first-child,#v-swing>h2,#v-portfolio>h2:first-child,#v-stats-in>h2:first-child,#v-backtest>h2:first-of-type,#v-compare>h2:first-of-type,#v-highs>h2:first-of-type{
  color:#fff;background:var(--grad);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
 #pickday{background:var(--g-pick)}#fakebo{background:var(--g-fake)}#board{background:var(--g-board)}#sec-recent>h2{background:var(--g-recent)}
-#pickday .sub,#fakebo .sub,#board .sub,.sec>h2 .sub,#v-history>h2:first-child .sub,#v-portfolio>h2:first-child .sub,#v-stats-in>h2:first-child .sub,#v-backtest>h2:first-of-type .sub,#v-compare>h2:first-of-type .sub,#v-highs>h2:first-of-type .sub{color:rgba(255,255,255,.88)}
+#pickday .sub,#fakebo .sub,#board .sub,.sec>h2 .sub,#v-history>h2:first-child .sub,#v-swing>h2 .sub,#v-portfolio>h2:first-child .sub,#v-stats-in>h2:first-child .sub,#v-backtest>h2:first-of-type .sub,#v-compare>h2:first-of-type .sub,#v-highs>h2:first-of-type .sub{color:rgba(255,255,255,.88)}
 #pickday::after,#fakebo::after,#board::after,.sec>h2::after{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.14)}
 .sec>h2 .secbtn{color:#fff}.sec>h2 .cnt{background:rgba(255,255,255,.25);color:#fff}
 /* surfaces */
@@ -655,6 +655,7 @@ summary{padding-block:10px}.bsub{white-space:normal}
 <main id="main" tabindex="-1">
 <section class="view" id="v-today"></section>
 
+<section class="view" id="v-swing"></section>
 <section class="view" id="v-history"></section>
 <section class="view" id="v-stats"><div id="v-portfolio"></div><div id="v-stats-in"></div></section>
 <section class="view" id="v-backtest"></section>
@@ -686,6 +687,7 @@ const I = {
  backtest: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v4M7 15v6M17 3v8M17 17v4"/><rect x="4.5" y="7" width="5" height="8" rx="1"/><rect x="14.5" y="11" width="5" height="6" rx="1"/></svg>',
  highs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 16l4-6 4 3 6-9"/><circle cx="19" cy="4" r="1.6"/></svg>',
  compare: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-6"/><path d="M7 19l4-3 3 1 5-4" opacity=".5"/></svg>',
+ swing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-9"/><path d="M15 6h5v5"/></svg>',
  stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
@@ -705,7 +707,7 @@ setTheme(cur);
 $("#theme").onclick = () => { cur = themes[(themes.indexOf(cur) + 1) % 3]; setTheme(cur); };
 
 // ---------- navigation
-const views = [["today", "Dashboard"], ["backtest", "Backtest"], ["compare", "Compare"], ["highs", "Exit vs High"], ["history", "History"], ["stats", "Stats"]];
+const views = [["today", "Dashboard"], ["swing", "Swing"], ["backtest", "Backtest"], ["compare", "Compare"], ["highs", "Exit vs High"], ["history", "History"], ["stats", "Stats"]];
 $("nav.tabs").innerHTML = views.map(([k, l]) => `<button data-v="${k}">${l}</button>`).join("");
 $(".bnav").innerHTML = views.map(([k, l]) => `<button data-v="${k}" aria-label="${l}">${I[k]}<span>${{highs: "Highs", today: "Home"}[k] || l}</span></button>`).join("");
 function show(v) {
@@ -1435,8 +1437,35 @@ async function openIx(ix) {
 // ---------- SWING: every pick date, each stock's P&L at each of its 10 sessions
 let SWSEL = null;
 const swDates = () => [...new Set((D.trades || []).filter(t => t.kind === "swing").map(t => t.signal_date))].sort().reverse();
+const swBest = ts => ts.find(t => t.top3 === 1) || ts[0];
+const swOf = d => (D.trades || []).filter(t => t.kind === "swing" && t.signal_date === d).sort((a, b) => (a.rank || 0) - (b.rank || 0));
+const swVal = t => t.status === "closed" ? t.net : t.status === "open" ? t.gross : null;
+function swingView() {
+  const ds = swDates();
+  if (!ds.length) { $("#v-swing").innerHTML = `<div class="empty">No swing picks yet.</div>`; return; }
+  if (!ds.includes(SWSEL)) SWSEL = ds[0];
+  const ts = swOf(ds[0]), b = swBest(ts), v = swVal(b), ms = b.marks || [];
+  const ind = ((D.swing_today || []).find(r => r.symbol === b.symbol) || {}).industry;
+  const st = b.status === "pending" ? "Buy at 9:30 next session" : b.status === "open" ? `Day ${ms.length} of ${b.hold || 10}` : (b.exit_reason || "Closed");
+  let h = `<h2>Stock of the day<span class="sub">One stock a day: the best of the swing list (the same stock the evening Telegram alert sends)</span></h2>
+    <div class="card pick ${v > 0 ? "win" : v < 0 ? "loss" : ""}"><div class="row"><b style="font-size:20px">${esc(b.symbol)}</b><span class="r ${cl(v)}"><b>${v == null ? "–" : sgn(v)}</b></span></div>
+    <div class="muted">${ind ? esc(ind) + " · " : ""}picked after the close of ${esc(fdl(ds[0]))}</div>
+    <div class="tdkv" style="margin-top:8px"><div>Status<b>${esc(st)}</b></div><div>Bought<b>${b.entry != null ? inr(b.entry) + " × " + b.qty : "–"}</b></div>
+      <div>Now<b>${b.last != null ? inr(b.last) : "–"}</b></div><div>P&L<b class="${cl(v)}">${v == null ? "–" : sgn(v) + (b.entry ? " · " + pct(v, b.entry * b.qty) : "")}</b></div></div>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">Why this one: ${b.top3 === 1 ? "★ #1 star (most distribution days + best past results when the model picked it)" : "the model's top score"}.
+      ₹50,000 paper, hold 10 sessions, sold early if a day closes below the 20-day low. Paper trade, not investment advice.</p></div>`;
+  const past = ds.map(d => { const t = swBest(swOf(d)); return {d, t, v: swVal(t)}; });
+  const tot = past.reduce((a, x) => a + (x.v || 0), 0);
+  h += `<h2>Stock of the day, every list<span class="sub">If you had bought only that one stock each day · total <b class="${cl(tot)}">${sgn(tot)}</b> (closed after charges, open before)</span></h2>
+    <div class="list">` + past.map(x => `<div class="li"><div><b>${esc(x.t.symbol)}</b> <span class="muted">${esc(fdl(x.d))}</span><div class="d">${x.t.status === "pending" ? "not bought yet" : x.t.status === "open" ? "open, day " + (x.t.marks || []).length : esc(x.t.exit_reason || "closed")}</div></div>
+      <span class="r ${cl(x.v)}">${x.v == null ? "–" : sgn(x.v)}</span></div>`).join("") + `</div>`;
+  h += `<h2>All swing stocks<span class="sub">Every stock on each day's list · tap a date</span></h2>
+    <div class="seg" role="group" aria-label="Pick date">${ds.map(d => `<button type="button" data-swd="${d}" aria-pressed="${d === SWSEL}">${esc(fd(d))}</button>`).join("")}</div>
+    <div id="swbatch" style="margin-top:10px">${swBatch(SWSEL)}</div>`;
+  $("#v-swing").innerHTML = h;
+}
 function swBatch(d) {
-  const ts = (D.trades || []).filter(t => t.kind === "swing" && t.signal_date === d).sort((a, b) => (a.rank || 0) - (b.rank || 0));
+  const ts = swOf(d), best = swBest(ts);
   if (!ts.length) return `<div class="empty">No swing picks on this date.</div>`;
   const hold = Math.max(...ts.map(t => t.hold || 10));
   const dates = [...new Set(ts.flatMap(t => (t.marks || []).map(m => m.date)))].sort();
@@ -1460,7 +1489,7 @@ function swBatch(d) {
     const v = t.status === "closed" ? t.net : t.status === "open" ? t.gross : null;
     const st = t.status === "pending" ? `<span class="pill p-info">Buy 9:30</span>` : t.status === "open" ? `<span class="pill p-warn">Day ${ms.length}/${t.hold}</span>`
       : `<span class="pill ${t.net >= 0 ? "p-up" : "p-dn"}" title="${esc(t.exit_reason || "")}">${/SL|below/.test(t.exit_reason || "") ? "Stopped" : "Closed"}</span>`;
-    return `<tr><th scope="row"><b>${t.star ? `<span title="Top 3 (paper test, unproven): most distribution days + best past results when the model picked this stock">★</span> ` : ""}${esc(t.symbol)}</b><div class="d">${t.entry != null ? "In " + inr(t.entry) + " · " + t.qty + " sh" : "not bought yet"}</div></th>
+    return `<tr><th scope="row"><b>${t.star ? `<span title="Top 3 (paper test, unproven): most distribution days + best past results when the model picked this stock">★</span> ` : ""}${esc(t.symbol)}</b>${t === best ? ` <span class="pill p-up">Stock of the day</span>` : ""}<div class="d">${t.entry != null ? "In " + inr(t.entry) + " · " + t.qty + " sh" : "not bought yet"}</div></th>
       <td>${st}</td>${cells}<td class="r ${cl(v)}"><b>${v == null ? "–" : sgn(v)}</b><div class="d">${v == null || !t.entry ? "" : pct(v, t.entry * t.qty)}</div></td></tr>`;
   }).join("");
   const totRow = `<tr><th scope="row"><b>All ${ts.length}</b><div class="d">total P&L</div></th><td></td>${tot.map(v => `<td class="r ${cl(v)}"><b>${v == null ? "" : sgn(v)}</b></td>`).join("")}<td></td></tr>`;
@@ -1686,6 +1715,7 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
   }).join("");
   $("#v-today").innerHTML = h;
 })();
+swingView();
 
 // ---------- PORTFOLIO
 T = (D.trades || []).filter(t => t.kind === "option"); S = {};

@@ -436,7 +436,9 @@ def evening():
         log("data checks failed: no swing picks tonight (the monitor halts publishing)")
     else:                                      # swing back on from 17 Dec 2026 (user's choice)
         from swing import scan
-        _step("swing picks", lambda: scan.run(db.connect(read_only=True), log=log))
+        sdoc = _step("swing picks", lambda: scan.run(db.connect(read_only=True), log=log))
+        if sdoc:                               # one Telegram alert a day: the best of the list (user's choice, 17 Dec)
+            _step("swing alert", lambda: scan.alert(db.connect(read_only=True), sdoc, log=log))
     # off since 14 Dec 2026 (user's choice): results-jump, one-a-day, momentum and option-buying picks; 9:30 intraday stocks
     _step("monitor", lambda: monitor_run(log=log))
     _sday = session_day("evening")             # the trading day this evening job settles (even after midnight)

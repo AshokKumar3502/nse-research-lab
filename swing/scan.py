@@ -100,3 +100,41 @@ def run(con, hold=10, k=10, capital=portfolio.CAPITAL, log=print):
         json.dump(doc, fh, indent=1, default=str)
     doc["path"] = path
     return doc
+
+
+# ONE SWING ALERT A DAY (user's choice, 17 Dec 2026): after the evening scan, one Telegram message with the day's best
+# stock = the #1 star (distribution days + own past picks, swing/star.py), else the model's top pick. Paper only.
+def best(picks):
+    return next((p for p in picks if p.get("top3") == 1), picks[0] if picks else None)
+
+
+def alert_text(p, session, low20):
+    stop = ("exit early if a day closes below the 20-day low ₹%s (sold at the next open)" % format(low20, ",.2f")) if low20 else "no stop level known"
+    return ("📈 SWING STOCK OF THE DAY · %s\n%s · close ₹%s on %s\nBuy at 9:30 next session (paper, ₹50,000). Hold %d sessions, "
+            "sell at the %dth close; %s.\nPicked as the best of today's %s list. Paper trade. Not investment advice."
+            % (p["symbol"], p.get("industry") or "-", format(p["ref_close"], ",.2f"), session, p.get("hold_sessions", 10),
+               p.get("hold_sessions", 10), stop, "★ star" if p.get("top3") == 1 else "model"))
+
+
+assert best([{"symbol": "A"}, {"symbol": "B", "top3": 1}])["symbol"] == "B" and best([{"symbol": "A"}])["symbol"] == "A" and best([]) is None
+assert "below the 20-day low ₹1,234.50" in alert_text({"symbol": "X", "ref_close": 1300.0, "hold_sessions": 10}, "2026-12-18", 1234.5)
+
+
+def alert(con, doc, log=print):
+    """Send the day's one swing alert once (a marker file per session stops repeats). False if nothing was sent."""
+    p = best(doc.get("picks") or [])
+    if p is None:
+        log("swing alert: no picks today")
+        return False
+    mark = os.path.join(config.DATA, "picks", "swing-alert-%s.sent" % doc["session"])
+    if os.path.exists(mark):
+        return False
+    from papertrade.book import _break_level
+    from optionlab.telegram_alerts import send
+    session = datetime.date.fromisoformat(doc["session"])
+    if not send(alert_text(p, doc["session"], _break_level(con, p, "swing", session)), pick=True):
+        log("swing alert: Telegram not sent")
+        return False
+    open(mark, "w").close()
+    log("swing alert: %s sent" % p["symbol"])
+    return True
