@@ -29,6 +29,9 @@ NEAR = 0.001          # "get ready" when the index is within 0.1% of the range e
 # Every other message (other instruments, the live board, the reel, swing/crude alerts) is muted here and reported as
 # sent, so callers neither retry nor log failures. False brings them back.
 PICK_ONLY = True
+# User's choice (17 Dec 2026): every alert rings (updates, waits, summary and review included). False = the quiet ones
+# (open-trade P&L, no pick yet, summary, review, skips) arrive silently again.
+SOUND_ALL = True
 
 
 def send(text, pick=False, silent=False):
@@ -38,7 +41,7 @@ def send(text, pick=False, silent=False):
     if not (tok and chat):
         return False
     data = urllib.parse.urlencode({"chat_id": chat, "text": text, "disable_web_page_preview": "true",
-                                   "disable_notification": "true" if silent else "false"}).encode()
+                                   "disable_notification": "true" if silent and not SOUND_ALL else "false"}).encode()
     try:
         urllib.request.urlopen("https://api.telegram.org/bot%s/sendMessage" % tok, data, timeout=20).read()
         return True
@@ -134,7 +137,7 @@ def send_photo(png, caption, pick=False, silent=False):
         return False
     bnd = "----nifty%s" % uuid.uuid4().hex
     parts = []
-    for k, v in (("chat_id", chat), ("caption", caption), ("disable_notification", "true" if silent else "false")):
+    for k, v in (("chat_id", chat), ("caption", caption), ("disable_notification", "true" if silent and not SOUND_ALL else "false")):
         parts.append(("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (bnd, k, v)).encode("utf-8"))
     parts.append(("--%s\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"alert.png\"\r\n"
                   "Content-Type: image/png\r\n\r\n" % bnd).encode() + png + b"\r\n")
