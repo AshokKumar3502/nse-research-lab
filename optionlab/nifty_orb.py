@@ -235,6 +235,9 @@ EARLY_FROM, EARLY_MIN = dt.date(2026, 12, 14), 5
 # the trade from its 9:15 open to the candle before entry (14 Dec 2026 test: skipping those helped 2022-25 in the model,
 # not in the last year; requiring NIFTY "with" the trade cut profit) - unproven
 NIFTY_WARN = -0.2
+# phone only (optionlab.phone sets it): key -> the option's live price, so the BUY goes out at the confirm instead of a
+# minute later when Upstox publishes the entry minute. The record's entry stays that minute's open, set next minute.
+LIVE_PRICE = None
 
 
 def nifty_move(day, entry_ts, side):
@@ -461,6 +464,7 @@ def run(day=None, log=print, index="NIFTY"):
     j, side, sig_ts = sig
     record_width(index, day, width)
     bo_bar = idx[j]                          # the breakout entry minute: the pick filters use the candles before it
+    live = False
     if day >= CONFIRM_FROM:                  # final strategy: wait for the 3-minute candle after the breakout minute
         conf = idx[j:j + 3]
         doc.update(signal_at="%s %s" % (day, sig_ts.strftime("%H:%M")), side=side)
@@ -482,6 +486,11 @@ def run(day=None, log=print, index="NIFTY"):
                 e = k
                 break
         just_opened = e is not None and e + 1 == len(idx) and opening is not None   # enter now, not a minute later
+        if e is not None and e + 1 == len(idx) and opening is None and LIVE_PRICE and day == now.date():
+            opening = (idx[e][0] + dt.timedelta(minutes=1),) + (idx[e][4],) * 4 + (0.0,)   # the stock's last close
+            just_opened, live = True, True
+        else:
+            live = False
         if (e is None or e + 1 >= len(idx)) and not just_opened:   # entry at the open of the minute after the crossing minute
             done = dead is not None or (e is None and (day < now.date() or now.time() >= LAST_ENTRY))
             doc.update(status="no trade" if done else "waiting",
@@ -503,11 +512,21 @@ def run(day=None, log=print, index="NIFTY"):
         doc.update(status="error", note="No %s %d contract in the instrument list" % (side, strike))
         return _save(doc, p)
     c = min(cs, key=lambda x: x["expiry"])
+    if old.get("live_price") is not None and old.get("key"):   # the BUY already went out on this contract: keep it
+        c = next((x for x in contracts(day, index) if x["key"] == old["key"]), c)
+        strike = c["strike"]
     opt = {b[0]: b for b in candles(c["key"], day)}
 
     def at_or_after(t):
         return opt.get(t) or next((opt[x] for x in sorted(opt) if x >= t), None)
     ob = at_or_after(entry_bar[0])
+    if ob is None and live:
+        px = old["live_price"] if old.get("live_price") is not None else LIVE_PRICE(c["key"])   # price the BUY once
+        ob = None if px is None else (entry_bar[0], px, px, px, px, 0.0)
+        if px is not None:
+            doc["live_price"] = px
+    elif old.get("live_price") is not None:
+        doc["live_price"] = old["live_price"]
     if ob is None:
         doc.update(status="waiting", note="No option trade yet after the signal")
         return _save(doc, p)
@@ -570,7 +589,7 @@ def run(day=None, log=print, index="NIFTY"):
                        why=("SL: option back to its 9:15-9:45 low" if opt_low is not None else "SL: %s back to the other side of the range" % index) if hit else "15:15 exit")
             break
     if doc["status"] == "open":
-        last = opt[max(opt)]
+        last = opt[max(opt)] if opt and max(opt) >= ob[0] else ob    # a live entry: no option minute since yet
         doc.update(last=last[4], last_at="%s %s" % (day, (last[0] + dt.timedelta(minutes=1)).strftime("%H:%M")))
     # T1/T2/T3 = entry +20% / +30% / +40% (stocks +10/20/30%); the trade sells everything at T3
     risk = (entry - opt_low) if opt_low is not None else entry * 0.3

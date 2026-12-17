@@ -232,6 +232,7 @@ def main(argv):
         from .live_feed import Watcher
         feed = Watcher(os.environ["UPSTOX_ANALYTICS_TOKEN"], exits.on_price, log)
         feed.start()
+        nifty_orb.LIVE_PRICE = feed.ltp          # BUY at the confirm, at the option's live price
     else:
         log("no UPSTOX_ANALYTICS_TOKEN: exit alerts come after the minute")
     last_alive, delays = None, []

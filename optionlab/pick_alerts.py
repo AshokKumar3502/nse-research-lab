@@ -163,6 +163,8 @@ def update(docs, log=print):
             sl = ("₹%s" % pk["sl_option"]) if pk.get("sl_option") else "range"
             m = pk.get("nifty_move")
             warn = " · ⚠️ NIFTY against (%+.2f%%)" % m if m is not None and m < orb.NIFTY_WARN else ""   # info only
+            if pk.get("live_price") is not None and pk["entry"] == pk["live_price"]:
+                warn += " · live price (record: the %s open)" % pk["entry_at"][11:16]
             text = "🎯 %sBUY %s (expiry %s)%s\nBuy ₹%s at %s · stop-loss %s · 1 lot (%d qty)\n%s" % (
                 tag, pk["symbol"], pk["expiry"], warn, pk["entry"], pk["entry_at"][11:], sl, pk.get("lot") or 0, FOOT)
             if _post(lambda: pc.buy(pk), "🎯 %sBUY %s at ₹%s · %s%s" % (tag, pk["symbol"], pk["entry"], pk["entry_at"][11:16], warn), text, False):

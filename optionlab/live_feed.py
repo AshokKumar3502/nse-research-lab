@@ -16,16 +16,33 @@ class Watcher(threading.Thread):
     def __init__(self, token, on_price, log=print):
         super().__init__(daemon=True)
         self.token, self.on_price, self.log = token, on_price, log
-        self.want, self.lock = set(), threading.Lock()
+        self.want, self.extra, self.last, self.lock = set(), set(), {}, threading.Lock()
 
     def watch(self, keys):
         with self.lock:
             self.want = set(keys)
 
+    def ltp(self, key, wait=8.0):
+        """A fresh last traded price of one instrument, subscribing to it for the moment (None: no tick within `wait` s)."""
+        with self.lock:
+            self.last.pop(key, None)
+            self.extra.add(key)
+        try:
+            end = time.time() + wait
+            while time.time() < end:
+                if key in self.last:
+                    return self.last[key]
+                time.sleep(0.2)
+            return None
+        finally:
+            with self.lock:
+                self.extra.discard(key)
+
     def _message(self, m):
         for k, v in ((m or {}).get("feeds") or {}).items():
             ltp = ((v or {}).get("ltpc") or {}).get("ltp")
             if ltp is not None:
+                self.last[k] = float(ltp)
                 self.on_price(k, float(ltp))
 
     def _open(self, keys):
@@ -46,7 +63,7 @@ class Watcher(threading.Thread):
         s, have = None, set()
         while True:
             with self.lock:
-                want = set(self.want)
+                want = self.want | self.extra
             try:
                 if want and s is None:
                     s, have = self._open(want), set(want)
