@@ -1,17 +1,17 @@
 {
  "day": "2026-12-17",
  "index": "LAURUSLABS",
- "status": "waiting",
- "updated": "10:20",
- "rule": "LAURUSLABS 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
+ "status": "open",
+ "updated": "10:27",
+ "rule": "LAURUSLABS 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 2.2636,
  "wide_ratio": 1.516,
  "priority": true,
  "range_high": 2724.0,
  "range_low": 2663.3,
  "step": 20,
- "index_last": 2722.3,
- "index_last_at": "10:20",
+ "index_last": 2726.5,
+ "index_last_at": "10:26",
  "near": [
   {
    "side": "CE",
@@ -26,5 +26,50 @@
  },
  "warn": [],
  "slots_used": 3,
- "note": "Watching for a breakout until 13:00"
+ "signal_at": "2026-12-17 10:20",
+ "side": "CE",
+ "confirm_high": 2733.9,
+ "confirm_low": 2717.4,
+ "strike": 2720,
+ "expiry": "2026-12-29",
+ "symbol": "LAURUSLABS 2720 CE",
+ "lot": 425,
+ "key": "NSE_FO|135277",
+ "entry_at": "2026-12-17 10:25",
+ "entry": 70.35,
+ "sl_index": 2663.3,
+ "sl_option": 47.1,
+ "vol_ratio": 5.84,
+ "vol_ok": null,
+ "or_rvol": 1.416,
+ "flow": 0.179,
+ "pick_ok": true,
+ "nifty_move": -0.25,
+ "early": false,
+ "pick": false,
+ "pick_levels": [],
+ "take": false,
+ "last": 69.6,
+ "last_at": "2026-12-17 10:27",
+ "targets": [
+  77.39,
+  84.42,
+  91.45
+ ],
+ "target_hits": [],
+ "opt_high": 70.35,
+ "opt_high_at": "10:25",
+ "path": [
+  [
+   "10:25",
+   68.85
+  ],
+  [
+   "10:26",
+   69.6
+  ]
+ ],
+ "gross": -318.75,
+ "charges": 0.0,
+ "net": -318.75
 }
