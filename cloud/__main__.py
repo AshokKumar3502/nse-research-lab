@@ -243,6 +243,7 @@ def morning():
             sync()
     wait_until(9, 16, 15)
     _step("9:16 Telegram system check", lambda: __import__("optionlab.pick_alerts", fromlist=["morning_check"]).morning_check(log=log))
+    _step("swing pick card", lambda: __import__("swing.scan", fromlist=["morning_alert"]).morning_alert(db.connect(read_only=True), log=log))
     # option-only from 14 Dec 2026 (user's choice): no 9:30 intraday stock picks
     _step("monitor", lambda: monitor_run(log=log))
     _step("paper trades", lambda: paper_update(db.connect(read_only=True), log=log))
@@ -436,9 +437,7 @@ def evening():
         log("data checks failed: no swing picks tonight (the monitor halts publishing)")
     else:                                      # swing back on from 17 Dec 2026 (user's choice)
         from swing import scan
-        sdoc = _step("swing picks", lambda: scan.run(db.connect(read_only=True), log=log))
-        if sdoc:                               # one Telegram alert a day: the best of the list (user's choice, 17 Dec)
-            _step("swing alert", lambda: scan.alert(db.connect(read_only=True), sdoc, log=log))
+        _step("swing picks", lambda: scan.run(db.connect(read_only=True), log=log))   # its card goes out at 9:16 tomorrow
     # off since 14 Dec 2026 (user's choice): results-jump, one-a-day, momentum and option-buying picks; 9:30 intraday stocks
     _step("monitor", lambda: monitor_run(log=log))
     _sday = session_day("evening")             # the trading day this evening job settles (even after midnight)
@@ -452,7 +451,9 @@ def evening():
         day = session_day("evening")
         telegram_alerts.send_reel(day, [nifty_orb.run(day, log=lambda *a: None, index=ix) for ix in nifty_orb.INDEXES], log=log)
     _step("daily reel (backup)", _reel_backup)
-    _step("paper trades", lambda: paper_update(db.connect(read_only=True), log=log))
+    book = _step("paper trades", lambda: paper_update(db.connect(read_only=True), log=log))
+    if book:                                   # EOD: day-wise P&L of every stock-of-the-day swing pick (user's choice, 17 Dec)
+        _step("swing status", lambda: __import__("swing.scan", fromlist=["status_alert"]).status_alert(book, str(_sday), log=log))
     _step("site", site_build)
     persist()
     os.makedirs(os.path.dirname(done_marker("evening")), exist_ok=True)

@@ -52,6 +52,10 @@ on:
         description: "Send a sample SWING STOCK OF THE DAY alert (sample numbers)"
         type: boolean
         default: false
+      swingeod:
+        description: "Send the SWING EOD STATUS card from the paper book (docs/paper.json)"
+        type: boolean
+        default: false
       reel:
         description: "Send the last trading day's reel (preview: all six)"
         type: boolean
@@ -92,7 +96,10 @@ jobs:
       - if: ${{ inputs.swing }}
         run: |
           python -c "from swing.scan import send_alert; assert send_alert({'symbol': 'MARSONS', 'industry': 'Oil Gas & Consumable Fuels', 'ref_close': 175.04, 'hold_sessions': 10, 'top3': 1}, '2026-12-11', 160.0, test=True)"
-      - if: ${{ !inputs.results && !inputs.pickfeed && !inputs.fakebo && !inputs.swing }}
+      - if: ${{ inputs.swingeod }}
+        run: |
+          python -c "import json; from swing.scan import status_alert; b = json.load(open('docs/paper.json', encoding='utf-8')); assert status_alert(b, b['last_session'])"
+      - if: ${{ !inputs.results && !inputs.pickfeed && !inputs.fakebo && !inputs.swing && !inputs.swingeod }}
         run: python -m optionlab.telegram_alerts ${{ inputs.reel_store && '--reel --no-send' || inputs.reel && '--reel --preview' || inputs.pick && '--sample-pick' || inputs.priority && '--sample-priority' || inputs.instant && '--sample-instant' || inputs.board && '--board' || inputs.targets && '--sample-targets' || (inputs.watchlist && '--watchlist' || (inputs.sample && '--sample' || '--test')) }}
       - name: Keep a stored reel in the app list
         if: ${{ inputs.reel || inputs.reel_store }}

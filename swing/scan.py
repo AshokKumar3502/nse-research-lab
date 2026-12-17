@@ -150,3 +150,78 @@ def alert(con, doc, log=print):
     open(mark, "w").close()
     log("swing alert: %s sent" % p["symbol"])
     return True
+
+
+def morning_alert(con, log=print):
+    """9:16: the pick card for the newest swing list (made last evening), before the 9:30 paper buy (user's choice, 17 Dec)."""
+    import glob
+    files = sorted(glob.glob(os.path.join(config.DATA, "picks", "swing-2*.json")))
+    if not files:
+        log("swing alert: no swing list yet")
+        return False
+    with open(files[-1], encoding="utf-8") as fh:
+        return alert(con, json.load(fh), log=log)
+
+
+def _best_trades(trades):
+    """The stock-of-the-day trade of each swing list (same rule as best())."""
+    by = {}
+    for t in sorted((t for t in trades if t.get("kind") == "swing"), key=lambda t: (t["signal_date"], t.get("rank") or 0)):
+        by.setdefault(t["signal_date"], []).append(t)
+    return [best(ts) for _, ts in sorted(by.items())]
+
+
+def status_rows(trades, day):
+    """Rows for the EOD card: every stock-of-the-day pick still open, plus those sold on `day`. Open P&L is before the
+    sell charges, sold P&L after all charges (as in the paper book)."""
+    rows = []
+    for t in _best_trades(trades):
+        sold = t["status"] == "closed" and t.get("exit_date") == day
+        if not (t["status"] == "open" or sold) or not t.get("entry"):
+            continue
+        n, pnl, last = len(t.get("marks") or []), (t["net"] if sold else t["gross"]), t.get("last") or t["entry"]
+        pick = datetime.date.fromisoformat(t["signal_date"]).strftime("%d %b")
+        sub = ("SOLD today · day %d · %s" % (n, t.get("exit_reason") or "") if sold
+               else "Day %d of %d · picked %s" % (n, t.get("hold", 10), pick))
+        rows.append({"symbol": t["symbol"], "sub": sub, "sold": sold, "pnl": pnl, "entry": t["entry"], "last": last,
+                     "pct": pnl / (t["entry"] * t["qty"]) * 100 if t.get("qty") else 0.0, "day": n})
+    return sorted(rows, key=lambda r: r["day"])     # newest pick (day 1) first
+
+
+_T = [{"kind": "swing", "signal_date": "2026-12-10", "rank": 1, "symbol": "A", "status": "open", "entry": 100.0, "qty": 500,
+       "gross": 1000.0, "net": 900.0, "last": 102.0, "marks": [{}, {}], "hold": 10},
+      {"kind": "swing", "signal_date": "2026-12-10", "rank": 2, "symbol": "B", "top3": 1, "status": "closed", "exit_date": "2026-12-12",
+       "exit_reason": "SL hit", "entry": 50.0, "qty": 1000, "gross": -2000.0, "net": -2100.0, "last": 48.0, "marks": [{}, {}, {}]},
+      {"kind": "swing", "signal_date": "2026-12-11", "rank": 1, "symbol": "C", "status": "open", "entry": 10.0, "qty": 5000,
+       "gross": 500.0, "net": 450.0, "last": 10.1, "marks": [{}], "hold": 10}]
+assert [(r["symbol"], r["pnl"], r["sold"]) for r in status_rows(_T, "2026-12-12")] == [("C", 500.0, False), ("B", -2100.0, True)]
+assert [r["symbol"] for r in status_rows(_T, "2026-12-13")] == ["C"]
+
+
+def status_alert(book, day, log=print):
+    """EOD: one teal card with the day-wise P&L of every stock-of-the-day pick, once per session."""
+    rows = status_rows(book.get("trades") or [], day)
+    if not rows:
+        log("swing status: nothing held")
+        return False
+    mark = os.path.join(config.DATA, "picks", "swing-status-%s.sent" % day)
+    if os.path.exists(mark):
+        return False
+    held = [t for t in book["trades"] if t.get("kind") == "swing" and t["status"] == "open"]
+    others = (len(held), sum(t["gross"] for t in held))
+    from optionlab.telegram_alerts import send, send_photo
+    text = "📊 SWING EOD STATUS · %s\n" % day + "\n".join(
+        "%s · %s · %s%s (%+.1f%%)" % (r["symbol"], r["sub"], "+" if r["pnl"] >= 0 else "−", format(abs(round(r["pnl"])), ","), r["pct"])
+        for r in rows) + "\nTotal %+d. Paper trade. Not investment advice." % round(sum(r["pnl"] for r in rows))
+    ok = False
+    try:
+        from optionlab import pick_cards
+        ok = send_photo(pick_cards.swing_status(rows, day, others), text, pick=True)
+    except Exception:          # noqa: BLE001 - the text must still go out
+        pass
+    if not (ok or send(text, pick=True)):
+        log("swing status: Telegram not sent")
+        return False
+    open(mark, "w").close()
+    log("swing status: %d stocks sent" % len(rows))
+    return True

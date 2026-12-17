@@ -43,7 +43,7 @@ def _pct(a, b):
 
 class _C:
     def __init__(self, colour, label, stamp, h=None, kicker="PICK OF THE DAY"):
-        self.im = Image.new("RGB", (W, 1600), BG)        # cropped to the content in png()
+        self.im = Image.new("RGB", (W, max(h or 0, 1600)), BG)        # cropped to the content in png()
         self.d = ImageDraw.Draw(self.im)
         self.d.rectangle([0, 0, W, 132], fill=colour)
         self.d.text((52, 22), kicker, font=font(26, True), fill=(255, 255, 255, 200))
@@ -296,3 +296,25 @@ def swing(p, session, low20, test=False):
     c.banner("WHEN", "Buy 9:30 next session  ·  sell at the %dth session's close" % hold, LTEAL, (14, 54, 52))
     c.row("Why this one: %s" % ("#1 star (distribution days + past results)" if p.get("top3") == 1 else "the model's top score"), MUTED, 28)
     return c.png("Paper trade · ₹50,000 · Not investment advice")
+
+
+def swing_status(rows, day, others=None):
+    """EOD card: every stock-of-the-day swing pick still held (or sold today), its day number and P&L. rows from
+    swing.scan.status_rows; others = (count, P&L) of the rest of the swing book, shown as one line."""
+    tot = sum(r["pnl"] for r in rows)
+    c = _C(TEAL, "DAY-WISE P&L", dt.date.fromisoformat(day).strftime("%d %b"), h=560 + 132 * len(rows), kicker="SWING · EOD STATUS")
+    c.big("Total · %d stock%s (open: before sell charges · sold: after)" % (len(rows), "" if len(rows) == 1 else "s"),
+          _rs(tot, True), LGREEN if tot > 0 else LRED if tot < 0 else TEXT)
+    for r in rows:
+        col = LGREEN if r["pnl"] > 0 else LRED if r["pnl"] < 0 else TEXT
+        y = c.y
+        c.d.rounded_rectangle([40, y, W - 40, y + 116], 18, fill=PANEL, outline=LTEAL if r["sold"] else None, width=3)
+        c.d.text((70, y + 14), r["symbol"], font=font(40, True), fill=TEXT)
+        c.d.text((70, y + 68), r["sub"], font=font(26), fill=LAMBER if r["sold"] else MUTED)
+        for txt, f, yy, cc in ((_rs(r["pnl"], True), font(42, True), y + 12, col),
+                               ("%+.1f%%  ·  %s → %s" % (r["pct"], _px(r["entry"]), _px(r["last"])), font(26), y + 70, MUTED)):
+            c.d.text((W - 70 - c.d.textlength(txt, font=f), yy), txt, font=f, fill=cc)
+        c.y += 132
+    if others:
+        c.row("All %d swing stocks held in the paper book: %s" % (others[0], _rs(others[1], True)), MUTED, 28)
+    return c.png("Paper trade · ₹50,000 each · Not investment advice")
