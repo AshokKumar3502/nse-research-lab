@@ -147,6 +147,7 @@ def alert(con, doc, log=print):
     if not send_alert(p, doc["session"], _break_level(con, p, "swing", session)):
         log("swing alert: Telegram not sent")
         return False
+    os.makedirs(os.path.dirname(mark), exist_ok=True)
     open(mark, "w").close()
     log("swing alert: %s sent" % p["symbol"])
     return True
@@ -222,6 +223,7 @@ def status_alert(book, day, log=print):
     if not (ok or send(text, pick=True)):
         log("swing status: Telegram not sent")
         return False
+    os.makedirs(os.path.dirname(mark), exist_ok=True)
     open(mark, "w").close()
     log("swing status: %d stocks sent" % len(rows))
     return True
