@@ -2,7 +2,7 @@
  "day": "2026-12-17",
  "index": "RECLTD",
  "status": "open",
- "updated": "10:00",
+ "updated": "10:04",
  "rule": "RECLTD 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 1.9058,
  "wide_ratio": 1.575,
@@ -10,8 +10,8 @@
  "range_high": 283.0,
  "range_low": 277.7,
  "step": 5,
- "index_last": 276.5,
- "index_last_at": "10:00",
+ "index_last": 277.4,
+ "index_last_at": "10:04",
  "near": [
   {
    "side": "PE",
@@ -25,7 +25,7 @@
   "low": "09:48"
  },
  "warn": [],
- "slots_used": 1,
+ "slots_used": 2,
  "signal_at": "2026-12-17 09:53",
  "side": "PE",
  "confirm_high": 277.5,
@@ -49,8 +49,8 @@
  "pick": false,
  "pick_levels": [],
  "take": true,
- "last": 4.0,
- "last_at": "2026-12-17 10:00",
+ "last": 3.5,
+ "last_at": "2026-12-17 10:04",
  "targets": [
   4.46,
   4.86,
@@ -63,9 +63,25 @@
   [
    "09:59",
    4.0
+  ],
+  [
+   "10:00",
+   3.8
+  ],
+  [
+   "10:01",
+   3.9
+  ],
+  [
+   "10:02",
+   3.8
+  ],
+  [
+   "10:03",
+   3.5
   ]
  ],
- "gross": -78.75,
+ "gross": -866.25,
  "charges": 0.0,
- "net": -78.75
+ "net": -866.25
 }
