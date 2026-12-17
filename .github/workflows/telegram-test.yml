@@ -48,6 +48,10 @@ on:
         description: "Send sample results-jump 5-day swing alerts (picks, bought, sold)"
         type: boolean
         default: false
+      swing:
+        description: "Send a sample SWING STOCK OF THE DAY alert (sample numbers)"
+        type: boolean
+        default: false
       reel:
         description: "Send the last trading day's reel (preview: all six)"
         type: boolean
@@ -85,7 +89,9 @@ jobs:
         run: python -m optionlab.pick_alerts --sample ${{ inputs.pickbuy && '--buy' || '' }}
       - if: ${{ inputs.fakebo }}
         run: python -m optionlab.fake_bo --sample
-      - if: ${{ !inputs.results && !inputs.pickfeed && !inputs.fakebo }}
+      - if: ${{ inputs.swing }}
+        run: python -c "from swing.scan import alert_text; from optionlab.telegram_alerts import send; assert send('🧪 TEST (sample numbers)\n' + alert_text({'symbol': 'MARSONS', 'industry': 'Oil Gas & Consumable Fuels', 'ref_close': 175.04, 'hold_sessions': 10, 'top3': 1}, '2026-12-11', 160.0), pick=True)"
+      - if: ${{ !inputs.results && !inputs.pickfeed && !inputs.fakebo && !inputs.swing }}
         run: python -m optionlab.telegram_alerts ${{ inputs.reel_store && '--reel --no-send' || inputs.reel && '--reel --preview' || inputs.pick && '--sample-pick' || inputs.priority && '--sample-priority' || inputs.instant && '--sample-instant' || inputs.board && '--board' || inputs.targets && '--sample-targets' || (inputs.watchlist && '--watchlist' || (inputs.sample && '--sample' || '--test')) }}
       - name: Keep a stored reel in the app list
         if: ${{ inputs.reel || inputs.reel_store }}
