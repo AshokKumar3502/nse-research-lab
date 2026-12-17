@@ -1,7 +1,7 @@
 """Run the daily jobs on a GitHub runner (no laptop), and move state between the laptop and the cloud.
 
   python -m cloud morning    Telegram system check at 9:16, paper trades, monitor, site (option-only)
-  python -m cloud evening    sync today's NSE data, final option + fake-breakout trades, monitor, site
+  python -m cloud evening    sync today's NSE data, swing picks, final option + fake-breakout trades, monitor, site
   python -m cloud export     (laptop, monthly) copy models + reference tables into state/ for the cloud
 
 The runner keeps a SLIM warehouse in GitHub's Actions cache (NSEWH_DATA): about 18 months of daily data
@@ -433,8 +433,11 @@ def evening():
     prepare()
     q = sync()
     if q["status"] == "fail":
-        log("data checks failed (the monitor halts publishing)")
-    # option-only from 14 Dec 2026 (user's choice): swing, results-jump, one-a-day, momentum and option-buying picks are off
+        log("data checks failed: no swing picks tonight (the monitor halts publishing)")
+    else:                                      # swing back on from 17 Dec 2026 (user's choice)
+        from swing import scan
+        _step("swing picks", lambda: scan.run(db.connect(read_only=True), log=log))
+    # off since 14 Dec 2026 (user's choice): results-jump, one-a-day, momentum and option-buying picks; 9:30 intraday stocks
     _step("monitor", lambda: monitor_run(log=log))
     _sday = session_day("evening")             # the trading day this evening job settles (even after midnight)
     for _ix in __import__("optionlab.nifty_orb", fromlist=["INDEXES"]).INDEXES:
