@@ -2,7 +2,7 @@
  "day": "2026-12-18",
  "index": "BSE",
  "status": "open",
- "updated": "10:50",
+ "updated": "10:55",
  "rule": "BSE 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 2.8819,
  "wide_ratio": 1.768,
@@ -10,8 +10,8 @@
  "range_high": 4197.3,
  "range_low": 4078.8,
  "step": 50,
- "index_last": 4253.0,
- "index_last_at": "10:49",
+ "index_last": 4237.9,
+ "index_last_at": "10:55",
  "near": [],
  "poke": {},
  "warn": [],
@@ -39,8 +39,8 @@
  "pick": false,
  "pick_levels": [],
  "take": true,
- "last": 143.55,
- "last_at": "2026-12-18 10:50",
+ "last": 128.2,
+ "last_at": "2026-12-18 10:55",
  "targets": [
   133.76,
   145.92,
@@ -51,11 +51,16 @@
    "t": 1,
    "at": "10:24",
    "price": 133.76
+  },
+  {
+   "t": 2,
+   "at": "10:50",
+   "price": 145.92
   }
  ],
- "opt_high": 144.15,
- "opt_high_at": "10:49",
- "mfe_pct": 18.54,
+ "opt_high": 146.0,
+ "opt_high_at": "10:50",
+ "mfe_pct": 20.07,
  "mae_pct": -2.96,
  "path": [
   [
@@ -177,9 +182,29 @@
   [
    "10:49",
    143.55
+  ],
+  [
+   "10:50",
+   142.0
+  ],
+  [
+   "10:51",
+   138.15
+  ],
+  [
+   "10:52",
+   134.45
+  ],
+  [
+   "10:53",
+   131.45
+  ],
+  [
+   "10:54",
+   128.2
   ]
  ],
- "gross": 4390.0,
+ "gross": 1320.0,
  "charges": 0.0,
- "net": 4390.0
+ "net": 1320.0
 }
