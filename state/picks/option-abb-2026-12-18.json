@@ -30,5 +30,13 @@
  "confirm_low": 7633.0,
  "nifty_move": -0.325,
  "skipped": "nifty",
- "note": "Skipped: NIFTY -0.33% against the CE since 9:15 (filter: more than 0.2% against)"
+ "note": "Skipped: NIFTY -0.33% against the CE since 9:15 (filter: more than 0.2% against)",
+ "regret": {
+  "net": -3736.56,
+  "why": "5-min check failed",
+  "exit": 108.75,
+  "exit_at": "09:56",
+  "rule": "NIFTY skip",
+  "better": -3736.56
+ }
 }
