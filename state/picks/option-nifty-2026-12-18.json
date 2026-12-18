@@ -1,8 +1,8 @@
 {
  "day": "2026-12-18",
  "index": "NIFTY",
- "status": "open",
- "updated": "10:55",
+ "status": "closed",
+ "updated": "11:00",
  "rule": "NIFTY 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 0.6784,
  "wide_ratio": 1.209,
@@ -10,8 +10,8 @@
  "range_high": 25716.7,
  "range_low": 25543.3,
  "step": 50,
- "index_last": 25715.65,
- "index_last_at": "10:54",
+ "index_last": 25720.3,
+ "index_last_at": "10:59",
  "near": [
   {
    "side": "CE",
@@ -40,8 +40,11 @@
  "vol_ratio": 0.83,
  "vol_ok": false,
  "take": false,
- "last": 120.45,
- "last_at": "2026-12-18 10:55",
+ "exit": 122.85,
+ "exit_at": "2026-12-18 10:58",
+ "last": 122.85,
+ "last_at": "2026-12-18 10:58",
+ "why": "5-min exit: option below entry",
  "targets": [
   151.09,
   164.82,
@@ -51,7 +54,7 @@
  "opt_high": 139.9,
  "opt_high_at": "10:53",
  "mfe_pct": 1.86,
- "mae_pct": -13.91,
+ "mae_pct": -15.11,
  "path": [
   [
    "10:53",
@@ -60,9 +63,25 @@
   [
    "10:54",
    120.45
+  ],
+  [
+   "10:55",
+   119.75
+  ],
+  [
+   "10:56",
+   120.05
+  ],
+  [
+   "10:57",
+   119.45
+  ],
+  [
+   "10:58",
+   122.85
   ]
  ],
- "gross": -1098.5,
- "charges": 0.0,
- "net": -1098.5
+ "gross": -942.5,
+ "charges": 62.44,
+ "net": -1004.94
 }
