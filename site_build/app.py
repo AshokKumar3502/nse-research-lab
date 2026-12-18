@@ -1447,7 +1447,7 @@ function swingView() {
   const ts = swOf(ds[0]), b = swBest(ts), v = swVal(b), ms = b.marks || [];
   const ind = ((D.swing_today || []).find(r => r.symbol === b.symbol) || {}).industry;
   const st = b.status === "pending" ? "Buy at 9:30 next session" : b.status === "open" ? `Day ${ms.length} of ${b.hold || 10}` : (b.exit_reason || "Closed");
-  let h = `<h2>Stock of the day<span class="sub">One stock a day: the best of the swing list (the same stock the evening Telegram alert sends)</span></h2>
+  let h = `<h2>Stock of the day<span class="sub">One stock a day: the best of the swing list (the same stock as the 9:16 Telegram card)</span></h2>
     <div class="card pick ${v > 0 ? "win" : v < 0 ? "loss" : ""}"><div class="row"><b style="font-size:20px">${esc(b.symbol)}</b><span class="r ${cl(v)}"><b>${v == null ? "–" : sgn(v)}</b></span></div>
     <div class="muted">${ind ? esc(ind) + " · " : ""}picked after the close of ${esc(fdl(ds[0]))}</div>
     <div class="tdkv" style="margin-top:8px"><div>Status<b>${esc(st)}</b></div><div>Bought<b>${b.entry != null ? inr(b.entry) + " × " + b.qty : "–"}</b></div>
@@ -1455,6 +1455,18 @@ function swingView() {
     <p class="muted" style="font-size:12px;margin:8px 0 0">Why this one: ${b.top3 === 1 ? "★ #1 star (most distribution days + best past results when the model picked it)" : "the model's top score"}.
       ₹50,000 paper, hold 10 sessions, sold early if a day closes below the 20-day low. Paper trade, not investment advice.</p></div>`;
   const past = ds.map(d => { const t = swBest(swOf(d)); return {d, t, v: swVal(t)}; });
+  // the evening Telegram card (swing/scan.py status_rows): every stock-of-the-day pick still held or sold on the last session
+  const day = D.last_session, eod = past.map(x => x.t).filter(t => t.entry && (t.status === "open" || (t.status === "closed" && t.exit_date === day)))
+    .sort((a, b) => (a.marks || []).length - (b.marks || []).length);
+  const eodTot = eod.reduce((a, t) => a + swVal(t), 0);
+  h += `<h2>Day-wise P&L<span class="sub">End of day ${esc(fdl(day))} · every stock of the day still held, with its day number (same as the evening Telegram card) · total <b class="${cl(eodTot)}">${sgn(eodTot)}</b></span></h2>
+    <div class="list">` + (eod.length ? eod.map(t => {
+      const v = swVal(t), n = (t.marks || []).length, sold = t.status === "closed";
+      return `<div class="li"><div><b>${esc(t.symbol)}</b> ${sold ? `<span class="pill p-warn">Sold today</span>` : `<span class="pill p-info">Day ${n} of ${t.hold || 10}</span>`}
+        <div class="d">${sold ? esc(t.exit_reason || "") + " · " : ""}picked ${esc(fd(t.signal_date))} · ${inr(t.entry)} → ${inr(t.last)}</div></div>
+        <span class="r ${cl(v)}"><b>${sgn(v)}</b><div class="d">${pct(v, t.entry * t.qty)}</div></span></div>`;
+    }).join("") : `<div class="empty">No stock of the day held now.</div>`) + `</div>
+    <p class="muted" style="font-size:12px;margin-top:6px">Open: before the sell charges · sold: after all charges.</p>`;
   const tot = past.reduce((a, x) => a + (x.v || 0), 0);
   h += `<h2>Stock of the day, every list<span class="sub">If you had bought only that one stock each day · total <b class="${cl(tot)}">${sgn(tot)}</b> (closed after charges, open before)</span></h2>
     <div class="list">` + past.map(x => `<div class="li"><div><b>${esc(x.t.symbol)}</b> <span class="muted">${esc(fdl(x.d))}</span><div class="d">${x.t.status === "pending" ? "not bought yet" : x.t.status === "open" ? "open, day " + (x.t.marks || []).length : esc(x.t.exit_reason || "closed")}</div></div>
