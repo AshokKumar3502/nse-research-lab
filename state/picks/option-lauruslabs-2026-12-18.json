@@ -1,8 +1,8 @@
 {
  "day": "2026-12-18",
  "index": "LAURUSLABS",
- "status": "waiting",
- "updated": "11:15",
+ "status": "no trade",
+ "updated": "11:20",
  "rule": "LAURUSLABS 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.0495,
  "wide_ratio": 0.698,
@@ -10,8 +10,8 @@
  "range_high": 2758.9,
  "range_low": 2730.0,
  "step": 20,
- "index_last": 2755.7,
- "index_last_at": "11:14",
+ "index_last": 2756.7,
+ "index_last_at": "11:20",
  "near": [
   {
    "side": "PE",
@@ -19,10 +19,21 @@
    "price": 2732.3,
    "edge": 2730.0,
    "strike": 2720
+  },
+  {
+   "side": "CE",
+   "at": "11:15",
+   "price": 2757.3,
+   "edge": 2758.9,
+   "strike": 2760
   }
  ],
  "poke": {},
  "warn": [],
  "slots_used": 3,
- "note": "Watching for a breakout until 13:00"
+ "signal_at": "2026-12-18 11:15",
+ "side": "CE",
+ "confirm_high": 2762.1,
+ "confirm_low": 2756.5,
+ "note": "Broke the other end of the 3-minute candle first"
 }
