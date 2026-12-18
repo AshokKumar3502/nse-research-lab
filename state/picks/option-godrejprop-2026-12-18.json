@@ -1,8 +1,8 @@
 {
  "day": "2026-12-18",
  "index": "GODREJPROP",
- "status": "waiting",
- "updated": "12:50",
+ "status": "no trade",
+ "updated": "12:58",
  "rule": "GODREJPROP 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.7001,
  "wide_ratio": 0.978,
@@ -10,11 +10,25 @@
  "range_high": 1868.0,
  "range_low": 1836.7,
  "step": 20,
- "index_last": 1845.3,
- "index_last_at": "12:49",
- "near": [],
- "poke": {},
+ "index_last": 1836.7,
+ "index_last_at": "12:58",
+ "near": [
+  {
+   "side": "PE",
+   "at": "12:53",
+   "price": 1837.8,
+   "edge": 1836.7,
+   "strike": 1840
+  }
+ ],
+ "poke": {
+  "low": "12:53"
+ },
  "warn": [],
  "slots_used": 3,
- "note": "Watching for a breakout until 13:00"
+ "signal_at": "2026-12-18 12:53",
+ "side": "PE",
+ "confirm_high": 1836.6,
+ "confirm_low": 1832.0,
+ "note": "Broke the other end of the 3-minute candle first"
 }
