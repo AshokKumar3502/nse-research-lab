@@ -1,17 +1,17 @@
 {
  "day": "2026-12-18",
  "index": "RECLTD",
- "status": "waiting",
- "updated": "10:30",
- "rule": "RECLTD 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
+ "status": "open",
+ "updated": "10:32",
+ "rule": "RECLTD 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 1.2091,
  "wide_ratio": 0.99,
  "priority": false,
  "range_high": 284.25,
  "range_low": 280.85,
  "step": 5,
- "index_last": 280.6,
- "index_last_at": "10:30",
+ "index_last": 280.5,
+ "index_last_at": "10:32",
  "near": [
   {
    "side": "PE",
@@ -30,5 +30,44 @@
  "side": "PE",
  "confirm_high": 280.8,
  "confirm_low": 280.45,
- "note": "Breakout: waiting for the 3-minute confirmation"
+ "strike": 280,
+ "expiry": "2026-12-29",
+ "symbol": "RECLTD 280 PE",
+ "lot": 1575,
+ "key": "NSE_FO|144088",
+ "entry_at": "2026-12-18 10:31",
+ "entry": 3.9,
+ "sl_index": 284.25,
+ "sl_option": 2.55,
+ "vol_ratio": 0.46,
+ "vol_ok": null,
+ "or_rvol": 0.531,
+ "flow": -0.091,
+ "pick_ok": false,
+ "nifty_move": 0.231,
+ "early": false,
+ "pick": false,
+ "pick_levels": [],
+ "take": true,
+ "last": 3.85,
+ "last_at": "2026-12-18 10:32",
+ "targets": [
+  4.29,
+  4.68,
+  5.07
+ ],
+ "target_hits": [],
+ "opt_high": 3.9,
+ "opt_high_at": "10:31",
+ "mfe_pct": 0.0,
+ "mae_pct": -1.28,
+ "path": [
+  [
+   "10:31",
+   3.85
+  ]
+ ],
+ "gross": -78.75,
+ "charges": 0.0,
+ "net": -78.75
 }
