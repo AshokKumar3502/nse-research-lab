@@ -444,6 +444,8 @@ def evening():
     for _ix in __import__("optionlab.nifty_orb", fromlist=["INDEXES"]).INDEXES:
         _step("%s option (final)" % _ix.lower(), lambda i=_ix: __import__("optionlab.nifty_orb", fromlist=["run"]).run(_sday, log=log, index=i))
     _step("fake breakout (final)", lambda: _fakebo(_sday))
+    # the day's plain 9:45 breakouts + 15:15 results for the app; the phone already sent the cards (alert=False: no duplicates)
+    _step("plain breakouts (final)", lambda: __import__("optionlab.plain_bo", fromlist=["check"]).check(day=_sday, alert=False, log=log))
     _step("real vs model", lambda: __import__("optionlab.replay", fromlist=["real_vs_model"]).real_vs_model(log=log))
 
     def _reel_backup():                          # the day's video, if the 15:20 live job did not send it

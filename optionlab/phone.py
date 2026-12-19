@@ -21,7 +21,7 @@ import time
 
 from warehouse import config
 
-from . import fake_bo, nifty_orb, pick_alerts, telegram_alerts as tg
+from . import fake_bo, nifty_orb, pick_alerts, plain_bo, telegram_alerts as tg
 
 STOP = dt.time(15, 21)
 
@@ -113,6 +113,10 @@ def check(now):
             log("late candle: %s at :%02d" % (", ".join(moved), dt.datetime.now(config.IST).second))
             publish(docs)
         late = lagging(docs, now)
+    try:                                          # PLAIN 9:45 BREAKOUT cards (no filters, score), after the pick feed
+        plain_bo.check(docs, log=log)
+    except Exception as e:     # noqa: BLE001
+        log("plain breakout: %s" % e)
     return docs
 
 

@@ -318,3 +318,28 @@ def swing_status(rows, day, others=None):
     if others:
         c.row("All %d swing stocks held in the paper book: %s" % (others[0], _rs(others[1], True)), MUTED, 28)
     return c.png("Paper trade · ₹50,000 each · Not investment advice")
+
+
+def plain_bo(index, s):
+    """PLAIN 9:45 BREAKOUT card (optionlab/plain_bo.py): blue header, never the filtered pick's green/red; the 8 checks and how
+    the score band did 2022-26."""
+    from .plain_bo import CHECKS, BANDS, band
+    up = s["side"] == "CE"
+    c = _C(BLUE, "%s  %s side" % ("▲ UP" if up else "▼ DOWN", s["side"]), s["at"], h=1700, kicker="PLAIN 9:45 BREAKOUT · NO FILTERS")
+    c.title(index, "Broke %s %s at %s · range %s – %s" % ("above" if up else "below", _px(s["range_high"] if up else s["range_low"]),
+                                                       _px(s["price"]), _px(s["range_low"]), _px(s["range_high"])))
+    lab, b = band(s["score"])
+    col = LGREEN if s["score"] >= 5 else LAMBER if s["score"] >= 3 else LRED
+    c.big("Confluence score · ATM %s %s" % (format(s["strike"], ","), s["side"]), "%d / 8" % s["score"], col)
+    for name, ok in zip(CHECKS, s["checks"]):
+        y = c.y
+        c.d.rounded_rectangle([40, y, 148, y + 44], 12, fill=(20, 83, 45) if ok else (69, 20, 20))
+        c.d.text((58, y + 6), "YES" if ok else "NO", font=font(26, True), fill=LGREEN if ok else LRED)
+        c.d.text((170, y + 4), name, font=font(30), fill=TEXT if ok else MUTED)
+        c.y += 56
+    c.y += 8
+    c.banner("SCORE %s · %s-%s" % (lab, BANDS["from"][:4], BANDS["to"][:4]),
+             "%s trades · %s%% won · avg %+.2f%% to 15:15 after costs" % (format(b["trades"], ","), b["win_pct"], b["avg_pct"]),
+             BLUE if b["avg_pct"] >= 0 else LRED, (23, 37, 84))
+    c.row("Stop idea: other side of the range · underlying backtest, flattered (instruments chosen on it)", MUTED, 24)
+    return c.png("No filters · info only · Paper · Not investment advice")

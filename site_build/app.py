@@ -60,6 +60,21 @@ def updated_by():
     return dict(base, next=None)
 
 
+def _plain_bo():
+    """The latest day's PLAIN 9:45 BREAKOUT signals (optionlab/plain_bo.py) and the score bands, for the app."""
+    try:
+        from optionlab import nifty_orb, plain_bo
+        files = sorted(glob.glob(os.path.join(nifty_orb.PICKS, "plainbo-*.json")))
+        if not files:
+            return None
+        with open(files[-1], encoding="utf-8") as fh:
+            doc = json.load(fh)
+        return {"day": os.path.basename(files[-1])[8:18], "checks": plain_bo.CHECKS, "bands": plain_bo.BANDS,
+                "rows": [dict(v, index=k) for k, v in doc.items()]}
+    except Exception:          # noqa: BLE001 - an optional section
+        return None
+
+
 def collect():
     book = _j(os.path.join(DOCS, "paper.json")) or {"trades": [], "daily": [], "summary": {}}
     for t in book.get("trades", []):          # option trades: results only in the app, no wording about the rule
@@ -144,7 +159,7 @@ def collect():
             "regime": (sw or {}).get("regime"), "swing_session": (sw or {}).get("session"),
             "swing_status": (sw or {}).get("status"), "swing_today": swing_today, "intraday_today": intraday_today,
             "summary": book.get("summary", {}), "daily": book.get("daily", []), "trades": book.get("trades", []),
-            "verdicts": verdicts, "option_day": option_day, "fakebo": _fakebo()}
+            "verdicts": verdicts, "option_day": option_day, "fakebo": _fakebo(), "plain_bo": _plain_bo()}
 
 
 def _fakebo():
@@ -1717,6 +1732,21 @@ $("#lastupd").innerHTML = `<span class="dot up"></span>Last updated <b>${esc(U.a
         <div class="d">In ${esc(tm(t.entry_at))} ${inr(t.entry)} → ${t.status === "closed" ? "out" : "now"} ${esc(tm(t.last_at))} ${inr(t.last)}${t.exit_reason ? " · " + esc(t.exit_reason) : ""}</div></div>
         <span class="r ${cl(v)}">${sgn(v)}${t.status === "open" ? ` <span class="pill p-warn">open</span>` : ""}</span></div>`;
     }).join("") + `</div>` : `<div class="empty">No option trades yet.</div>`});
+  const PB = D.plain_bo;
+  if (PB && (PB.rows || []).length) {      // PLAIN 9:45 BREAKOUT (no filters) with its confluence score: info only
+    const rows = PB.rows.slice().sort((a, b) => a.at.localeCompare(b.at));
+    const bandOf = n => n <= 2 ? "0-2" : n <= 4 ? "3-4" : n <= 6 ? "5-6" : "7-8";
+    keep.push({id: "plainbo", title: "Plain 9:45 breakouts", count: rows.length,
+      sub: `${esc(fdl(PB.day))} · no filters, info only · score = how many of 8 checks agree · result on the underlying to 15:15 after 0.05%`,
+      body: `<div class="list">` + rows.map(r => {
+        const res = r.result, v = res ? res.ret_pct : null, b = PB.bands.bands[bandOf(r.score)];
+        const miss = PB.checks.filter((c, i) => !r.checks[i]);
+        return `<div class="li"><div><b>${esc(r.index)}</b> <span class="pill ${r.side === "CE" ? "p-up" : "p-dn"}">${r.side === "CE" ? "▲ CE" : "▼ PE"} ${esc(r.at)}</span>
+          <span class="pill ${r.score >= 5 ? "p-up" : r.score >= 3 ? "p-warn" : "p-dn"}" title="${esc(miss.length ? "Missing: " + miss.join(", ") : "All 8 checks agree")}">Score ${r.score}/8</span>
+          <div class="d">at ${inr(r.price)} · range ${inr(r.range_low)} – ${inr(r.range_high)} · score ${bandOf(r.score)} past: ${b.win_pct}% won, avg ${b.avg_pct >= 0 ? "+" : ""}${b.avg_pct}%</div></div>
+          <span class="r ${v == null ? "" : v >= 0 ? "up" : "dn"}"><b>${v == null ? "open" : (v >= 0 ? "+" : "") + v.toFixed(2) + "%"}</b>${res ? `<div class="d">15:15 ${inr(res.exit)}</div>` : ""}</span></div>`;
+      }).join("") + `</div>`});
+  }
   secs.push(...keep);
   h += `<nav class="jump" aria-label="Jump to a strategy">` + secs.map(s => `<button type="button" data-jump="${s.id}">${s.title} <span class="n">${s.count}</span></button>`).join("") + `</nav>`;
   h += secs.map(s => {
