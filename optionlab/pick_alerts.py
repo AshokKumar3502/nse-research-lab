@@ -143,6 +143,15 @@ def month_so_far(day, level=None):
     return n, w, net
 
 
+def _score(pk):
+    """The plain 9:45 breakout's confluence score (0-8) for the pick's stock today, None if it has none."""
+    try:
+        with open(os.path.join(orb.PICKS, "plainbo-%s.json" % (pk.get("day") or pk["entry_at"][:10])), encoding="utf-8") as fh:
+            return json.load(fh).get(pk["index"], {}).get("score")
+    except (OSError, ValueError, KeyError):
+        return None
+
+
 def update(docs, log=print):
     """Call every minute: BUY, HOLDING, OPEN TRADE (every UPDATE_MIN minutes from the entry), result, waiting / no trade, summary."""
     from . import pick_cards as pc
@@ -167,7 +176,9 @@ def update(docs, log=print):
                 warn += " · live price (record: the %s open)" % pk["entry_at"][11:16]
             text = "🎯 %sBUY %s (expiry %s)%s\nBuy ₹%s at %s · stop-loss %s · 1 lot (%d qty)\n%s" % (
                 tag, pk["symbol"], pk["expiry"], warn, pk["entry"], pk["entry_at"][11:], sl, pk.get("lot") or 0, FOOT)
-            if _post(lambda: pc.buy(pk), "🎯 %sBUY %s at ₹%s · %s%s" % (tag, pk["symbol"], pk["entry"], pk["entry_at"][11:16], warn), text, False):
+            pk = dict(pk, score=_score(pk))
+            if _post(lambda: pc.buy(pk), "🎯 %sBUY %s at ₹%s · %s%s%s" % (tag, pk["symbol"], pk["entry"], pk["entry_at"][11:16],
+                                                                 "" if pk["score"] is None else " · score %d/8" % pk["score"], warn), text, False):
                 st["sent"].append("entry" + k)
                 st["last" + k] = now.isoformat(timespec="seconds")      # the first OPEN TRADE card comes UPDATE_MIN minutes later
                 n += 1
@@ -287,7 +298,7 @@ if __name__ == "__main__":     # python -m optionlab.pick_alerts --sample : the 
         _send("SAMPLE (made-up numbers): the PICK OF THE DAY cards, in the order they arrive. Only BUY and CLOSED ring.", True)
         rows = [("BSE Ltd", 4030), ("Laurus Labs", 2715), ("PNB", 100.85), ("Adani Ent", 2470), ("Godrej Prop", 1840), ("ABB", 7410),
                 ("REC Ltd", 291.5), ("Dixon", 12650)]
-        d = {"day": "2026-12-14", "index": "PNB", "symbol": "PNB 99 CE", "side": "CE", "strike": 99, "expiry": "2026-12-29", "lot": 8000, "strike_label": "ITM-2",
+        d = {"day": "2026-12-14", "index": "PNB", "symbol": "PNB 99 CE", "side": "CE", "strike": 99, "expiry": "2026-12-29", "lot": 8000, "strike_label": "ITM-2", "score": 6,
              "entry": 4.4, "entry_at": "2026-12-14 10:04", "sl_option": 3.75, "status": "open", "targets": [4.72, 5.04, 5.36],
              "last": 4.51, "last_at": "2026-12-14 10:10", "gross": 880.0, "levels": "1x · 1.5x"}
         steps = [(lambda: pc.ready(rows, "09:16"), "SAMPLE · READY · 09:16 · 8 stocks watched", True),

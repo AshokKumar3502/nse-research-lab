@@ -25,6 +25,9 @@ BG, PANEL, LINE = (15, 23, 42), (30, 41, 59), (51, 65, 85)
 TEXT, MUTED = (241, 245, 249), (148, 163, 184)
 GREEN, RED, BLUE, AMBER, GREY, VIOLET = (22, 163, 74), (220, 38, 38), (37, 99, 235), (217, 119, 6), (71, 85, 105), (124, 58, 237)
 LGREEN, LRED, LAMBER = (74, 222, 128), (248, 113, 113), (251, 191, 36)
+# Card identities (21 Dec 2026): pick of the day = GOLD (BUY green/red, CLOSED win/loss), plain 9:45 = BLUE,
+# fake breakout = PINK, swing = TEAL, bulk sell = VIOLET.
+GOLD, PINK = (161, 98, 7), (190, 24, 93)
 FOOT = "Paper trade · 1 lot · Not investment advice"
 
 
@@ -138,7 +141,7 @@ def _opt(doc):
 def ready(rows, stamp):
     """rows: [(name, open price or None)]"""
     n = (len(rows) + 1) // 2
-    c = _C(BLUE, "READY", stamp, 300 + 62 * n + 110)
+    c = _C(GOLD, "READY", stamp, 300 + 62 * n + 110)
     c.row("System OK · prices live · %d stocks watched" % sum(v is not None for _, v in rows), TEXT, 32, True)
     c.y += 6
     for i, (name, v) in enumerate(rows):
@@ -169,6 +172,9 @@ def buy(doc):
              ("Stop-loss · option", _px(sl) if sl else "Range", LRED), ("Target · option (+%.0f%%)" % _pct(doc["entry"], t3), _px(t3), LGREEN)], cols=2)
     c.row("Loss at stop %s  ·  profit at target %s" % (_rs((sl - doc["entry"]) * lot, True) if sl else "—", _rs((t3 - doc["entry"]) * lot, True)), TEXT, 30, True)
     c.row("Capital %s  ·  sell when the OPTION hits stop or target" % _rs(doc["entry"] * lot), MUTED, 28)
+    if doc.get("score") is not None:          # the plain 9:45 breakout's confluence score for this stock's breakout
+        c.row("Confluence score %d / 8  (checks on the blue PLAIN 9:45 card)" % doc["score"],
+              LGREEN if doc["score"] >= 5 else LAMBER if doc["score"] >= 3 else LRED, 32, True)
     m = doc.get("nifty_move")
     if m is not None and m < NIFTY_WARN:      # only before 18 Dec 2026: from then such entries are skipped
         c.banner("NIFTY AGAINST THE TRADE (%+.2f%%)" % m, "NIFTY moved the other way since 9:15 · caution, info only", LRED, (69, 20, 20))
@@ -192,7 +198,7 @@ def _live(doc, colour, label, sub):
 
 
 def holding(doc):
-    return _live(doc, VIOLET, "5-MIN CHECK PASSED", "Option above the buy price · trade stays open")
+    return _live(doc, GOLD, "5-MIN CHECK PASSED", "Option above the buy price · trade stays open")
 
 
 def check_failed(doc):
@@ -208,7 +214,7 @@ def check_failed(doc):
 
 
 def update(doc):
-    return _live(doc, BLUE, "OPEN TRADE", "Bought %s at %s" % (_px(doc["entry"]), doc["entry_at"][11:16]))
+    return _live(doc, GOLD, "OPEN TRADE", "Bought %s at %s" % (_px(doc["entry"]), doc["entry_at"][11:16]))
 
 
 def result(doc):
@@ -230,7 +236,7 @@ def no_trade(stamp):
 
 def summary(day, rows):
     """rows: [(level name, None or (symbol, net, reason), (month trades, wins, net))] for 1x, 1.5x, 2x."""
-    c = _C(VIOLET, "DAY SUMMARY", day, 900)
+    c = _C(GOLD, "DAY SUMMARY", day, 900)
     c.row("Today", TEXT, 34, True)
     for nm, pick, _ in rows:
         if pick:
@@ -251,7 +257,7 @@ FB_WHY = {"stop": "Stop-loss · index back past the fake-break high/low", "2R ta
 
 def fb_buy(t, index):
     call, lot = t["side"] == "CE", t.get("lot") or 0
-    c = _C(GREEN if call else RED, "BUY  %s" % ("▲ CALL" if call else "▼ PUT"), t["entry_at"], kicker="FAKE BREAKOUT · %s" % index)
+    c = _C(PINK, "BUY  %s" % ("▲ CALL" if call else "▼ PUT"), t["entry_at"], kicker="FAKE BREAKOUT · %s" % index)
     c.title(t["symbol"], _opt(t))
     up = t["side"] == "PE"
     os_, ot = t.get("opt_stop"), t.get("opt_target")
@@ -270,7 +276,7 @@ def fb_buy(t, index):
 
 def fb_result(t, index):
     win = t["net"] > 0
-    c = _C(GREEN if win else RED, "CLOSED · %s" % ("PROFIT" if win else "LOSS"), t["exit_at"], kicker="FAKE BREAKOUT · %s" % index)
+    c = _C(PINK, "CLOSED · %s" % ("PROFIT" if win else "LOSS"), t["exit_at"], kicker="FAKE BREAKOUT · %s" % index)
     c.title(t["symbol"], "Exit: %s" % FB_WHY.get(t.get("why"), t.get("why", "")))
     c.big("Net P&L (1 lot, after %s charges)" % _rs(t.get("charges") or 0), _rs(t["net"], True), LGREEN if win else LRED)
     c.boxes([("Bought · %s" % t["entry_at"], _px(t["entry"]), TEXT),
