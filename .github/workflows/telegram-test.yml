@@ -64,6 +64,10 @@ on:
         description: "Send a sample BIG-PLAYER BULK SELL paper card (sample numbers)"
         type: boolean
         default: false
+      offline:
+        description: "Send a sample PHONE WAS OFFLINE notice (18 Dec 12:02-13:31)"
+        type: boolean
+        default: false
       reel:
         description: "Send the last trading day's reel (preview: all six)"
         type: boolean
@@ -113,7 +117,10 @@ jobs:
       - if: ${{ inputs.bulksell }}
         run: |
           python -c "from optionlab import pick_cards; from optionlab.telegram_alerts import send_photo; assert send_photo(pick_cards.bulk_sell({'symbol': 'INDUSINDBK', 'day': '2025-02-28', 'sold_cr': 502.3, 'close': 990.6}, test=True), 'TEST (sample numbers): big-player bulk sell, paper only, not investment advice', pick=True)"
-      - if: ${{ !inputs.results && !inputs.pickfeed && !inputs.fakebo && !inputs.swing && !inputs.swingeod && !inputs.plainbo && !inputs.bulksell }}
+      - if: ${{ inputs.offline }}
+        run: |
+          python -c "import datetime as dt; from optionlab import phone, pick_alerts; t = dt.datetime(2026, 12, 18, 12, 2); assert pick_alerts._send('TEST (sample)\n' + phone.offline_note(t, t.replace(hour=13, minute=31)))"
+      - if: ${{ !inputs.results && !inputs.pickfeed && !inputs.fakebo && !inputs.swing && !inputs.swingeod && !inputs.plainbo && !inputs.bulksell && !inputs.offline }}
         run: python -m optionlab.telegram_alerts ${{ inputs.reel_store && '--reel --no-send' || inputs.reel && '--reel --preview' || inputs.pick && '--sample-pick' || inputs.priority && '--sample-priority' || inputs.instant && '--sample-instant' || inputs.board && '--board' || inputs.targets && '--sample-targets' || (inputs.watchlist && '--watchlist' || (inputs.sample && '--sample' || '--test')) }}
       - name: Keep a stored reel in the app list
         if: ${{ inputs.reel || inputs.reel_store }}
