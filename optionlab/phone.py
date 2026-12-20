@@ -15,6 +15,7 @@ import glob
 import json
 import os
 import shutil
+import socket
 import sys
 import threading
 import time
@@ -152,6 +153,30 @@ assert lagging([{"index": "A", "status": "waiting", "index_last_at": "09:53"}, {
 STALE_MISSES, STALE_FEED_SEC, STALE_COOLDOWN, SLOW_CHECK = 2, 90, 900, 45
 
 
+def online():
+    """False when the phone cannot even look up Upstox (18 Dec 12:02-13:31: "[Errno 7] No address associated with
+    hostname" on every call = no internet / DNS on the phone, not Upstox)."""
+    try:
+        socket.getaddrinfo("api.upstox.com", 443)
+        return True
+    except OSError:
+        return False
+
+
+def offline_note(since, now):
+    """The message for when the internet comes back after a gap of 2+ minutes (None: too short to matter)."""
+    if since is None or (now - since).total_seconds() < 120:
+        return None
+    return ("⚠️ PHONE WAS OFFLINE %s–%s · no internet or DNS on the phone\n"
+            "Alerts in that window were missed or are late. Check the app for what happened.\n%s"
+            % (since.strftime("%H:%M"), now.strftime("%H:%M"), pick_alerts.FOOT))
+
+
+_t = dt.datetime(2026, 12, 18, 12, 2)
+assert offline_note(None, _t) is None and offline_note(_t, _t + dt.timedelta(minutes=1)) is None
+assert "12:02–13:31" in offline_note(_t, _t.replace(hour=13, minute=31))
+
+
 def stale_reason(misses, feed_quiet, took=0.0):
     """Why the data looks stale now (None: fine). misses = candles missed in a row; feed_quiet = s since NIFTY's last tick."""
     if took > SLOW_CHECK:
@@ -263,12 +288,26 @@ def main(argv):
         nifty_orb.LIVE_PRICE = feed.ltp          # BUY at the confirm, at the option's live price
     else:
         log("no UPSTOX_ANALYTICS_TOKEN: exit alerts come after the minute")
-    last_alive, delays, misses, alerted = None, [], 0, 0.0
+    last_alive, delays, misses, alerted, offline_since = None, [], 0, 0.0, None
     while True:
         now = dt.datetime.now(config.IST)
         if now.time() >= STOP or "--force" in argv and last_alive:
             return log("done for today")
         nxt = (now + dt.timedelta(minutes=1)).replace(second=2, microsecond=0)
+        if now.time() >= dt.time(9, 15) and not online():   # no internet: every call would fail, and so would a warning
+            if offline_since is None:
+                offline_since = now
+                log("OFFLINE: the phone cannot reach the internet; waiting")
+            time.sleep(max(0.5, (nxt - dt.datetime.now(config.IST)).total_seconds()))
+            continue
+        if offline_since is not None:
+            note, offline_since = offline_note(offline_since, now), None
+            log("back online" + (": sending the offline notice" if note else ""))
+            if note:
+                try:
+                    pick_alerts._send(note)
+                except Exception as e:     # noqa: BLE001
+                    log("offline notice: %s" % e)
         if now.time() >= dt.time(9, 15) or "--force" in argv:
             if now.time() >= dt.time(9, 16):          # wait (up to second 30) for Upstox to publish the minute that just ended
                 delays.append(candle_delay(now))
