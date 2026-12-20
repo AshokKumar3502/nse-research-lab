@@ -454,6 +454,7 @@ def evening():
         telegram_alerts.send_reel(day, [nifty_orb.run(day, log=lambda *a: None, index=ix) for ix in nifty_orb.INDEXES], log=log)
     _step("daily reel (backup)", _reel_backup)
     book = _step("paper trades", lambda: paper_update(db.connect(read_only=True), log=log))
+    _step("bulk sells (paper)", lambda: __import__("papertrade.bulk_sell", fromlist=["run"]).run(db.connect(read_only=True), log=log))
     if book:                                   # EOD: day-wise P&L of every stock-of-the-day swing pick (user's choice, 17 Dec)
         _step("swing status", lambda: __import__("swing.scan", fromlist=["status_alert"]).status_alert(book, str(_sday), log=log))
     _step("site", site_build)

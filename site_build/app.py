@@ -159,7 +159,7 @@ def collect():
             "regime": (sw or {}).get("regime"), "swing_session": (sw or {}).get("session"),
             "swing_status": (sw or {}).get("status"), "swing_today": swing_today, "intraday_today": intraday_today,
             "summary": book.get("summary", {}), "daily": book.get("daily", []), "trades": book.get("trades", []),
-            "verdicts": verdicts, "option_day": option_day, "fakebo": _fakebo(), "plain_bo": _plain_bo()}
+            "verdicts": verdicts, "option_day": option_day, "fakebo": _fakebo(), "plain_bo": _plain_bo(), "bulk_sell": _j(os.path.join(config.DATA, "picks", "bulksell.json"))}
 
 
 def _fakebo():
@@ -1489,6 +1489,12 @@ function swingView() {
   h += `<h2>All swing stocks<span class="sub">Every stock on each day's list · tap a date</span></h2>
     <div class="seg" role="group" aria-label="Pick date">${ds.map(d => `<button type="button" data-swd="${d}" aria-pressed="${d === SWSEL}">${esc(fd(d))}</button>`).join("")}</div>
     <div id="swbatch" style="margin-top:10px">${swBatch(SWSEL)}</div>`;
+  const BS = D.bulk_sell, bt = BS ? (BS.trades || []).slice().reverse() : [], bsum = (BS && BS.summary) || {};
+  h += `<h2>Big-player bulk sells · paper<span class="sub">UNPROVEN · ${esc((BS && BS.rule) || "F&O stock, net bulk sell >= Rs 5 cr; buy next open, sell 5th close")} · no alerts · not investment advice</span></h2>
+    <p class="sumline">${BS ? `Last deal list ${esc(fdl(BS.deal_day))} · ${bsum.closed || 0} closed, ${bsum.open || 0} open · closed P&L <b class="${cl(bsum.pnl)}">${sgn(bsum.pnl || 0)}</b>${bsum.avg_excess != null ? " · avg vs F&O stocks " + bsum.avg_excess + "%" : ""}` : "Starts with the next evening run."}</p>
+    <div class="list">` + (bt.length ? bt.map(t => `<div class="li"><div><b>${esc(t.symbol)}</b> <span class="pill ${t.status === "closed" ? (t.ret >= 0 ? "p-up" : "p-dn") : "p-info"}">${t.status === "closed" ? "Closed" : t.status === "open" ? "Day " + t.day_n + " of 5" : esc(t.status === "pending" ? "Buy next open" : t.status)}</span>
+      <div class="d">₹${t.sold_cr} cr sold in bulk on ${esc(fd(t.day))}${t.entry ? " · " + inr(t.entry) + " → " + inr(t.last) : ""}${t.excess != null ? " · vs F&O avg " + t.excess + "%" : ""}</div></div>
+      <span class="r ${cl(t.pnl)}">${t.pnl == null ? "–" : sgn(t.pnl)}<div class="d">${t.ret == null ? "" : t.ret + "%"}</div></span></div>`).join("") : `<div class="empty">No F&O bulk sells of ₹5 cr+ yet.</div>`) + `</div>`;
   $("#v-swing").innerHTML = h;
 }
 function swBatch(d) {
