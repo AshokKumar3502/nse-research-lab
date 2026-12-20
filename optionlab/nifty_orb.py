@@ -31,6 +31,7 @@ INDEX_KEY = "NSE_INDEX|Nifty 50"
 TARGET_R = (0.75, 1.5, 2.25)
 NEAR = 0.001          # "be ready" when the index is within 0.1% of its range edge (same as the Telegram alert)
 CANDLES = "https://api.upstox.com/v3/historical-candle/intraday/%s/minutes/1"
+LIVE_NET = (5, 1)   # timeout s, tries: 18 Dec a hung request (60 s x 4) froze the phone loop for 6 min; next minute retries
 PICKS = os.path.join(config.DATA, "picks")
 WIDTHS = os.path.join(PICKS, "range-widths.json")   # each instrument's 9:15-9:45 range width (% of price) on its trade days
 WIDTH_DAYS = 60       # PRIORITY = today's range wider than the median of the last 60 trade days (backtest 2023-26: best pick-2 rule)
@@ -130,7 +131,7 @@ def _values(key, start=None, end=None):
         rows = [(r[0], r[1], r[5], r[6]) for r in minute.fetch_upstox(key, start, end)]
     else:
         minute._throttle()
-        doc = net.get_json(CANDLES % urllib.parse.quote(key, safe=""))
+        doc = net.get_json(CANDLES % urllib.parse.quote(key, safe=""), *LIVE_NET)
         rows = []
         for c in (doc.get("data") or {}).get("candles") or []:
             ts = dt.datetime.fromisoformat(c[0]).replace(tzinfo=None)
@@ -345,7 +346,7 @@ def candles(key, day):
         except OSError:
             return []
     minute._throttle()
-    doc = net.get_json(CANDLES % urllib.parse.quote(key, safe=""))
+    doc = net.get_json(CANDLES % urllib.parse.quote(key, safe=""), *LIVE_NET)
     out = []
     for c in (doc.get("data") or {}).get("candles") or []:
         ts = dt.datetime.fromisoformat(c[0]).replace(tzinfo=None)

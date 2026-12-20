@@ -149,11 +149,13 @@ assert lagging([{"index": "A", "status": "waiting", "index_last_at": "09:53"}, {
 # STALE-FEED WATCHDOG (user's choice, 17 Dec 2026): a "FEED STALE" Telegram alert when Upstox's 1-minute candles miss
 # STALE_MISSES minutes in a row (not in by second 30), or the live feed (while connected) has had no NIFTY tick for
 # STALE_FEED_SEC seconds - then the feed reconnects. At most one alert per STALE_COOLDOWN seconds.
-STALE_MISSES, STALE_FEED_SEC, STALE_COOLDOWN = 2, 90, 900
+STALE_MISSES, STALE_FEED_SEC, STALE_COOLDOWN, SLOW_CHECK = 2, 90, 900, 45
 
 
-def stale_reason(misses, feed_quiet):
+def stale_reason(misses, feed_quiet, took=0.0):
     """Why the data looks stale now (None: fine). misses = candles missed in a row; feed_quiet = s since NIFTY's last tick."""
+    if took > SLOW_CHECK:
+        return "the last check took %d s (slow internet or Upstox)" % took
     if misses >= STALE_MISSES:
         return "Upstox 1-minute candles: the last %d minutes did not arrive by second 30" % misses
     if feed_quiet is not None and feed_quiet > STALE_FEED_SEC:
@@ -161,7 +163,7 @@ def stale_reason(misses, feed_quiet):
     return None
 
 
-assert stale_reason(1, 30) is None and stale_reason(2, None).startswith("Upstox") and "reconnecting" in stale_reason(0, 120)
+assert stale_reason(1, 30) is None and "took 60" in stale_reason(0, None, 60) and stale_reason(2, None).startswith("Upstox") and "reconnecting" in stale_reason(0, 120)
 
 
 def delay_note(delays):
@@ -276,7 +278,7 @@ def main(argv):
             if feed:
                 keys = exits.update(docs)
                 feed.watch(keys | {nifty_orb.INDEX_KEY} if keys else keys)     # connects only while a trade is open; NIFTY = heartbeat
-            why = stale_reason(misses, feed.quiet(nifty_orb.INDEX_KEY) if feed else None) if now.time() < dt.time(15, 30) else None
+            why = stale_reason(misses, feed.quiet(nifty_orb.INDEX_KEY) if feed else None, time.time() - t0) if now.time() < dt.time(15, 30) else None
             if why and time.time() - alerted >= STALE_COOLDOWN:
                 alerted = time.time()
                 log("FEED STALE: " + why)
