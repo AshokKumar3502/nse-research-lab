@@ -320,6 +320,21 @@ def swing_status(rows, day, others=None):
     return c.png("Paper trade · ₹50,000 each · Not investment advice")
 
 
+def bulk_sell(t, test=False):
+    """BIG-PLAYER BULK SELL paper card (papertrade/bulk_sell.py): violet header, its own colour; t = a signal with
+    symbol, day, sold_cr and optionally close (the deal day's close)."""
+    day = dt.date.fromisoformat(t["day"]).strftime("%d %b")
+    c = _C(VIOLET, "PAPER BUY · 5 DAYS", day, kicker="%sBIG-PLAYER BULK SELL · UNPROVEN" % ("TEST · " if test else ""))
+    c.title(t["symbol"], "₹%s cr net sold in bulk deals on %s" % (format(t["sold_cr"], ",g"), day))
+    close = t.get("close")
+    qty = int(50000 // close) if close else None
+    c.boxes([("Close %s" % day, _px(close) if close else "—", TEXT), ("Qty for ₹50,000", format(qty, ",") if qty else "—", TEXT),
+             ("Buy", "Next open", LGREEN), ("Sell", "5th close", LAMBER)], cols=2)
+    c.banner("IDEA", "Big sellers done → stock may bounce (contrarian)", (196, 181, 253), (46, 16, 101))
+    c.row("Backtest 2018-26, F&O stocks: +0.95% a trade vs F&O average", TEXT, 28)
+    c.row("Borderline: most gains came from a few distressed bounces", MUTED, 26)
+    return c.png("Paper only · ₹50,000 · Not investment advice")
+
 def plain_bo(index, s):
     """PLAIN 9:45 BREAKOUT card (optionlab/plain_bo.py): blue header, never the filtered pick's green/red; the 8 checks and how
     the score band did 2022-26."""

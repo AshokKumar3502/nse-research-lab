@@ -60,6 +60,10 @@ on:
         description: "Send a sample PLAIN 9:45 BREAKOUT card (sample numbers)"
         type: boolean
         default: false
+      bulksell:
+        description: "Send a sample BIG-PLAYER BULK SELL paper card (sample numbers)"
+        type: boolean
+        default: false
       reel:
         description: "Send the last trading day's reel (preview: all six)"
         type: boolean
@@ -106,7 +110,10 @@ jobs:
       - if: ${{ inputs.plainbo }}
         run: |
           python -c "from optionlab import plain_bo, pick_cards; from optionlab.telegram_alerts import send_photo; s = {'side': 'CE', 'at': '10:11', 'price': 4188.8, 'range_high': 4184.9, 'range_low': 4079.8, 'checks': [True, True, False, True, True, True, True, False], 'score': 6, 'strike': 4200}; assert send_photo(pick_cards.plain_bo('BSE', s), 'TEST (sample numbers)\n' + plain_bo.text('BSE', s), pick=True)"
-      - if: ${{ !inputs.results && !inputs.pickfeed && !inputs.fakebo && !inputs.swing && !inputs.swingeod && !inputs.plainbo }}
+      - if: ${{ inputs.bulksell }}
+        run: |
+          python -c "from optionlab import pick_cards; from optionlab.telegram_alerts import send_photo; assert send_photo(pick_cards.bulk_sell({'symbol': 'INDUSINDBK', 'day': '2025-02-28', 'sold_cr': 502.3, 'close': 990.6}, test=True), 'TEST (sample numbers): big-player bulk sell, paper only, not investment advice', pick=True)"
+      - if: ${{ !inputs.results && !inputs.pickfeed && !inputs.fakebo && !inputs.swing && !inputs.swingeod && !inputs.plainbo && !inputs.bulksell }}
         run: python -m optionlab.telegram_alerts ${{ inputs.reel_store && '--reel --no-send' || inputs.reel && '--reel --preview' || inputs.pick && '--sample-pick' || inputs.priority && '--sample-priority' || inputs.instant && '--sample-instant' || inputs.board && '--board' || inputs.targets && '--sample-targets' || (inputs.watchlist && '--watchlist' || (inputs.sample && '--sample' || '--test')) }}
       - name: Keep a stored reel in the app list
         if: ${{ inputs.reel || inputs.reel_store }}
