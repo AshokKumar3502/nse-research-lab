@@ -287,24 +287,24 @@ if __name__ == "__main__":     # python -m optionlab.pick_alerts --sample : the 
         _send("SAMPLE (made-up numbers): the PICK OF THE DAY cards, in the order they arrive. Only BUY and CLOSED ring.", True)
         rows = [("BSE Ltd", 4030), ("Laurus Labs", 2715), ("PNB", 100.85), ("Adani Ent", 2470), ("Godrej Prop", 1840), ("ABB", 7410),
                 ("REC Ltd", 291.5), ("Dixon", 12650)]
-        d = {"day": "2026-12-14", "index": "PNB", "symbol": "PNB 101 CE", "side": "CE", "strike": 101, "expiry": "2026-12-29", "lot": 8000,
-             "entry": 3.2, "entry_at": "2026-12-14 10:04", "sl_option": 2.55, "status": "open", "targets": [3.52, 3.84, 4.16],
-             "last": 3.31, "last_at": "2026-12-14 10:10", "gross": 880.0, "levels": "1x · 1.5x"}
+        d = {"day": "2026-12-14", "index": "PNB", "symbol": "PNB 99 CE", "side": "CE", "strike": 99, "expiry": "2026-12-29", "lot": 8000, "strike_label": "ITM-2",
+             "entry": 4.4, "entry_at": "2026-12-14 10:04", "sl_option": 3.75, "status": "open", "targets": [4.72, 5.04, 5.36],
+             "last": 4.51, "last_at": "2026-12-14 10:10", "gross": 880.0, "levels": "1x · 1.5x"}
         steps = [(lambda: pc.ready(rows, "09:16"), "SAMPLE · READY · 09:16 · 8 stocks watched", True),
                  (lambda: pc.waiting("10:30"), "SAMPLE · NO PICK YET · 10:30", True),
-                 (lambda: pc.buy(d), "SAMPLE · 🎯 [1x · 1.5x] BUY PNB 101 CE at ₹3.2 · 10:04", False),
-                 (lambda: pc.holding(d), "SAMPLE · ✅ 5-MIN CHECK PASSED · PNB 101 CE stays open", True),
-                 (lambda: pc.update(dict(d, last=3.62, last_at="2026-12-14 10:40")), "SAMPLE · OPEN TRADE · PNB 101 CE · +₹3,360", True),
-                 (lambda: pc.result(dict(d, status="closed", exit=4.16, exit_at="2026-12-14 11:38", net=7560, charges=120, reason="Target hit")),
-                  "SAMPLE · 🏁 PROFIT PNB 101 CE · net +₹7,560", False),
-                 (lambda: pc.check_failed(dict(d, status="closed", exit=3.05, exit_at="2026-12-14 10:10", net=-1310, charges=110)),
-                  "SAMPLE (another day) · ❌ 5-MIN CHECK FAILED · PNB 101 CE closed · net −₹1,310", True),
+                 (lambda: pc.buy(d), "SAMPLE · 🎯 [1x · 1.5x] BUY PNB 99 CE at ₹4.4 · 10:04", False),
+                 (lambda: pc.holding(d), "SAMPLE · ✅ 5-MIN CHECK PASSED · PNB 99 CE stays open", True),
+                 (lambda: pc.update(dict(d, last=4.82, last_at="2026-12-14 10:40")), "SAMPLE · OPEN TRADE · PNB 99 CE · +₹3,360", True),
+                 (lambda: pc.result(dict(d, status="closed", exit=5.36, exit_at="2026-12-14 11:38", net=7560, charges=120, reason="Target hit")),
+                  "SAMPLE · 🏁 PROFIT PNB 99 CE · net +₹7,560", False),
+                 (lambda: pc.check_failed(dict(d, status="closed", exit=4.25, exit_at="2026-12-14 10:10", net=-1310, charges=110)),
+                  "SAMPLE (another day) · ❌ 5-MIN CHECK FAILED · PNB 99 CE closed · net −₹1,310", True),
                  (lambda: pc.no_trade("13:00"), "SAMPLE · NO TRADE TODAY (a day with no pick)", True),
-                 (lambda: pc.summary("Mon 14 Dec", [("1x", ("PNB 101 CE", 7560, "Target hit"), (8, 3, 4200)), ("1.5x", ("PNB 101 CE", 7560, "Target hit"), (5, 2, 6100)),
+                 (lambda: pc.summary("Mon 14 Dec", [("1x", ("PNB 99 CE", 7560, "Target hit"), (8, 3, 4200)), ("1.5x", ("PNB 99 CE", 7560, "Target hit"), (5, 2, 6100)),
                                                      ("2x", None, (3, 2, 9800))]), "SAMPLE · DAY SUMMARY · Mon 14 Dec", True)]
         if "--buy" in sys.argv:              # just the BUY card, with and without the NIFTY-against warning
-            steps = [(lambda: pc.buy(dict(d, nifty_move=-0.27)), "SAMPLE · 🎯 BUY PNB 101 CE at ₹3.2 · 10:04 · ⚠️ NIFTY against (-0.27%)", False),
-                     (lambda: pc.buy(dict(d, nifty_move=0.21)), "SAMPLE · 🎯 BUY PNB 101 CE at ₹3.2 · 10:04 (NIFTY ok)", True)]
+            steps = [(lambda: pc.buy(dict(d, nifty_move=-0.27)), "SAMPLE · 🎯 BUY PNB 99 CE at ₹4.4 · 10:04 · ⚠️ NIFTY against (-0.27%)", False),
+                     (lambda: pc.buy(dict(d, nifty_move=0.21)), "SAMPLE · 🎯 BUY PNB 99 CE at ₹4.4 · 10:04 (NIFTY ok)", True)]
         ok = all([tg.send_photo(make(), cap, pick=True, silent=silent) for make, cap, silent in steps])
         print("sent" if ok else "NOT sent")
         sys.exit(0 if ok else 1)
