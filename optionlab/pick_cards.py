@@ -324,14 +324,16 @@ def bulk_sell(t, test=False):
     """BIG-PLAYER BULK SELL paper card (papertrade/bulk_sell.py): violet header, its own colour; t = a signal with
     symbol, day, sold_cr and optionally close (the deal day's close)."""
     day = dt.date.fromisoformat(t["day"]).strftime("%d %b")
-    c = _C(VIOLET, "PAPER BUY · 5 DAYS", day, kicker="%sBIG-PLAYER BULK SELL · UNPROVEN" % ("TEST · " if test else ""))
+    c = _C(VIOLET, "PAPER BUY · 5 DAYS", day, h=1000, kicker="%sBIG-PLAYER BULK SELL · UNPROVEN" % ("TEST · " if test else ""))
     c.title(t["symbol"], "₹%s cr net sold in bulk deals on %s" % (format(t["sold_cr"], ",g"), day))
     close = t.get("close")
     qty = int(50000 // close) if close else None
     c.boxes([("Close %s" % day, _px(close) if close else "—", TEXT), ("Qty for ₹50,000", format(qty, ",") if qty else "—", TEXT),
-             ("Buy", "Next open", LGREEN), ("Sell", "5th close", LAMBER)], cols=2)
+             ("Buy", "Next open", LGREEN), ("Sell", "5th close", LAMBER),
+             ("Stop-loss · 10% below buy", "≈ " + _px(round(close * 0.9)) if close else "−10%", LRED),
+             ("Max loss ≈", _rs(-5000, True), LRED)], cols=2)
     c.banner("IDEA", "Big sellers done → stock may bounce (contrarian)", (196, 181, 253), (46, 16, 101))
-    c.row("Backtest 2018-26, F&O stocks: +0.95% a trade vs F&O average", TEXT, 28)
+    c.row("Backtest 2018-26 with the stop: +1.12% a trade vs F&O average", TEXT, 28)
     c.row("Borderline: most gains came from a few distressed bounces", MUTED, 26)
     return c.png("Paper only · ₹50,000 · Not investment advice")
 

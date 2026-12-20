@@ -3,6 +3,8 @@ Backtest 2018-26 on F&O stocks: 5-day +0.95% a trade vs the F&O average, t 2.2, 
 A violet Telegram card goes out for each new signal (user's choice, 20 Dec 2026).
 Rule: an F&O stock whose net bulk-deal selling that day (clients who bought AND sold it that day dropped) is >= Rs 5 cr;
 buy the next session's open, sell at the close of the 5th session, Rs 50,000, 0.25% round trip.
+Stop-loss 10% below the buy (user's choice, 20 Dec 2026): a day's low touching it sells at the stop; an open below it sells
+at that open. Backtest 2018-26: +1.12% a trade vs F&O average (t 1.8, no stop +1.34%), worst trade -10.2% (no stop -25.4%).
 Benchmark: the average F&O stock (members on the deal day) over the same open -> close window.
 Each evening: read NSE's bulk.csv (latest day), add new signals to data/picks/bulksell.json, settle every signal from eq_daily."""
 import csv, datetime, io, json, os
@@ -10,7 +12,7 @@ import csv, datetime, io, json, os
 from warehouse import config, net
 
 PATH = os.path.join(config.DATA, "picks", "bulksell.json")
-HOLD, MIN_CR, COST, STAKE, CR = 5, 5.0, 0.0025, 50000, 1e7
+HOLD, MIN_CR, COST, STAKE, CR, STOP = 5, 5.0, 0.0025, 50000, 1e7, 0.10
 
 
 def parse(text):
@@ -40,28 +42,42 @@ def signals(rows, fo):
             if s in fo and v <= -MIN_CR * CR]
 
 
+def stop_exit(bars, entry):
+    """bars = [(open, low, close)] from the entry day. (day number, exit price) if the stop hit, else None.
+    Daily bars can't order the entry day's low after the open: assume it came after (the backtest did the same)."""
+    lvl = entry * (1 - STOP)
+    for k, (o, lo, _) in enumerate(bars):
+        if k and o <= lvl:
+            return k + 1, o
+        if lo <= lvl:
+            return k + 1, lvl
+    return None
+
+
 def settle(con, sig):
     """Fill entry / exit / result from eq_daily; open trades are marked at the last close."""
     sess = [r[0] for r in con.execute("SELECT DISTINCT date FROM eq_daily WHERE date > ? ORDER BY date LIMIT ?",
                                       [sig["day"], HOLD]).fetchall()]
     if not sess:
         return dict(sig, status="pending")
-    px = dict(((r[0], r[1]), (r[2], r[3])) for r in con.execute(
-        "SELECT date, symbol, adj_open, adj_close FROM eq_daily WHERE series = 'EQ' AND symbol = ? AND date IN (?, ?)",
-        [sig["symbol"], sess[0], sess[-1]]).fetchall())
-    o, c = px.get((sess[0], sig["symbol"]), (None, None))[0], px.get((sess[-1], sig["symbol"]), (None, None))[1]
-    if not o or c is None:
+    bars = con.execute("SELECT date, adj_open, adj_low, adj_close FROM eq_daily WHERE series = 'EQ' AND symbol = ? AND date >= ? "
+                       "AND date <= ? ORDER BY date", [sig["symbol"], sess[0], sess[-1]]).fetchall()
+    if not bars or bars[0][0] != sess[0] or not bars[0][1]:
         return dict(sig, status="no price")
+    o = bars[0][1]
+    hit = stop_exit([b[1:] for b in bars], o)
+    done = hit is not None or len(sess) == HOLD
+    n, c = hit if hit else (len(bars), bars[-1][3])
+    end = str(bars[n - 1][0])
     bench = con.execute("""
         SELECT avg(b.adj_close / a.adj_open - 1) FROM eq_daily a JOIN eq_daily b ON b.sym_id = a.sym_id AND b.date = ?
         WHERE a.date = ? AND a.series = 'EQ' AND b.series = 'EQ' AND a.adj_open > 0 AND a.symbol IN
           (SELECT symbol FROM fo_universe WHERE date = (SELECT max(date) FROM fo_universe WHERE date <= ?))""",
-                        [sess[-1], sess[0], sig["day"]]).fetchone()[0]
-    done = len(sess) == HOLD
+                        [end, sess[0], sig["day"]]).fetchone()[0]
     ret = c / o - 1 - (COST if done else COST / 2)       # open trades: buy-side half of the charges only
-    return dict(sig, status="closed" if done else "open", entry_date=str(sess[0]), entry=round(o, 2), day_n=len(sess),
-                last_date=str(sess[-1]), last=round(c, 2), ret=round(ret * 100, 2),
-                excess=None if bench is None else round((ret - bench) * 100, 2), pnl=round(ret * STAKE))
+    return dict(sig, status="closed" if done else "open", exit_reason="stop-loss" if hit else ("5th close" if done else None),
+                entry_date=str(sess[0]), entry=round(o, 2), stop=round(o * (1 - STOP), 2), day_n=n, last_date=end, last=round(c, 2),
+                ret=round(ret * 100, 2), excess=None if bench is None else round((ret - bench) * 100, 2), pnl=round(ret * STAKE))
 
 
 def summary(trades):
@@ -79,7 +95,7 @@ def alert(con, sig, log=print):
     r = con.execute("SELECT adj_close FROM eq_daily WHERE series = 'EQ' AND symbol = ? AND date = ?", [sig["symbol"], sig["day"]]).fetchone()
     t = dict(sig, close=r[0] if r else None)
     text = ("BIG-PLAYER BULK SELL (paper, unproven): %s, Rs %g cr net sold in bulk deals on %s. Paper buy at the next open, "
-            "sell at the 5th close. Not investment advice." % (t["symbol"], t["sold_cr"], t["day"]))
+            "stop-loss 10%% below the buy, else sell at the 5th close. Not investment advice." % (t["symbol"], t["sold_cr"], t["day"]))
     try:
         ok = send_photo(pick_cards.bulk_sell(t), text, pick=True)
     except Exception as e:     # noqa: BLE001 - no Pillow / bad card: plain text instead
@@ -113,7 +129,7 @@ def run(con, log=print, text=None, send=True):
             sg["sent"] = bool(alert(con, sg, log))
     trades = [settle(con, s) for s in doc["signals"]]
     doc.update(trades=trades, summary=summary(trades), deal_day=days[-1] if days else doc.get("deal_day"),
-               rule="F&O stock, net bulk sell >= Rs %g cr; buy next open, sell %dth close; Rs 50k; 0.25%% charges" % (MIN_CR, HOLD))
+               rule="F&O stock, net bulk sell >= Rs %g cr; buy next open, stop -%d%%, else sell %dth close; Rs 50k; 0.25%% charges" % (MIN_CR, STOP * 100, HOLD))
     os.makedirs(os.path.dirname(PATH), exist_ok=True)
     with open(PATH, "w", encoding="utf-8") as fh:
         json.dump(doc, fh, indent=1, default=str)
@@ -128,6 +144,9 @@ def _selftest():
          "18-DEC-2026,BBB,B,FLIP,SELL,1000000,600.00,-\n18-DEC-2026,BBB,B,FLIP,BUY,1000000,600.00,-\n"   # flipper dropped
          "18-DEC-2026,CCC,C,Z,SELL,1000000,600.00,-\n")               # not F&O
     s = signals(parse(t), {"AAA", "BBB"})
+    assert stop_exit([(100, 95, 97), (96, 89, 92)], 100) == (2, 90.0)       # low touches the stop
+    assert stop_exit([(100, 95, 97), (85, 80, 82)], 100) == (2, 85)         # gap below: the open
+    assert stop_exit([(100, 95, 97), (98, 92, 99)], 100) is None
     assert s == [{"day": "2026-12-18", "symbol": "AAA", "sold_cr": 54.0}], s
 
 
