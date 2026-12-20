@@ -1,5 +1,6 @@
 """Paper tracker for the BULK-SELL contrarian lead (user's choice, 20 Dec 2026). UNPROVEN, paper only, no alerts.
 Backtest 2018-26 on F&O stocks: 5-day +0.95% a trade vs the F&O average, t 2.2, but driven by distressed-stock bounces.
+A violet Telegram card goes out for each new signal (user's choice, 20 Dec 2026).
 Rule: an F&O stock whose net bulk-deal selling that day (clients who bought AND sold it that day dropped) is >= Rs 5 cr;
 buy the next session's open, sell at the close of the 5th session, Rs 50,000, 0.25% round trip.
 Benchmark: the average F&O stock (members on the deal day) over the same open -> close window.
@@ -71,7 +72,23 @@ def summary(trades):
             "avg_excess": round(sum(ex) / len(ex), 2) if ex else None}
 
 
-def run(con, log=print, text=None):
+def alert(con, sig, log=print):
+    """Violet card for one new signal (text fallback). True if sent."""
+    from optionlab import pick_cards
+    from optionlab.telegram_alerts import send, send_photo
+    r = con.execute("SELECT adj_close FROM eq_daily WHERE series = 'EQ' AND symbol = ? AND date = ?", [sig["symbol"], sig["day"]]).fetchone()
+    t = dict(sig, close=r[0] if r else None)
+    text = ("BIG-PLAYER BULK SELL (paper, unproven): %s, Rs %g cr net sold in bulk deals on %s. Paper buy at the next open, "
+            "sell at the 5th close. Not investment advice." % (t["symbol"], t["sold_cr"], t["day"]))
+    try:
+        ok = send_photo(pick_cards.bulk_sell(t), text, pick=True)
+    except Exception as e:     # noqa: BLE001 - no Pillow / bad card: plain text instead
+        log("bulk sells: card failed (%s), sending text" % str(e)[:60])
+        ok = False
+    return ok or send(text, pick=True)
+
+
+def run(con, log=print, text=None, send=True):
     try:
         with open(PATH, encoding="utf-8") as fh:
             doc = json.load(fh)
@@ -90,6 +107,10 @@ def run(con, log=print, text=None):
     have = {(s["day"], s["symbol"]) for s in doc["signals"]}
     new = [s for s in signals(rows, fo) if (s["day"], s["symbol"]) not in have]
     doc["signals"] += new
+    fresh = (datetime.date.today() - datetime.timedelta(days=4)).isoformat()      # never card an old list
+    for sg in doc["signals"]:
+        if send and not sg.get("sent") and sg["day"] >= fresh:
+            sg["sent"] = bool(alert(con, sg, log))
     trades = [settle(con, s) for s in doc["signals"]]
     doc.update(trades=trades, summary=summary(trades), deal_day=days[-1] if days else doc.get("deal_day"),
                rule="F&O stock, net bulk sell >= Rs %g cr; buy next open, sell %dth close; Rs 50k; 0.25%% charges" % (MIN_CR, HOLD))
