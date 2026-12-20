@@ -4,8 +4,8 @@ UNPROVEN (2026-11-23): the 2022-2026 modelled backtest (t 3.74) was matched by b
 9:45, and real Upstox option prices show the Black-Scholes model flatters buyers by Rs 160-330 a trade. This
 paper trade on real prices is the test. The rule:
   range   NIFTY's high and low from 9:15 to 9:45
-  entry   from 9:45 to 13:00, the first 1-minute close above the high -> buy the ATM CALL, below the low ->
-          buy the ATM PUT, at the next minute's open; nearest expiry; one trade a day, one lot
+  entry   from 9:45 to 13:00, the first 1-minute close above the high -> buy the CALL, below the low ->
+          buy the PUT (ATM; from 22 Dec 2026 2 strikes ITM: ITM_FROM), at the next minute's open; nearest expiry; one trade a day, one lot
   SL      NIFTY back to the other side of the 9:15-9:45 range (the low for a call, the high for a put)
   exit    15:15 if the SL has not been hit; no target
 P&L is per lot after Zerodha charges, on the option's real traded prices. Nothing here places an order.
@@ -26,6 +26,26 @@ RANGE_END, LAST_ENTRY, EXIT = dt.time(9, 45), dt.time(13, 0), dt.time(15, 15)
 # from this day the stop-loss is the bought option's own 9:15-9:45 low (real 1-minute prices) instead of NIFTY
 # crossing back through its range (6-month replay: +Rs 66,114 vs +Rs 62,653, slightly smaller losses)
 OPTION_SL_FROM = dt.date(2026, 11, 26)
+# User's choice 21 Dec 2026: every option alert takes the strike 2 steps IN the money (CE lower, PE higher). Unproven:
+# all backtests were ATM, and the 21 Dec ITM/OTM test found no strike better than ATM beyond a coin-flip control.
+ITM_STEPS, ITM_FROM = 2, dt.date(2026, 12, 22)
+
+
+def itm_n(day):
+    return ITM_STEPS if day >= ITM_FROM else 0
+
+
+def itm(atm, step, side, day):
+    """The alert's strike from the ATM grid strike: ITM_STEPS strikes in the money from ITM_FROM, plain ATM before."""
+    return atm - itm_n(day) * step if side == "CE" else atm + itm_n(day) * step
+
+
+def strike_label(day):
+    return "ITM-%d" % itm_n(day) if itm_n(day) else "ATM"
+
+
+assert itm(25000, 50, "CE", ITM_FROM) == 24900 and itm(25000, 50, "PE", ITM_FROM) == 25100
+assert itm(25000, 50, "CE", dt.date(2026, 12, 21)) == 25000 and strike_label(ITM_FROM) == "ITM-2"
 INDEX_KEY = "NSE_INDEX|Nifty 50"
 # T1/T2/T3 = entry + these multiples of the risk (entry - stop); 25% closer than 1/2/3 from 26 Nov 2026
 TARGET_R = (0.75, 1.5, 2.25)
@@ -445,7 +465,7 @@ def run(day=None, log=print, index="NIFTY"):
         for side, gap, edge in (("CE", hi - b[4], hi), ("PE", b[4] - lo, lo)):
             if 0 <= gap <= b[4] * NEAR and side not in {x["side"] for x in near}:
                 near.append({"side": side, "at": (b[0] + dt.timedelta(minutes=1)).strftime("%H:%M"), "price": round(b[4], 2),
-                             "edge": round(edge, 2), "strike": round(edge / ix["step"]) * ix["step"]})
+                             "edge": round(edge, 2), "strike": itm(round(edge / ix["step"]) * ix["step"], ix["step"], side, day)})
         if b[4] > hi or b[4] < lo:
             sig = (i + 1, "CE" if b[4] > hi else "PE", b[0])
             break
@@ -501,8 +521,8 @@ def run(day=None, log=print, index="NIFTY"):
                        note=(dead or "Not confirmed by 13:00") if done else "Breakout: waiting for the 3-minute confirmation")
             return _save(doc, p)
         j = e + 1
-        doc["rule"] = ("%s 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; "
-                       "SL = the option's own 9:15-9:45 low; T3 or 15:15" % index)
+        doc["rule"] = ("%s 9:15-9:45 range breakout, then a cross of the next 3-minute candle; %s option; 5-minute check; "
+                       "SL = the option's own 9:15-9:45 low; T3 or 15:15" % (index, strike_label(day)))
     entry_bar = idx[j] if j < len(idx) else opening
     if day >= NIFTY_SKIP_FROM and not old.get("entry_at"):     # a trade already open is never skipped afterwards
         m = nifty_move(day, entry_bar[0], side)
@@ -510,13 +530,15 @@ def run(day=None, log=print, index="NIFTY"):
             doc.update(status="no trade", nifty_move=m, skipped="nifty",
                        note="Skipped: NIFTY %+.2f%% against the %s since 9:15 (filter: more than %.1f%% against)" % (m, side, -NIFTY_WARN))
             return _save(doc, p)
-    strike = round(entry_bar[1] / ix["step"]) * ix["step"]
+    strike = itm(round(entry_bar[1] / ix["step"]) * ix["step"], ix["step"], side, day)
     cs = [c for c in contracts(day, index) if c["type"] == side and c["strike"] == strike and c["expiry"] >= str(day)]
-    if not cs:                               # stock strikes are not always on the grid: the nearest listed strike
+    if not cs:                               # stock strikes are not always on the grid: the nearest listed, then N listed ITM
         live_ = [c for c in contracts(day, index) if c["type"] == side and c["expiry"] >= str(day)]
         if live_:
             e0 = min(c["expiry"] for c in live_)
-            strike = min({c["strike"] for c in live_ if c["expiry"] == e0}, key=lambda k: abs(k - entry_bar[1]))
+            ks = sorted({c["strike"] for c in live_ if c["expiry"] == e0})
+            a = min(range(len(ks)), key=lambda i: abs(ks[i] - entry_bar[1]))
+            strike = ks[max(0, min(len(ks) - 1, a - itm_n(day) if side == "CE" else a + itm_n(day)))]
             cs = [c for c in live_ if c["expiry"] == e0 and c["strike"] == strike]
     if not cs:
         doc.update(status="error", note="No %s %d contract in the instrument list" % (side, strike))

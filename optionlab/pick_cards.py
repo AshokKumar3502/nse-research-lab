@@ -347,7 +347,7 @@ def plain_bo(index, s):
                                                        _px(s["price"]), _px(s["range_low"]), _px(s["range_high"])))
     lab, b = band(s["score"])
     col = LGREEN if s["score"] >= 5 else LAMBER if s["score"] >= 3 else LRED
-    c.big("Confluence score · ATM %s %s" % (format(s["strike"], ","), s["side"]), "%d / 8" % s["score"], col)
+    c.big("Confluence score · %s %s %s" % (s.get("strike_label", "ATM"), format(s["strike"], ","), s["side"]), "%d / 8" % s["score"], col)
     for name, ok in zip(CHECKS, s["checks"]):
         y = c.y
         c.d.rounded_rectangle([40, y, 148, y + 44], 12, fill=(20, 83, 45) if ok else (69, 20, 20))

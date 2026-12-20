@@ -777,7 +777,7 @@ async function loadCrude() {
 document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => show(b.dataset.v));
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 // ---------- side menu: every recommendation type (jumps to its Dashboard section) and every page
-const MREC = [["pickday", "Pick of the day", "8 stocks · ATM option, 1 lot"], ["fakebo", "Fake breakout", "NIFTY & SENSEX options"],
+const MREC = [["pickday", "Pick of the day", "8 stocks · ITM-2 option (ATM before 22 Dec), 1 lot"], ["fakebo", "Fake breakout", "NIFTY & SENSEX options"],
   ["board", "Live board", "NIFTY, SENSEX, BANKNIFTY, 8 stocks"], ["recent", "Recent option trades", ""]];
 $("#mbody").innerHTML = `<div class="mgrp"><h3>Recommendations</h3>${MREC.map(([k, l, s]) => `<button type="button" data-mgo="${k}"><span>${l}</span><small>${s}</small></button>`).join("")}</div>
   <div class="mgrp"><h3>Pages</h3>${views.map(([k, l]) => `<button type="button" data-mpage="${k}"><span>${l}</span></button>`).join("")}</div>`;

@@ -108,8 +108,8 @@ def text(index, s):
     lab, b = band(s["score"])
     lines = ["📘 PLAIN 9:45 BREAKOUT · %s · %s %s at %s (%s)" % (index, "▲ UP" if s["side"] == "CE" else "▼ DOWN", s["side"],
                                                               format(s["price"], ",.2f"), s["at"]),
-             "Range %s – %s · ATM %s %s · confluence %d/8" % (format(s["range_low"], ",.2f"), format(s["range_high"], ",.2f"),
-                                                            s["strike"], s["side"], s["score"])]
+             "Range %s – %s · %s %s %s · confluence %d/8" % (format(s["range_low"], ",.2f"), format(s["range_high"], ",.2f"),
+                                                            s.get("strike_label", "ATM"), s["strike"], s["side"], s["score"])]
     lines += ["%s %s" % ("✅" if ok else "❌", n) for n, ok in zip(CHECKS, s["checks"])]
     lines.append("Score %s, %s-%s: %s trades, %s%% won, avg %+.2f%% to 15:15 after costs (underlying)." % (
         lab, BANDS["from"][:4], BANDS["to"][:4], format(b["trades"], ","), b["win_pct"], b["avg_pct"]))
@@ -153,7 +153,8 @@ def check(docs=None, day=None, alert=True, log=print, now=None):
             s = score(bars, nbars, history(ix["key"], day), history(no.INDEX_KEY, day))
             if s is None:
                 continue
-            s["strike"] = round(s["price"] / ix["step"]) * ix["step"]
+            s["strike"] = no.itm(round(s["price"] / ix["step"]) * ix["step"], ix["step"], s["side"], day)
+            s["strike_label"] = no.strike_label(day)
             s["found_at"] = now.strftime("%H:%M")
             doc[index], changed = s, True
             if alert:

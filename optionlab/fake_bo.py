@@ -198,7 +198,7 @@ def run(day=None, index="NIFTY", log=print):
         en_t, en_ix = (c5[s["entry_i"]][0], c5[s["entry_i"]][1]) if nxt is None else (nxt[0], nxt[1])   # nxt: the 5-min candle just opened
         if (en_ix - s["stop"]) * (1 if s["side"] == "CE" else -1) <= 0:
             continue                                         # opened past the stop: no trade (as in the backtest)
-        strike = round(en_ix / ix["step"]) * ix["step"]
+        strike = no.itm(round(en_ix / ix["step"]) * ix["step"], ix["step"], s["side"], day)
         cs = [x for x in no.contracts(day, index) if x["type"] == s["side"] and x["strike"] == strike and x["expiry"] >= str(day)]
         if not cs:
             doc["trades"].append(dict(side=s["side"], level=s["level"], status="error", note="No %s %d contract" % (s["side"], strike)))
