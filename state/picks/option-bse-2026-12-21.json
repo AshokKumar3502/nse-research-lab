@@ -1,8 +1,8 @@
 {
  "day": "2026-12-21",
  "index": "BSE",
- "status": "waiting",
- "updated": "10:00",
+ "status": "no trade",
+ "updated": "10:06",
  "rule": "BSE 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 1.6057,
  "wide_ratio": 0.985,
@@ -10,8 +10,8 @@
  "range_high": 4386.9,
  "range_low": 4317.2,
  "step": 50,
- "index_last": 4310.0,
- "index_last_at": "09:59",
+ "index_last": 4305.7,
+ "index_last_at": "10:05",
  "near": [
   {
    "side": "PE",
@@ -26,5 +26,9 @@
  },
  "warn": [],
  "slots_used": 1,
- "note": "Watching for a breakout until 13:00"
+ "signal_at": "2026-12-21 09:58",
+ "side": "PE",
+ "confirm_high": 4315.0,
+ "confirm_low": 4306.0,
+ "note": "Broke the other end of the 3-minute candle first"
 }
