@@ -2,7 +2,7 @@
  "day": "2026-12-21",
  "index": "BANKNIFTY",
  "status": "open",
- "updated": "11:18",
+ "updated": "11:20",
  "rule": "BANKNIFTY 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 1.1674,
  "wide_ratio": 1.827,
@@ -10,8 +10,8 @@
  "range_high": 63918.45,
  "range_low": 63180.2,
  "step": 100,
- "index_last": 63123.85,
- "index_last_at": "11:18",
+ "index_last": 63141.8,
+ "index_last_at": "11:19",
  "near": [
   {
    "side": "PE",
@@ -40,18 +40,18 @@
  "vol_ratio": 0.97,
  "vol_ok": false,
  "take": false,
- "last": 545.0,
- "last_at": "2026-12-21 11:18",
+ "last": 502.95,
+ "last_at": "2026-12-21 11:20",
  "targets": [
   568.04,
   619.68,
   671.32
  ],
  "target_hits": [],
- "opt_high": 547.55,
- "opt_high_at": "11:17",
- "mfe_pct": 6.03,
- "mae_pct": -0.1,
+ "opt_high": 549.85,
+ "opt_high_at": "11:18",
+ "mfe_pct": 6.48,
+ "mae_pct": -3.18,
  "path": [
   [
    "11:16",
@@ -60,9 +60,17 @@
   [
    "11:17",
    545.0
+  ],
+  [
+   "11:18",
+   522.4
+  ],
+  [
+   "11:19",
+   502.95
   ]
  ],
- "gross": 858.0,
+ "gross": -403.5,
  "charges": 0.0,
- "net": 858.0
+ "net": -403.5
 }
