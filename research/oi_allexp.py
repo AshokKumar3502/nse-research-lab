@@ -26,6 +26,18 @@ FROM f WINDOW s AS (PARTITION BY symbol ORDER BY date)
 """
 
 
+def with_allexp(df, con):
+    """The lab dataset with oi_chg_5d_all / fut_buildup_5d_all added (same rows)."""
+    a = con.execute(SQL).df()
+    a["date"] = pd.to_datetime(a.date)
+    m = con.execute("SELECT DISTINCT date, symbol, fo_symbol FROM fo_universe").df()
+    m["date"] = pd.to_datetime(m.date)
+    a = a.merge(m.rename(columns={"symbol": "sym_id", "fo_symbol": "symbol"}), on=["date", "symbol"], how="inner")
+    x = df.merge(a[["date", "sym_id", "oi_chg_5d_all", "fut_buildup_5d_all"]], on=["date", "sym_id"], how="left")
+    assert len(x) == len(df), "merge changed row count"
+    return x
+
+
 def main():
     df = backtest.load()
     con = db.connect(read_only=True)
