@@ -1,8 +1,8 @@
 {
  "day": "2026-12-21",
  "index": "SENSEX",
- "status": "open",
- "updated": "10:30",
+ "status": "closed",
+ "updated": "10:31",
  "rule": "SENSEX 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 0.7207,
  "wide_ratio": 1.311,
@@ -10,8 +10,8 @@
  "range_high": 83802.17,
  "range_low": 83201.73,
  "step": 100,
- "index_last": 83222.78,
- "index_last_at": "10:29",
+ "index_last": 83257.89,
+ "index_last_at": "10:30",
  "near": [
   {
    "side": "PE",
@@ -42,8 +42,11 @@
  "vol_ratio": 0.57,
  "vol_ok": false,
  "take": false,
- "last": 384.0,
+ "exit": 378.55,
+ "exit_at": "2026-12-21 10:29",
+ "last": 378.55,
  "last_at": "2026-12-21 10:29",
+ "why": "5-min exit: option below entry",
  "targets": [
   475.2,
   518.4,
@@ -53,7 +56,7 @@
  "opt_high": 436.0,
  "opt_high_at": "10:24",
  "mfe_pct": 0.93,
- "mae_pct": -12.4,
+ "mae_pct": -15.86,
  "path": [
   [
    "10:24",
@@ -73,10 +76,14 @@
   ],
   [
    "10:28",
-   384.0
+   385.05
+  ],
+  [
+   "10:29",
+   378.55
   ]
  ],
- "gross": -960.0,
- "charges": 0.0,
- "net": -960.0
+ "gross": -1069.0,
+ "charges": 61.73,
+ "net": -1130.73
 }
