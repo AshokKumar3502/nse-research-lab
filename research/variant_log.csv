@@ -25,3 +25,4 @@ date_logged,phase,family,variants_tried,count_basis,price_type,period,best_resul
 2026-12-21,prior,ITM-2 stop cap,5,memory note,MODEL,2022-2026,+6/trade t 0.46,no change,itm2-stop-cap
 2026-12-21,1,Pick diagnosis T2 splits (picks + all entries),94,exact (47 buckets x 2 populations),MODEL,2022-2026,gap-with +1416 t 2.57; rvol 2x+ +1242 t 2.99,diagnostic only - not a tradable variant yet,research/loser_diagnosis.md
 2026-12-21,1,Pick diagnosis T3 ablations,8,exact,MODEL,2022-2026,no 5-min check +758/trade; no T3 +716/trade,suspect model artefact - needs real candles,research/loser_diagnosis.md
+2026-12-21,2,Candidate C: exit rules on REAL option candles (no_early / no_t3 / hold) x 3 populations,9,exact (3 variants x all/near/picks),REAL (MODEL on same trades for comparison),2026-11-16..2026-12-18,no 5-min check +102/trade t 0.2 real (model +1004),no improvement - keep live exits; Phase 1 cause #1 was model artefact,research/realcandles_exits.md
