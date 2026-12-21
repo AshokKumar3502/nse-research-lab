@@ -18,6 +18,41 @@ def _has(con, name):
     return con.execute("SELECT count(*) FROM information_schema.tables WHERE table_name = ?", [name]).fetchone()[0] > 0
 
 
+def _holidays():
+    """NSE trading holidays (CM) from the skill pack's cached NSE holiday list; empty if it is missing."""
+    try:
+        with open(os.path.join(config.SOURCE, "holidays.json"), encoding="utf-8") as fh:
+            return set(json.load(fh).get("holidays", {}))
+    except (OSError, ValueError):
+        return set()
+
+
+def _clock_lag(last, today, hour, holidays):
+    """(status, detail): weekday non-holiday sessions after `last` up to the last finished session (today counts
+    from 18:00 IST, when NSE's end-of-day files are out). shortcut: unknown holidays count as sessions -> may over-warn."""
+    if last is None:
+        return "fail", "calendar is empty"
+    end = today if hour >= 18 else today - datetime.timedelta(days=1)
+    d, n = last + datetime.timedelta(days=1), 0
+    while d <= end:
+        n += d.weekday() < 5 and d.isoformat() not in holidays
+        d += datetime.timedelta(days=1)
+    return ("ok" if n == 0 else "warn" if n <= 2 else "fail",
+            "calendar ends %s, %d trading session(s) since then by the clock%s" % (
+                last, n, "" if holidays else " (no NSE holiday list found)"))
+
+
+def _holes(counts):
+    """(status, detail, sample) for [(date, n_symbols)]: days with under half the median symbol count."""
+    ns = sorted(n for _, n in counts if n)
+    if not ns:
+        return "warn", "no recent minute bars", []
+    med = ns[len(ns) // 2]
+    bad = [str(d) for d, n in counts if n < med / 2]
+    return ("ok" if not bad else "fail", "%d of the last %d sessions have under half the usual %d symbols" % (
+        len(bad), len(counts), med), bad[:5])
+
+
 def check(con):
     out = []
 
@@ -106,6 +141,15 @@ def check(con):
                        (SELECT date, symbol, count(*) n FROM minute_bars GROUP BY 1, 2)""")[0]
         add("minute:sessions", "ok" if not r[0] or (r[1] or 0) / r[0] < 0.05 else "warn",
             "%d stock-days, %d with fewer than 300 one-minute bars" % (r[0], r[1] or 0))
+        # holes: recent sessions where far fewer stocks have bars than usual (19 Nov - 11 Dec 2026 had NIFTY only)
+        cnt = _q(con, """SELECT c.date, count(DISTINCT m.symbol) FROM calendar c LEFT JOIN minute_bars m
+                         ON m.date = c.date AND m.source = 'upstox'
+                         WHERE c.date >= (SELECT max(date) FROM calendar) - INTERVAL 90 DAY
+                           AND c.date <= (SELECT max(date) FROM minute_bars) GROUP BY 1 ORDER BY 1""")
+        add("minute:holes", *_holes(cnt))
+
+    # the calendar itself comes from eq_daily, so it cannot see a month that nothing loaded: compare it with the clock
+    add("calendar:clock", *_clock_lag(last, config.today_ist(), datetime.datetime.now(config.IST).hour, _holidays()))
 
     status = "fail" if any(c["status"] == "fail" for c in out) else (
         "warn" if any(c["status"] == "warn" for c in out) else "ok")
