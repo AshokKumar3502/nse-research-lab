@@ -725,11 +725,17 @@ def neutral_why(why):
         "5-min check failed" if str(why).startswith("5-min") else str(why)
 
 
+# Instruments dropped from INDEXES whose closed paper trades must stay in the book (ids as they were when live).
+RETIRED = {"BAJFINANCE": {"file": "bajfinance", "id": "OF"}, "JINDALSTEL": {"file": "jindalstel", "id": "OJ"},
+           "POLYCAB": {"file": "polycab", "id": "OY"}, "RBLBANK": {"file": "rblbank", "id": "OR"},
+           "TCS": {"file": "tcs", "id": "OT"}}
+
+
 def trades():
-    """Every option paper trade as paper-book rows (papertrade/book.py)."""
+    """Every option paper trade as paper-book rows (papertrade/book.py), retired instruments included."""
     out = []
     picks = {}
-    for index, ix in INDEXES.items():
+    for index, ix in list(INDEXES.items()) + list(RETIRED.items()):
       for f in sorted(glob.glob(os.path.join(PICKS, "option-%s-*.json" % ix["file"]))):
         with open(f, encoding="utf-8") as fh:
             d = json.load(fh)
