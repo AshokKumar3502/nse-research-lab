@@ -1,17 +1,17 @@
 {
  "day": "2026-12-21",
  "index": "GODREJPROP",
- "status": "waiting",
- "updated": "09:50",
- "rule": "GODREJPROP 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
+ "status": "open",
+ "updated": "09:51",
+ "rule": "GODREJPROP 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ATM option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 3.0993,
  "wide_ratio": 1.783,
  "priority": true,
  "range_high": 1844.0,
  "range_low": 1788.5,
  "step": 20,
- "index_last": 1785.0,
- "index_last_at": "09:50",
+ "index_last": 1778.9,
+ "index_last_at": "09:51",
  "near": [],
  "poke": {},
  "warn": [],
@@ -20,5 +20,46 @@
  "side": "PE",
  "confirm_high": 1788.5,
  "confirm_low": 1785.0,
- "note": "Breakout: waiting for the 3-minute confirmation"
+ "strike": 1780,
+ "expiry": "2026-12-29",
+ "symbol": "GODREJPROP 1780 PE",
+ "lot": 325,
+ "key": "NSE_FO|93314",
+ "entry_at": "2026-12-21 09:50",
+ "entry": 32.95,
+ "sl_index": 1844.0,
+ "sl_option": 26.45,
+ "vol_ratio": 0.95,
+ "vol_ok": null,
+ "or_rvol": 1.116,
+ "flow": 0.341,
+ "pick_ok": true,
+ "nifty_move": 0.496,
+ "early": true,
+ "pick": true,
+ "pick_levels": [
+  "1x"
+ ],
+ "take": true,
+ "last": 35.75,
+ "last_at": "2026-12-21 09:51",
+ "targets": [
+  36.25,
+  39.54,
+  42.84
+ ],
+ "target_hits": [],
+ "opt_high": 35.8,
+ "opt_high_at": "09:50",
+ "mfe_pct": 8.65,
+ "mae_pct": -1.52,
+ "path": [
+  [
+   "09:50",
+   35.75
+  ]
+ ],
+ "gross": 910.0,
+ "charges": 0.0,
+ "net": 910.0
 }
