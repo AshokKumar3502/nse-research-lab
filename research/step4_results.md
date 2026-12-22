@@ -16,12 +16,12 @@ Details per check: `data/research/step4_results.json`, `data/research/step4_g.js
 
 ## What this says
 - Nothing passes. No PAPER CANDIDATE this round.
-- A (results jump) is the strongest: it beats NIFTY (+1.28% a period, t 2.65) and random picks, and survives double
+- A (results jump) is the strongest: it beats NIFTY (+1.30% a period, t 2.56; corrected in Step 7) and random picks, and survives double
   costs, but it is not significant against 345 trials, loses in 4 of 10 years and its profit is a few big winners.
-- E (promoter buying) beats NIFTY a little (t 1.79) but not a random stock bought on the same days; without the best
+- E (promoter buying) barely beats NIFTY (+0.11% a period, t 0.37; corrected in Step 7) and not a random stock bought on the same days; without the best
   5% of trades it loses. Its first half (2018-20) lost money.
 - G: the cleaner OI feature changes almost nothing (+0.03% a trade). The swing model itself beats random (t 3.8)
-  and NIFTY (t 4.1) but its absolute return is not significant after costs and depends on a few trades.
+  and the average stock (t 4.1; vs NIFTY only t 1.05, see Step 7) but its absolute return is not significant after costs and depends on a few trades.
 
 ## What I'm unsure about
 - NSE's PIT feed returns almost nothing after April 2026, so E cannot be paper-tracked until that is explained.
@@ -32,3 +32,8 @@ Details per check: `data/research/step4_results.json`, `data/research/step4_g.js
 ## Next step (needs your approval)
 Step 5 (screener) only makes sense with something that passed. Options: keep A and E in shadow (no alerts) and
 move to Step 6/7 design, or stop new-idea testing this round.
+
+## Correction (22 Dec, found in Step 7)
+The "beats NIFTY" check above used `excess_h`, which the lab defines as the return minus the SAME DAY'S AVERAGE
+STOCK, not NIFTY. Step 7 adds a real NIFTY comparison (NIFTY from D+1's open to the exit close). Labels do not
+change; the numbers are corrected in the lines above and in `research/step7_results.md`.
