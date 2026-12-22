@@ -8,7 +8,8 @@ Rules (from the user's Step 6 brief):
   risk a trade   0.5% of capital, 0.25% while the strategy is unproven (every strategy today); x0.5 at 5% drawdown
   risk           shares: (entry - stop) x qty + charges.  options: premium to the premium stop, or the WHOLE premium
                  when the stop is on the index (the option's price at that stop is not known in advance)
-  no stop        BLOCK (a trade without a stop cannot be sized)
+  no stop        size on the pick's suggested stop when the book does not enforce one (user's choice, 22 Dec 2026:
+                 the real loss can be larger, the trade is still held to its planned exit); no stop at all -> BLOCK
   F&O lot        whole lots only; BLOCK if one lot risks more than the budget (never round down)
   open risk      all open positions together at most 4%; a new trade is cut to fit
   sector         at most 3 open positions per sector; a correlated cluster counts as one
@@ -47,10 +48,11 @@ def unit_risk(c):
     if c["kind"] in OPTIONS:
         sl = c.get("sl_price")
         return float(c["entry"] - sl) if sl else float(c["entry"])
-    if c.get("sl") is None:
+    sl = c.get("sl") if c.get("sl") is not None else c.get("plan_stop")
+    if sl is None:
         return None
     per_unit_cost = (c.get("charges") or 0) / max(1, c.get("qty") or 1)
-    return abs(float(c["entry"]) - float(c["sl"])) + per_unit_cost
+    return abs(float(c["entry"]) - float(sl)) + per_unit_cost
 
 
 def decide(c, book, L, mult, corr=lambda a, b, d: 0.0, sector=lambda s: None):
@@ -65,6 +67,8 @@ def decide(c, book, L, mult, corr=lambda a, b, d: 0.0, sector=lambda s: None):
     if u is None or u <= 0:
         return dict(action="BLOCK", qty=0, risk=0.0, checks=["no stop: cannot size"])
     is_opt = c["kind"] in OPTIONS
+    if not is_opt and c.get("sl") is None:
+        checks.append("sized on the pick's suggested stop %s (not enforced by the book)" % c["plan_stop"])
     lot = int(c["qty"]) if is_opt else 1               # the paper book trades one lot of an option
     cluster = "INDEX-OPTIONS" if is_opt else c["symbol"]
     sec = "Index options" if is_opt else (sector(c["symbol"]) or c.get("industry") or "?")
@@ -127,6 +131,22 @@ def _returns(con):
     return r.pivot_table(index="date", columns="sym_id", values="adj_close").pct_change(fill_method=None)
 
 
+PLAN_FILES = {"swing": "swing", "momentum": "mom", "oneaday": "oneaday"}
+
+
+def plan_stops():
+    """(kind, signal_date, symbol) -> the stop the pick file suggested."""
+    import glob
+    out = {}
+    for kind, pre in PLAN_FILES.items():
+        for f in glob.glob(os.path.join(config.ROOT, "state", "picks", "%s-20*.json" % pre)):
+            d = json.load(open(f, encoding="utf-8"))
+            for p in d.get("picks") or []:
+                if p.get("stop") is not None:
+                    out[(kind, d.get("session") or os.path.basename(f)[len(pre) + 1:-5], p["symbol"])] = float(p["stop"])
+    return out
+
+
 def replay(log=print):
     L = limits()
     con = db.connect(read_only=True)
@@ -144,6 +164,9 @@ def replay(log=print):
     band = bands(L)
     tr = [t for t in json.load(open(os.path.join(config.ROOT, "docs", "paper.json"), encoding="utf-8"))["trades"]
           if t.get("entry") and t.get("entry_at")]
+    ps = plan_stops()
+    for t in tr:
+        t["plan_stop"] = ps.get((t["kind"], t.get("signal_date"), t["symbol"]))
     tr.sort(key=lambda t: t["entry_at"])
     book, rows, equity, peak, closed = [], [], float(L["capital"]), float(L["capital"]), {}
     pend = []                                            # (exit_key, net_rs, kind, ret, position)
@@ -189,6 +212,7 @@ def _selftest():
     assert decide(c, [], L, 0.5)["qty"] == 250                              # halved at 5% drawdown
     assert decide(c, [], L, 0.0)["action"] == "BLOCK"
     assert decide(dict(c, sl=None), [], L, 1.0)["action"] == "BLOCK"
+    assert decide(dict(c, sl=None, plan_stop=95.0), [], L, 1.0)["qty"] == 500          # the pick's suggested stop
     o = dict(kind="option", symbol="NIFTY 25500 CE", entry=124.4, qty=65, entry_date="2026-01-05")
     assert decide(o, [], L, 1.0)["action"] == "BLOCK"                       # 65 x 124.4 = 8,086 > 2,500
     assert decide(dict(o, entry=30.0), [], L, 1.0)["qty"] == 65             # 1,950 fits one lot
