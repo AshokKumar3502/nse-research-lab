@@ -211,6 +211,19 @@ def pos_text(index, p, head):
     return "\n".join(lines)
 
 
+def send_pos(index, p, head, extra=""):
+    """The position card as a photo, its text as the caption; the text alone if the picture fails."""
+    from .telegram_alerts import send, send_photo
+    cap = pos_text(index, p, head) + extra
+    try:
+        from . import pick_cards
+        if send_photo(pick_cards.plain_pos(index, p, head), cap, pick=True):
+            return True
+    except Exception:      # noqa: BLE001 - the text still goes out
+        pass
+    return send(cap, pick=True)
+
+
 def _path(day):
     return os.path.join(no.PICKS, "plainbo-%s.json" % day)
 
@@ -275,8 +288,7 @@ def check(docs=None, day=None, alert=True, log=print, now=None):
                 log("plain breakout %s position: %s" % (index, e))
             s["pos_tries"], changed = s.get("pos_tries", 0) + 1, True
             if s.get("pos") and alert:
-                from .telegram_alerts import send
-                send(pos_text(index, s["pos"], "BOUGHT") + "\n" + "\n".join(pos_lines(s["pos"])[:1]), pick=True)
+                send_pos(index, s["pos"], "BOUGHT", "\n" + pos_lines(s["pos"])[0])
         p_ = s.get("pos")
         if p_ and p_["status"] == "open":
             try:
@@ -284,13 +296,12 @@ def check(docs=None, day=None, alert=True, log=print, now=None):
                 closed = track(p_, _bars(p_["key"], day, now), under, s["side"])
                 changed = True
                 if alert:
-                    from .telegram_alerts import send
                     since = (now - dt.datetime.combine(day, dt.datetime.strptime(p_["upd_at"], "%H:%M").time())).total_seconds()
                     if closed:
-                        send(pos_text(index, p_, "CLOSED"), pick=True)
+                        send_pos(index, p_, "CLOSED")
                     elif since >= (UPDATE_MIN - 0.5) * 60:
                         p_["upd_at"] = now.strftime("%H:%M")
-                        send(pos_text(index, p_, "OPEN TRADE"), pick=True)
+                        send_pos(index, p_, "OPEN TRADE")
             except Exception as e:     # noqa: BLE001
                 log("plain breakout %s track: %s" % (index, e))
         if "result" not in s and now.time() >= dt.time(15, 16):

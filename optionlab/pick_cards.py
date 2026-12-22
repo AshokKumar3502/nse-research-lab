@@ -371,3 +371,29 @@ def plain_bo(index, s):
             c.row(line, TEXT, 26)
     c.row("Stop idea: other side of the range · underlying backtest, flattered (instruments chosen on it)", MUTED, 24)
     return c.png("No filters · info only · Paper · Not investment advice")
+
+
+def plain_pos(index, p, head):
+    """PLAIN BREAKOUT position card (blue, like its breakout card): BOUGHT / OPEN TRADE every 10 min / CLOSED."""
+    k = "PLAIN BREAKOUT · %s" % index
+    sub = "Exp %s · lot %d · bought %s at %s" % (p["expiry"], p["lot"], _px(p["entry"]), p["entry_at"])
+    if p["status"] == "closed":
+        win = p["net"] > 0
+        c = _C(BLUE, "CLOSED · %s" % ("PROFIT" if win else "LOSS"), p["exit_at"], kicker=k)
+        c.title(p["symbol"], "Exit: %s" % p.get("why", ""))
+        c.big("Net P&L (1 lot, after charges)", _rs(p["net"], True), LGREEN if win else LRED)
+        c.boxes([("Bought · %s" % p["entry_at"], _px(p["entry"]), TEXT),
+                 ("Sold · %s" % p["exit_at"], _px(p["exit"]), LGREEN if win else LRED),
+                 ("Move", "%+.1f%%" % _pct(p["entry"], p["exit"]), LGREEN if win else LRED)])
+        return c.png("Plain breakout · paper · 1 lot · Not investment advice")
+    g = (p["last"] - p["entry"]) * p["lot"]
+    c = _C(BLUE, head, p["last_at"], kicker=k)
+    c.title(p["symbol"], sub)
+    c.big("P&L now (1 lot, before charges)", "%s   %+.1f%%" % (_rs(g, True), _pct(p["entry"], p["last"])),
+          LGREEN if g > 0 else LRED if g < 0 else TEXT)
+    c.ladder(p["sl"] if p["sl"] is not None else p["entry"] * 0.8, p["entry"], p["last"], p["targets"][-1])
+    c.boxes([("T%d" % (i + 1), _px(t), LGREEN if p["last"] >= t else TEXT) for i, t in enumerate(p["targets"])])
+    c.row(("SL %s = the option's 9:15-9:44 low" % _px(p["sl"])) if p["sl"] is not None else
+          "SL: the underlying back past %s (no option stop below the entry)" % format(p["sl_under"], ",.2f"), MUTED, 26)
+    c.row("Sells the whole lot at T3, else at the SL or 15:15", MUTED, 26)
+    return c.png("Plain breakout · paper · 1 lot · Not investment advice")
