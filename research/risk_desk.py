@@ -11,6 +11,7 @@ Rules (from the user's Step 6 brief):
   no stop        size on the pick's suggested stop when the book does not enforce one (user's choice, 22 Dec 2026:
                  the real loss can be larger, the trade is still held to its planned exit); no stop at all -> BLOCK
   F&O lot        whole lots only; BLOCK if one lot risks more than the budget (never round down)
+  position cap   one share position at most 20% of capital (Rs 2 lakh), so a tight stop cannot make it huge
   open risk      all open positions together at most 4%; a new trade is cut to fit
   sector         at most 3 open positions per sector; a correlated cluster counts as one
   correlation    60-session return correlation > 0.7 with an open position = same position: their risks share ONE
@@ -89,7 +90,8 @@ def decide(c, book, L, mult, corr=lambda a, b, d: 0.0, sector=lambda s: None):
         qty = int(max(0, room) // (u * lot)) * lot
     else:
         cash = L["capital"] - sum(p["notional"] for p in book)
-        qty = int(min(max(0, room) // u, max(0, cash) // float(c["entry"])))
+        cap = min(max(0, cash), L.get("max_position", 1.0) * L["capital"])
+        qty = int(min(max(0, room) // u, cap // float(c["entry"])))
     if qty <= 0:
         return dict(action="BLOCK", qty=0, risk=0.0, checks=checks + ["no room: open risk / cluster budget / cash used up"])
     checks.append("risk Rs %s (%.2f%% of capital), budget Rs %s" % (format(round(qty * u), ","), 100 * qty * u / L["capital"],
@@ -222,6 +224,7 @@ def _selftest():
     assert decide(c, same, L, 1.0, corr=lambda a, b, d: 0.9)["qty"] == 100   # 500 left in the shared budget / 5
     big = [dict(symbol="Z%d" % i, kind="swing", risk=7000.0, notional=1, sector="s%d" % i, cluster="Z%d" % i) for i in range(6)]
     assert decide(c, big, L, 1.0)["action"] == "BLOCK"                       # 42,000 open > the 40,000 cap
+    assert decide(dict(c, sl=99.9), [], L, 1.0)["qty"] == 2000                  # 2,500 / 0.1 = 25,000 shares, capped at Rs 2 lakh
     assert paused([-0.01] * 20, L, -0.005) and not paused([-0.01] * 19, L, -0.005)
 
 

@@ -8,8 +8,14 @@
  "corr_window": 60,
  "corr_limit": 0.7,
  "dd_halve": 0.05,
- "dd_stop": 0.10,
+ "dd_stop": 0.1,
  "pause_window": 20,
  "pause_z": 1.645,
- "proven": []
+ "proven": [],
+ "max_position": 0.2,
+ "_decisions": [
+  "22 Dec: no-stop swing / one-a-day sized on the pick's suggested stop",
+  "22 Dec: option pick stays blocked at 0.25% (whole premium at risk; it loses on real candles)",
+  "22 Dec: one position at most 20% of capital (Rs 2 lakh)"
+ ]
 }
