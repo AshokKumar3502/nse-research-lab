@@ -203,7 +203,7 @@ assert delay_note([2, 4, None, 6]) == " · candle in after 4s median, 6s slowest
 
 class Exits:
     """Instant exit alerts from the live feed: the moment an open pick's option touches its stop-loss or T3, or the
-    index touches an open fake-breakout trade's stop or target. One Telegram text each; the CLOSED card still follows
+    index touches an open fake-breakout trade's stop or target, or an open plain-breakout position hits its SL or T3. One Telegram text each; the CLOSED card still follows
     after the minute, and the trade's record does not change."""
 
     def __init__(self, day):
@@ -243,6 +243,25 @@ class Exits:
                            "🔴 FAKE BREAKOUT STOP HIT NOW · %s at {px:,.2f} (stop %s) · %s" % (ix, t["stop"], t["symbol"])))
                 lv.append(("fbtg:" + k, ixkey, "above" if up else "below", t["target"],
                            "🎯 FAKE BREAKOUT TARGET HIT NOW · %s at {px:,.2f} (target %s) · %s" % (ix, t["target"], t["symbol"])))
+        try:                                     # plain breakout positions (optionlab/plain_bo.py): option SL / T3, or the
+            with open(plain_bo._path(self.day), encoding="utf-8") as fh:            # underlying stop when there is no option SL
+                pdoc = json.load(fh)
+        except (OSError, ValueError):
+            pdoc = {}
+        for ix, sg in pdoc.items():
+            p = sg.get("pos") or {}
+            if p.get("status") != "open" or not p.get("key"):
+                continue
+            k = "%s:%s" % (ix, p["entry_at"])
+            if p.get("sl") is not None:
+                lv.append(("pbsl:" + k, p["key"], "below", p["sl"],
+                           "🔴 PLAIN BREAKOUT STOP HIT NOW · %s at ₹{px:.2f} (stop ₹%s)" % (p["symbol"], p["sl"])))
+            elif ix in nifty_orb.INDEXES:
+                up = sg.get("side") == "CE"
+                lv.append(("pbsl:" + k, nifty_orb.INDEXES[ix]["key"], "below" if up else "above", p["sl_under"],
+                           "🔴 PLAIN BREAKOUT STOP HIT NOW · %s at {px:,.2f} (back past %s) · %s" % (ix, p["sl_under"], p["symbol"])))
+            lv.append(("pbt3:" + k, p["key"], "above", p["targets"][-1],
+                       "🎯 PLAIN BREAKOUT T3 HIT NOW · %s at ₹{px:.2f} (target ₹%s)" % (p["symbol"], p["targets"][-1])))
         with self.lock:
             self.levels = [x for x in lv if x[0] not in self.sent]
             return {x[1] for x in self.levels}
