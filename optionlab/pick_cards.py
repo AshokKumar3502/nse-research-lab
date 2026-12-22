@@ -364,5 +364,10 @@ def plain_bo(index, s):
     c.banner("SCORE %s · %s-%s" % (lab, BANDS["from"][:4], BANDS["to"][:4]),
              "%s trades · %s%% won · avg %+.2f%% to 15:15 after costs" % (format(b["trades"], ","), b["win_pct"], b["avg_pct"]),
              BLUE if b["avg_pct"] >= 0 else LRED, (23, 37, 84))
+    if s.get("pos"):                                    # the paper position on this option (entry, SL, targets)
+        from .plain_bo import pos_lines
+        buy, rest = pos_lines(s["pos"])
+        for line in [buy] + rest.replace(" · T1", "\nT1").split("\n"):       # one level per row: fits the card width
+            c.row(line, TEXT, 26)
     c.row("Stop idea: other side of the range · underlying backtest, flattered (instruments chosen on it)", MUTED, 24)
     return c.png("No filters · info only · Paper · Not investment advice")

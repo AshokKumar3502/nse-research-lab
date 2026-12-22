@@ -110,10 +110,104 @@ def text(index, s):
                                                               format(s["price"], ",.2f"), s["at"]),
              "Range %s – %s · %s %s %s · confluence %d/8" % (format(s["range_low"], ",.2f"), format(s["range_high"], ",.2f"),
                                                             s.get("strike_label", "ATM"), s["strike"], s["side"], s["score"])]
+    lines += pos_lines(s["pos"]) if s.get("pos") else []
     lines += ["%s %s" % ("✅" if ok else "❌", n) for n, ok in zip(CHECKS, s["checks"])]
     lines.append("Score %s, %s-%s: %s trades, %s%% won, avg %+.2f%% to 15:15 after costs (underlying)." % (
         lab, BANDS["from"][:4], BANDS["to"][:4], format(b["trades"], ","), b["win_pct"], b["avg_pct"]))
     lines.append("No filters, info only. Paper. Not investment advice.")
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- paper position on the card's option (user's request, 22 Dec)
+T_PCT = (0.10, 0.20, 0.30)     # T1/T2/T3, the same as the pick (nifty_orb.T1 +0/+10/+20%); the whole lot sells at T3
+UPDATE_MIN = 10
+
+
+def _contract(index, day, side, strike, price):
+    """The listed contract of the card's strike, nearest expiry; a stock strike off the grid -> nearest listed, then ITM-N."""
+    live = [c for c in no.contracts(day, index) if c["type"] == side and c["expiry"] >= str(day)]
+    if not live:
+        return None
+    near = [c for c in live if c["expiry"] == min(x["expiry"] for x in live)]
+    cs = [c for c in near if c["strike"] == strike]
+    if not cs:
+        ks = sorted({c["strike"] for c in near})
+        a = min(range(len(ks)), key=lambda i: abs(ks[i] - price))
+        k = ks[max(0, min(len(ks) - 1, a - no.itm_n(day) if side == "CE" else a + no.itm_n(day)))]
+        cs = [c for c in near if c["strike"] == k]
+    return cs[0]
+
+
+def levels(entry, opt_pre):
+    """SL = the option's own 9:15-9:44 low (None if not below the entry: then the underlying range is the stop); T1-T3."""
+    sl = min(b[3] for b in opt_pre) if opt_pre else None
+    return (sl if sl is not None and sl < entry else None), [round(entry * (1 + k), 2) for k in T_PCT]
+
+
+def open_position(index, s, day, now):
+    c = _contract(index, day, s["side"], s["strike"], s["price"])
+    if c is None:
+        return None
+    opt = _bars(c["key"], day, now)
+    px = no.LIVE_PRICE(c["key"]) if no.LIVE_PRICE else None
+    if px is None:
+        if not opt or opt[-1][0].time() < no.RANGE_END:
+            return None                                    # no option trade since the breakout yet: next minute
+        px = opt[-1][4]
+    sl, tg = levels(px, [b for b in opt if b[0].time() < no.RANGE_END])
+    return {"symbol": "%s %s %s" % (index, format(c["strike"], "g"), s["side"]), "key": c["key"], "expiry": c["expiry"],
+            "lot": c["lot"], "strike": c["strike"], "entry": round(px, 2), "entry_at": now.strftime("%H:%M"), "sl": sl,
+            "sl_under": s["range_low"] if s["side"] == "CE" else s["range_high"], "targets": tg, "status": "open",
+            "last": round(px, 2), "last_at": now.strftime("%H:%M"), "gross": 0.0, "net": 0.0, "upd_at": now.strftime("%H:%M")}
+
+
+def track(pos, opt, under, side):
+    """Walk the option's 1-minute bars after the entry: T3, the stop (option low, or the underlying back across the range)
+    or 15:15. Updates pos in place; True if it closed now."""
+    t3, up = pos["targets"][-1], side == "CE"
+    ux = {b[0]: b for b in under}
+    for b in opt:
+        hm = b[0].strftime("%H:%M")
+        if hm < pos["entry_at"] or pos["status"] != "open":
+            continue
+        u = ux.get(b[0])
+        if b[0].time() >= no.EXIT:
+            px, why = b[1], "15:15 exit"
+        elif b[2] >= t3:
+            px, why = max(b[1], t3), "Target T3"
+        elif pos["sl"] is not None and b[3] <= pos["sl"]:
+            px, why = min(b[1], pos["sl"]), "SL: option back to its 9:15-9:44 low"
+        elif pos["sl"] is None and u is not None and (u[3] <= pos["sl_under"] if up else u[2] >= pos["sl_under"]):
+            px, why = b[4], "SL: back across the other side of the range"
+        else:
+            pos.update(last=round(b[4], 2), last_at=hm)
+            continue
+        pos.update(status="closed", exit=round(px, 2), exit_at=hm, why=why, last=round(px, 2), last_at=hm)
+    pos["gross"] = round((pos["last"] - pos["entry"]) * pos["lot"], 2)
+    pos["net"] = round(pos["gross"] - (no.charges(pos["entry"], pos["last"], pos["lot"]) if pos["status"] == "closed" else 0), 2)
+    return pos["status"] == "closed"
+
+
+def pos_lines(p):
+    t = " / ".join("₹" + format(x, ",.2f") for x in p["targets"])
+    sl = ("₹%s (option's 9:15-9:44 low)" % format(p["sl"], ",.2f")) if p["sl"] is not None else \
+        "underlying back past %s" % format(p["sl_under"], ",.2f")
+    return ["BUY %s (exp %s) at ₹%s · lot %d = ₹%s" % (p["symbol"], p["expiry"], format(p["entry"], ",.2f"), p["lot"],
+                                                      format(round(p["entry"] * p["lot"]), ",")),
+            "SL %s · T1/T2/T3 %s · sells all at T3, else SL or 15:15" % (sl, t)]
+
+
+def pos_text(index, p, head):
+    pl = p["net"] if p["status"] == "closed" else p["gross"]
+    lines = ["📘 PLAIN BREAKOUT · %s · %s" % (head, p["symbol"]),
+             "Entry ₹%s at %s · now ₹%s at %s · P&L %s₹%s (1 lot)" % (
+                 format(p["entry"], ",.2f"), p["entry_at"], format(p["last"], ",.2f"), p["last_at"], "+" if pl >= 0 else "-",
+                 format(abs(round(pl)), ","))]
+    if p["status"] == "closed":
+        lines.append("%s at %s · after charges" % (p["why"], p["exit_at"]))
+    else:
+        lines.append(pos_lines(p)[1])
+    lines.append("Paper. Not investment advice.")
     return "\n".join(lines)
 
 
@@ -156,6 +250,12 @@ def check(docs=None, day=None, alert=True, log=print, now=None):
             s["strike"] = no.itm(round(s["price"] / ix["step"]) * ix["step"], ix["step"], s["side"], day)
             s["strike_label"] = no.strike_label(day)
             s["found_at"] = now.strftime("%H:%M")
+            try:                                           # the paper position on the card's option (BUY now)
+                s["pos"] = open_position(index, s, day, now) if now.time() < no.EXIT else None
+            except Exception as e:     # noqa: BLE001 - the card still goes out
+                log("plain breakout %s position: %s" % (index, e))
+                s["pos"] = None
+            s["pos_tries"] = 1
             doc[index], changed = s, True
             if alert:
                 late = (now - dt.datetime.combine(day, dt.datetime.strptime(s["at"], "%H:%M").time())).total_seconds() > 180
@@ -168,6 +268,31 @@ def check(docs=None, day=None, alert=True, log=print, now=None):
                     sent = False
                 s["sent"] = bool(sent or send(cap, pick=True))
                 log("plain breakout %s %s %s score %d" % (index, s["side"], s["at"], s["score"]))
+        if s.get("pos") is None and s.get("pos_tries", 0) < 5 and now.time() < no.EXIT:   # no option trade yet: retry
+            try:
+                s["pos"] = open_position(index, s, day, now)
+            except Exception as e:     # noqa: BLE001
+                log("plain breakout %s position: %s" % (index, e))
+            s["pos_tries"], changed = s.get("pos_tries", 0) + 1, True
+            if s.get("pos") and alert:
+                from .telegram_alerts import send
+                send(pos_text(index, s["pos"], "BOUGHT") + "\n" + "\n".join(pos_lines(s["pos"])[:1]), pick=True)
+        p_ = s.get("pos")
+        if p_ and p_["status"] == "open":
+            try:
+                under = _bars(ix["key"], day, now) if p_["sl"] is None else []
+                closed = track(p_, _bars(p_["key"], day, now), under, s["side"])
+                changed = True
+                if alert:
+                    from .telegram_alerts import send
+                    since = (now - dt.datetime.combine(day, dt.datetime.strptime(p_["upd_at"], "%H:%M").time())).total_seconds()
+                    if closed:
+                        send(pos_text(index, p_, "CLOSED"), pick=True)
+                    elif since >= (UPDATE_MIN - 0.5) * 60:
+                        p_["upd_at"] = now.strftime("%H:%M")
+                        send(pos_text(index, p_, "OPEN TRADE"), pick=True)
+            except Exception as e:     # noqa: BLE001
+                log("plain breakout %s track: %s" % (index, e))
         if "result" not in s and now.time() >= dt.time(15, 16):
             s["result"] = result(s, _bars(ix["key"], day, now))
             changed = True
@@ -192,6 +317,20 @@ def _selftest():
     r = result(s, after)
     assert r["exit"] == 102.0 and abs(r["ret_pct"] - ((102.0 / 101.5 - 1) * 100 - 0.05)) < 1e-3 and r["range_stop_at"] is None, r
     assert band(0)[0] == "0-2" and band(6)[0] == "5-6" and band(8)[0] == "7-8"
+    sl, tg = levels(100.0, [(t0, 90, 95, 80, 92, 0)])
+    assert sl == 80 and tg == [110.0, 120.0, 130.0]
+    assert levels(70.0, [(t0, 90, 95, 80, 92, 0)])[0] is None                      # option low above the entry: no option stop
+    pos = {"entry": 100.0, "entry_at": "10:00", "lot": 50, "sl": 80.0, "sl_under": 99.0, "targets": tg, "status": "open",
+           "last": 100.0, "last_at": "10:00"}
+    T = dt.datetime(2026, 12, 18, 10, 0)
+    ob = [(T + dt.timedelta(minutes=k), 100.0, 105.0 + k, 95.0, 104.0 + k, 1.0) for k in range(3)]
+    assert not track(pos, ob, [], "CE") and pos["last"] == 106.0 and pos["gross"] == 300.0
+    ob.append((T + dt.timedelta(minutes=3), 128.0, 131.0, 127.0, 130.5, 1.0))
+    assert track(pos, ob, [], "CE") and pos["exit"] == 130.0 and pos["why"] == "Target T3" and pos["net"] < 1500
+    pos2 = dict(pos, status="open", sl=80.0, last=100.0)
+    assert track(pos2, [(T, 85.0, 86.0, 79.0, 80.0, 1.0)], [], "CE") and pos2["exit"] == 80.0       # SL at the stop
+    pos3 = dict(pos, status="open", sl=80.0, last=100.0)
+    assert track(pos3, [(T, 75.0, 76.0, 74.0, 75.0, 1.0)], [], "CE") and pos3["exit"] == 75.0       # gap below: the open
 
 
 _selftest()
