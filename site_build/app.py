@@ -1465,7 +1465,7 @@ function swingView() {
   let h = `<h2>Stock of the day<span class="sub">One stock a day: the best of the swing list (the same stock as the 9:16 Telegram card)</span></h2>
     <div class="card pick ${v > 0 ? "win" : v < 0 ? "loss" : ""}"><div class="row"><b style="font-size:20px">${esc(b.symbol)}</b><span class="r ${cl(v)}"><b>${v == null ? "–" : sgn(v)}</b></span></div>
     <div class="muted">${ind ? esc(ind) + " · " : ""}picked after the close of ${esc(fdl(ds[0]))}</div>
-    <div class="tdkv" style="margin-top:8px"><div>Status<b>${esc(st)}</b></div><div>Bought<b>${b.entry != null ? inr(b.entry) + " × " + b.qty : "–"}</b></div>
+    <div class="tdkv" style="margin-top:8px"><div>Status<b>${esc(st)}</b></div><div>Bought<b>${b.entry != null && b.status !== "skipped" ? inr(b.entry) + " × " + b.qty : "–"}</b></div>
       <div>Now<b>${b.last != null ? inr(b.last) : "–"}</b></div><div>P&L<b class="${cl(v)}">${v == null ? "–" : sgn(v) + (b.entry ? " · " + pct(v, b.entry * b.qty) : "")}</b></div></div>
     <p class="muted" style="font-size:12px;margin:8px 0 0">Why this one: ${b.top3 === 1 ? "★ #1 star (most distribution days + best past results when the model picked it)" : "the model's top score"}.
       ₹50,000 paper, hold 10 sessions, sold early if a day closes below the 20-day low. Paper trade, not investment advice.</p></div>`;
@@ -1520,7 +1520,7 @@ function swBatch(d) {
       return `<td class="r muted">${t.status === "closed" ? "sold" : "·"}</td>`;
     }).join("");
     const v = t.status === "closed" ? t.net : t.status === "open" ? t.gross : null;
-    const st = t.status === "pending" ? `<span class="pill p-info">Buy 9:30</span>` : t.status === "open" ? `<span class="pill p-warn">Day ${ms.length}/${t.hold}</span>`
+    const st = t.status === "skipped" ? `<span class="pill p-warn" title="${esc(t.exit_reason)}">Not taken</span>` : t.status === "pending" ? `<span class="pill p-info">Buy 9:30</span>` : t.status === "open" ? `<span class="pill p-warn">Day ${ms.length}/${t.hold}</span>`
       : `<span class="pill ${t.net >= 0 ? "p-up" : "p-dn"}" title="${esc(t.exit_reason || "")}">${/SL|below/.test(t.exit_reason || "") ? "Stopped" : "Closed"}</span>`;
     return `<tr><th scope="row"><b>${t.star ? `<span title="Top 3 (paper test, unproven): most distribution days + best past results when the model picked this stock">★</span> ` : ""}${esc(t.symbol)}</b>${t === best ? ` <span class="pill p-up">Stock of the day</span>` : ""}<div class="d">${t.entry != null ? "In " + inr(t.entry) + " · " + t.qty + " sh" : "not bought yet"}</div></th>
       <td>${st}</td>${cells}<td class="r ${cl(v)}"><b>${v == null ? "–" : sgn(v)}</b><div class="d">${v == null || !t.entry ? "" : pct(v, t.entry * t.qty)}</div></td></tr>`;
@@ -1874,7 +1874,7 @@ ODAILY = (() => {
       h += `<div class="dayhead"><span>${fdl(d)}</span><span class="${cl(tot)} num">${ts.some(t => t.status === "closed") ? sgn(tot) : ""}</span></div>
         <div class="list">` + ts.map(t => {
           const st = t.status === "closed" ? `<span class="r ${cl(t.net)}">${sgn(t.net)}</span>` :
-            t.status === "open" ? `<span class="r ${cl(t.gross)}">${sgn(t.gross)} <span class="pill p-warn">open</span></span>` : `<span class="r"><span class="pill p-info">pending</span></span>`;
+            t.status === "open" ? `<span class="r ${cl(t.gross)}">${sgn(t.gross)} <span class="pill p-warn">open</span></span>` : `<span class="r"><span class="pill p-info">${t.status === "skipped" ? "not taken" : "pending"}</span></span>`;
           const det = t.entry == null ? "Waiting for 9:30 entry" + (t.sl != null ? " · SL " + inr(t.sl) : "") :
             `In ${esc(when(t.entry_at || t.entry_date))} ${inr(t.entry)} → ${t.status === "closed" ? "out" : "now"} ${esc(when(t.last_at))} ${inr(t.last ?? t.exit)} · ${t.qty} sh${t.exit_reason ? " · " + esc(t.exit_reason) : ""}`;
           return `<div class="li"><div>${kindPill(t)} <span class="s">${esc(t.symbol)}</span><div class="d">${det}</div></div>${st}</div>`;

@@ -18,6 +18,8 @@ P&L is after Zerodha charges (delivery for swing, MIS for intraday); no extra sl
 these are paper fills at the quoted prices. Prices are NSE's raw traded prices (daily bars) and
 Upstox 1-minute candles scaled to them. A bonus or split inside a swing hold is flagged.
 
+Trades entered from 23 Dec 2026 are sized or skipped by the risk limits (research/risk_desk.py apply; not the one-lot
+options); the Rs 50,000 version stays in the trade's "paper" field.
 -> data/paper/book.json and docs/paper.json
 """
 import datetime
@@ -333,9 +335,14 @@ def update(con, log=print):
         trades += optbuy.trades(con, _previous())
     except Exception as e:     # noqa: BLE001 - the option-buying test must not stop the book
         log("option-buying trades: %s" % e)
+    try:
+        from research import risk_desk
+        risk_desk.apply(trades, con, _previous())
+    except Exception as e:     # noqa: BLE001 - undecided trades stay at Rs 50,000 and are decided on the next run
+        log("ERROR risk limits: %s" % e)
     doc = {"built": datetime.datetime.now(config.IST).strftime("%Y-%m-%d %H:%M IST"), "stake": STAKE,
            "last_session": str(con.execute("SELECT max(date) FROM calendar").fetchone()[0]),
-           "summary": summary(trades), "daily": daily(trades), "trades": trades}
+           "summary": summary([t for t in trades if t["status"] != "skipped"]), "daily": daily(trades), "trades": trades}
     for p in (OUT, DOCS):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p + ".tmp", "w", encoding="utf-8") as fh:

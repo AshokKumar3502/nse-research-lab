@@ -120,10 +120,21 @@ assert best([{"symbol": "A"}, {"symbol": "B", "top3": 1}])["symbol"] == "B" and 
 assert "below the 20-day low ₹1,234.50" in alert_text({"symbol": "X", "ref_close": 1300.0, "hold_sessions": 10}, "2026-12-18", 1234.5)
 
 
+def halt_note():
+    """A line for the card while the risk limits stop new paper trades (research/risk_desk.py), else ""."""
+    try:
+        from papertrade.book import _previous
+        from research import risk_desk
+        mult, dd = risk_desk.book_state(list(_previous().values()), "9999", risk_desk.limits())
+        return "\n⛔ NOT bought in the paper book: the account is %.1f%% below its peak (limit 10%%)." % (100 * dd) if mult == 0 else ""
+    except Exception:          # noqa: BLE001 - the card must still go out
+        return ""
+
+
 def send_alert(p, session, low20, test=False):
     """The teal swing card with the text as its caption; plain text if Pillow or the photo upload fails."""
     from optionlab.telegram_alerts import send, send_photo
-    text = ("🧪 TEST (sample numbers)\n" if test else "") + alert_text(p, session, low20)
+    text = ("🧪 TEST (sample numbers)\n" if test else "") + alert_text(p, session, low20) + halt_note()
     try:
         from optionlab import pick_cards
         if send_photo(pick_cards.swing(p, session, low20, test), text, pick=True):

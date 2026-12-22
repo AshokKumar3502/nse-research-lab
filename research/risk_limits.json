@@ -1,5 +1,5 @@
 {
- "_note": "Step 6 risk limits (paper only). Edit numbers here only; research/risk_desk.py reads this file.",
+ "_note": "Step 6 risk limits (paper only). Edit numbers here only; research/risk_desk.py reads this file. After a 10% drawdown stop, set peak_from to a date (YYYY-MM-DD) to allow new trades again.",
  "capital": 1000000,
  "risk_per_trade_proven": 0.005,
  "risk_per_trade_unproven": 0.0025,
@@ -9,6 +9,7 @@
  "corr_limit": 0.7,
  "dd_halve": 0.05,
  "dd_stop": 0.1,
+ "peak_from": null,
  "pause_window": 20,
  "pause_z": 1.645,
  "proven": [],

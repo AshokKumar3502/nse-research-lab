@@ -2,7 +2,7 @@
 
 decide() takes one candidate trade and the desk's open book and returns PASS / RESIZE / BLOCK with every check.
 replay() walks the paper book (docs/paper.json) in entry order through the desk on Rs 10 lakh and reports what
-it would have taken, resized or blocked. Nothing live reads this module.
+it would have taken, resized or blocked. apply() puts the limits on the live paper book (papertrade/book.py).
 
 Rules (from the user's Step 6 brief):
   risk a trade   0.5% of capital, 0.25% while the strategy is unproven (every strategy today); x0.5 at 5% drawdown
@@ -16,7 +16,8 @@ Rules (from the user's Step 6 brief):
   sector         at most 3 open positions per sector; a correlated cluster counts as one
   correlation    60-session return correlation > 0.7 with an open position = same position: their risks share ONE
                  trade budget. Index options (NIFTY, SENSEX, BANKNIFTY ...) are one cluster.
-  drawdown       stop new trades at 10% below the equity peak (the user decides what next)
+  drawdown       measured on open + closed trades; stop new trades at 10% below the equity peak. To start again, the
+                 user sets "peak_from" (a date) in risk_limits.json: the peak is then measured from that day
   pause          a strategy whose last 20 closed trades average below the 5th percentile of its backtest's rolling
                  20-trade means is paused (shown, not enforced on the live alerts)
 Run: .venv/Scripts/python -m research.risk_desk
@@ -133,6 +134,106 @@ def _returns(con):
     return r.pivot_table(index="date", columns="sym_id", values="adj_close").pct_change(fill_method=None)
 
 
+def corr_fn(con, L):
+    """corr(a, b, day): return correlation over the corr_window sessions before `day` (0.0 when there is too little data)."""
+    ret = _returns(con)
+
+    def corr(a, b, day):
+        if a == b:
+            return 1.0
+        if a not in ret or b not in ret:
+            return 0.0
+        x = ret.loc[ret.index < pd.Timestamp(day), [a, b]].tail(L["corr_window"]).dropna()
+        return float(x[a].corr(x[b])) if len(x) >= 20 else 0.0
+    return corr
+
+
+def pnl_at(t, day):
+    """A trade's P&L in Rs at the close of `day` (YYYY-MM-DD): net once sold, marked to the close while open."""
+    if t["status"] == "closed" and t["exit_date"] <= day:
+        return t["net"]
+    return next((m["total_pnl"] for m in reversed(t["marks"]) if m["date"] <= day), 0.0)
+
+
+# ---------------------------------------------------------------- the live paper book
+FROM = "2026-12-23"            # trades entered from this day on are sized by the desk (user's choice, 22 Dec 2026)
+LATER = ("option",)            # one-lot option alerts are not sized here: they stay as the alerts show them
+
+
+def _held(trades, day, secs):
+    """Desk positions held at the entry time of `day`. No stop (momentum) = the whole amount counts as risk."""
+    out = []
+    for t in trades:
+        if t["status"] not in ("open", "closed") or not t["qty"] or t["entry_date"] > day or t["kind"] in LATER:
+            continue
+        if (t["exit_date"] and t["exit_date"] < day) or (t.get("expiry") and t["expiry"] < day):
+            continue
+        n = float(t["entry"]) * t["qty"]
+        u = unit_risk(t)
+        opt = t["kind"] in OPTIONS
+        out.append(dict(symbol=t["symbol"], kind=t["kind"], risk=n if u is None else max(0.0, u * t["qty"]), notional=n,
+                        sector="Index options" if opt else (secs.get(t["symbol"]) or t.get("industry") or "?"),
+                        cluster="INDEX-OPTIONS" if opt else (t.get("desk") or {}).get("cluster") or t["symbol"]))
+    return out
+
+
+def book_state(trades, day, L):
+    """(size multiplier, drawdown) from every close before `day`, open trades included."""
+    from papertrade.book import daily
+    start = L.get("peak_from") or ""
+    eq = [(r["date"], L["capital"] + r["cumulative"]) for r in daily(trades) if r["date"] < day]
+    seen = [e for d, e in eq if d >= start]
+    if not seen:
+        return 1.0, 0.0
+    return multiplier(max(seen + ([] if start else [L["capital"]])), seen[-1], L)
+
+
+def _resize(t, qty, why, cluster=None):
+    """Put the desk's quantity on a paper trade. The Rs 50,000 version stays in t["paper"], so the picks can still be judged."""
+    from papertrade.book import _fee
+    t["desk"] = {"qty": qty, "why": why, "cluster": cluster}
+    if qty == t["qty"]:
+        return
+    keys = ("status", "qty", "exit_date", "exit", "exit_reason", "gross", "charges", "net", "marks")
+    t["paper"] = {k: t[k] for k in keys}
+    if qty == 0:
+        t.update(status="skipped", qty=0, exit_date=None, exit=None, exit_reason="Not taken: " + why, gross=0.0,
+                 charges=0.0, net=0.0, marks=[])
+        return
+    f = qty / t["qty"]
+    fee = _fee("intraday" if t["kind"] == "intraday" else "swing", t["entry"] * qty)
+    t.update(qty=qty, gross=round(t["gross"] * f, 2),
+             charges=fee if t["status"] == "closed" else 0.0 if t["kind"] == "intraday" else round(fee / 2, 2),
+             marks=[dict(m, day_pnl=round(m["day_pnl"] * f, 2), total_pnl=round(m["total_pnl"] * f, 2)) for m in t["marks"]])
+    t["net"] = round(t["gross"] - t["charges"], 2)
+
+
+def apply(trades, con, prev, L=None, start=FROM):
+    """Size or skip every trade entered from `start` on, in entry order (each day the stock of the day first). A decision is
+    made once and kept: prev = the last published trades by id. Older trades keep their size and count in every limit."""
+    new = [t for t in trades if t["kind"] not in LATER and t.get("entry") and t["entry_date"] >= start]
+    todo = []
+    for t in new:
+        d = (prev.get(t["id"]) or {}).get("desk")
+        if d:
+            _resize(t, d["qty"], d["why"], d.get("cluster"))
+        else:
+            todo.append(t)
+    if not todo:
+        return trades
+    L = L or limits()
+    corr, secs = corr_fn(con, L), dict(con.execute("SELECT symbol, industry FROM industries").fetchall())
+    waiting = {t["id"] for t in todo}
+    for t in sorted(todo, key=lambda t: (t["entry_at"], t.get("top3") != 1, t.get("rank") or 0)):
+        rest = [x for x in trades if x["id"] not in waiting]
+        mult, dd = book_state(rest, t["entry_date"], L)
+        d = decide(t, _held(rest, t["entry_date"], secs), L, mult, corr, secs.get)
+        why = "account %.1f%% below its peak (limit %.0f%%)" % (100 * dd, 100 * L["dd_stop"]) if mult == 0 else d["checks"][-1]
+        _resize(t, d["qty"], why, d.get("cluster"))
+        waiting.discard(t["id"])
+    return trades
+
+
 PLAN_FILES = {"swing": "swing", "momentum": "mom", "oneaday": "oneaday"}
 
 
@@ -152,16 +253,7 @@ def plan_stops():
 def replay(log=print):
     L = limits()
     con = db.connect(read_only=True)
-    ret = _returns(con)
-    secs = dict(con.execute("SELECT symbol, industry FROM industries").fetchall())
-
-    def corr(a, b, day):
-        if a == b:
-            return 1.0
-        if a not in ret or b not in ret:
-            return 0.0
-        x = ret.loc[ret.index < pd.Timestamp(day), [a, b]].tail(L["corr_window"]).dropna()
-        return float(x[a].corr(x[b])) if len(x) >= 20 else 0.0
+    corr, secs = corr_fn(con, L), dict(con.execute("SELECT symbol, industry FROM industries").fetchall())
 
     band = bands(L)
     tr = [t for t in json.load(open(os.path.join(config.ROOT, "docs", "paper.json"), encoding="utf-8"))["trades"]
@@ -172,14 +264,22 @@ def replay(log=print):
     tr.sort(key=lambda t: t["entry_at"])
     book, rows, equity, peak, closed = [], [], float(L["capital"]), float(L["capital"]), {}
     pend = []                                            # (exit_key, net_rs, kind, ret, position)
+    days, taken, worst = sorted({m["date"] for t in tr for m in t["marks"]}), [], 0.0
+
+    def settle(before):                                  # equity at each close before this day, open trades included
+        nonlocal equity, peak, worst
+        while days and days[0] < before:
+            x = days.pop(0)
+            equity = L["capital"] + sum(s * pnl_at(k, x) for k, s in taken)
+            peak = max(peak, equity)
+            worst = max(worst, 1 - equity / peak)
     for t in tr:
         key = t["entry_at"]
         for x in sorted([p for p in pend if p[0] <= key], key=lambda p: p[0]):     # settle exits before this entry
-            equity += x[1]
-            peak = max(peak, equity)
             closed.setdefault(x[2], []).append(x[3])
             book.remove(x[4])
             pend.remove(x)
+        settle(t["entry_date"])
         mult, dd = multiplier(peak, equity, L)
         if paused(closed.get(t["kind"], []), L, band.get(t["kind"])):
             d = dict(action="BLOCK", qty=0, risk=0.0, checks=["strategy paused: last 20 trades below its backtest band"])
@@ -194,12 +294,15 @@ def replay(log=print):
             pos = dict(symbol=t["symbol"], kind=t["kind"], risk=d["risk"], notional=d["qty"] * float(t["entry"]),
                        sector=d["sector"], cluster=d["cluster"])
             book.append(pos)
+            taken.append((t, scale))
             if t["status"] == "closed":
                 ex = "%s %s" % (t["exit_date"], t.get("exit_time") or "15:30")
                 pend.append((ex, net, t["kind"], (t.get("net") or 0) / (t["entry"] * t["qty"]), pos))
+    settle("9999")
     df = pd.DataFrame(rows)
     open_risk = sum(p["risk"] for p in book)
     state = dict(equity=round(equity), peak=round(peak), drawdown_pct=round(100 * (1 - equity / peak), 2),
+                 worst_drawdown_pct=round(100 * worst, 2),
                  open_positions=len(book), open_risk_rs=round(open_risk), open_risk_pct=round(100 * open_risk / L["capital"], 2),
                  sectors=pd.Series([p["sector"] for p in book]).value_counts().to_dict() if book else {},
                  bands={k: round(100 * v, 3) for k, v in band.items()})

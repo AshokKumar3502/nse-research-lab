@@ -43,6 +43,7 @@ def _closed_paper(session):
         trades = []
     out = {}
     for t in trades:
+        t = dict(t, **(t.get("paper") or {}))      # the Rs 50,000 result, also when the risk limits resized or skipped it
         if t.get("kind") == "swing" and t.get("status") == "closed" and str(t.get("signal_date")) > h["to"] \
                 and t.get("exit_date") and str(t["exit_date"]) < str(session):
             out.setdefault(t["symbol"], []).append(float(t["net"]))
