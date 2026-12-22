@@ -73,8 +73,6 @@ def build_sql(con, start=None, end=None, top_n=500):
         "ff AS (SELECT NULL::DATE date, NULL::VARCHAR symbol, NULL::DOUBLE oi_chg_5d, NULL::DOUBLE fut_buildup_5d WHERE false),"
     if has["industry_pit"]:      # point in time, every stock (swing/industry_pit.py)
         ind_join = "ASOF LEFT JOIN industry_pit i ON i.sym_id = b.sym_id AND b.date >= i.valid_from"
-    elif has["industries"]:      # today's NSE lists only: leaks survival (see data/models/swing/REVIEW.md)
-        ind_join = "LEFT JOIN industries i ON i.symbol = b.sym_id"
     else:
         ind_join = "LEFT JOIN (SELECT NULL::VARCHAR symbol, NULL::VARCHAR industry WHERE false) i ON i.symbol = b.sym_id"
     res = """

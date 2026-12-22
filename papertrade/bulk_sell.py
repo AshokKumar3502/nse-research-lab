@@ -9,6 +9,7 @@ Benchmark: the average F&O stock (members on the deal day) over the same open ->
 Each evening: read NSE's bulk.csv (latest day), add new signals to data/picks/bulksell.json, settle every signal from eq_daily."""
 import csv, datetime, io, json, os
 
+from lab import scoreboard
 from warehouse import config, net
 
 PATH = os.path.join(config.DATA, "picks", "bulksell.json")
@@ -85,7 +86,8 @@ def summary(trades):
     ex = [t["excess"] for t in done if t.get("excess") is not None]
     return {"closed": len(done), "open": sum(t.get("status") == "open" for t in trades),
             "pnl": sum(t["pnl"] for t in done), "won": sum(t["ret"] > 0 for t in done),
-            "avg_excess": round(sum(ex) / len(ex), 2) if ex else None}
+            "avg_excess": round(sum(ex) / len(ex), 2) if ex else None,
+            "judge": scoreboard.judge([(t["day"], t["ret"]) for t in done], scoreboard.expected("bulksell"))}
 
 
 def alert(con, sig, log=print):

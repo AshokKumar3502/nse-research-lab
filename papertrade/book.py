@@ -28,6 +28,7 @@ import json
 import os
 
 from intraday import charges as mis
+from lab import scoreboard
 from swing import charges as cnc
 from warehouse import config
 
@@ -300,23 +301,27 @@ def daily(trades):
 
 
 def summary(trades):
-    def block(ts):
+    def block(ts, kind=None):
         closed = [t for t in ts if t["status"] == "closed"]
         opened = [t for t in ts if t["status"] == "open"]
         wins = [t for t in closed if t["net"] > 0]
-        return {"trades": len(ts), "closed": len(closed), "open": len(opened),
+        out = {"trades": len(ts), "closed": len(closed), "open": len(opened),
                 "pending": len([t for t in ts if t["status"] == "pending"]),
                 "realised": round(sum(t["net"] for t in closed), 2),
                 "unrealised": round(sum(t["gross"] for t in opened), 2),
                 "invested_open": round(sum((t["entry"] or 0) * t["qty"] for t in opened), 2),
                 "win_pct": round(len(wins) / len(closed) * 100, 1) if closed else None}
-    return {"swing": block([t for t in trades if t["kind"] == "swing"]),
+        if kind:
+            out["judge"] = scoreboard.judge([(t["signal_date"], t["net"] / (t["entry"] * t["qty"]) * 100) for t in closed if t["entry"] and t["qty"]],
+                                            scoreboard.expected(kind))
+        return out
+    return {"swing": block([t for t in trades if t["kind"] == "swing"], "swing"),
             "intraday": block([t for t in trades if t["kind"] == "intraday"]),
             "option": block([t for t in trades if t["kind"] == "option"]),
-            "results": block([t for t in trades if t["kind"] == "results"]),
-            "results5": block([t for t in trades if t["kind"] == "results5"]),
-            "oneaday": block([t for t in trades if t["kind"] == "oneaday"]),
-            "momentum": block([t for t in trades if t["kind"] == "momentum"]),
+            "results": block([t for t in trades if t["kind"] == "results"], "results"),
+            "results5": block([t for t in trades if t["kind"] == "results5"], "results5"),
+            "oneaday": block([t for t in trades if t["kind"] == "oneaday"], "oneaday"),
+            "momentum": block([t for t in trades if t["kind"] == "momentum"], "momentum"),
             "optbuy": block([t for t in trades if t["kind"] == "optbuy"]),
             "all": block(trades)}
 

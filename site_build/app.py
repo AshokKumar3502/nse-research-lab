@@ -1489,6 +1489,10 @@ function swingView() {
   h += `<h2>All swing stocks<span class="sub">Every stock on each day's list · tap a date</span></h2>
     <div class="seg" role="group" aria-label="Pick date">${ds.map(d => `<button type="button" data-swd="${d}" aria-pressed="${d === SWSEL}">${esc(fd(d))}</button>`).join("")}</div>
     <div id="swbatch" style="margin-top:10px">${swBatch(SWSEL)}</div>`;
+  const SB = [["swing", "Swing desk, 10 days"], ["results", "Results jump, 10 days"], ["results5", "Results jump, 5 days"], ["oneaday", "One stock a day"], ["momentum", "12-month momentum"], ["bulksell", "Big-player bulk sells"]]
+    .map(([k, n]) => [n, k === "bulksell" ? ((D.bulk_sell || {}).summary || {}).judge : ((D.summary || {})[k] || {}).judge]).filter(x => x[1]);
+  if (SB.length) h += `<h2>Live against the backtest<span class="sub">Paper trades · nothing is judged before 50 finished trades</span></h2><div class="list">` + SB.map(([n, j]) =>
+    `<div class="li"><div><b>${n}</b><div class="d">${esc(j.why)}</div></div><span class="pill ${j.verdict.startsWith("BELOW") ? "p-dn" : j.verdict.startsWith("TOO") ? "p-info" : "p-warn"}">${esc(j.verdict)}</span></div>`).join("") + `</div>`;
   const BS = D.bulk_sell, bt = BS ? (BS.trades || []).slice().reverse() : [], bsum = (BS && BS.summary) || {};
   h += `<h2>Big-player bulk sells · paper<span class="sub">UNPROVEN · ${esc((BS && BS.rule) || "F&O stock, net bulk sell >= Rs 5 cr; buy next open, stop -10%, else sell 5th close")} · no alerts · not investment advice</span></h2>
     <p class="sumline">${BS ? `Last deal list ${esc(fdl(BS.deal_day))} · ${bsum.closed || 0} closed, ${bsum.open || 0} open · closed P&L <b class="${cl(bsum.pnl)}">${sgn(bsum.pnl || 0)}</b>${bsum.avg_excess != null ? " · avg vs F&O stocks " + bsum.avg_excess + "%" : ""}` : "Starts with the next evening run."}</p>
