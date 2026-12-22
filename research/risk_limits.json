@@ -1,0 +1,15 @@
+{
+ "_note": "Step 6 risk limits (paper only). Edit numbers here only; research/risk_desk.py reads this file.",
+ "capital": 1000000,
+ "risk_per_trade_proven": 0.005,
+ "risk_per_trade_unproven": 0.0025,
+ "max_open_risk": 0.04,
+ "max_per_sector": 3,
+ "corr_window": 60,
+ "corr_limit": 0.7,
+ "dd_halve": 0.05,
+ "dd_stop": 0.10,
+ "pause_window": 20,
+ "pause_z": 1.645,
+ "proven": []
+}
