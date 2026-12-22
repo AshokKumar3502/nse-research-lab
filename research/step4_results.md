@@ -27,7 +27,7 @@ Details per check: `data/research/step4_results.json`, `data/research/step4_g.js
 - NSE's PIT feed returns almost nothing after April 2026, so E cannot be paper-tracked until that is explained.
 - The lab universe is today's top-500 by liquidity on each day; delisted names are included in daily data, so
   survivorship is small here (unlike minute data).
-- SHADOW means: record it, do not trade it.
+- SHADOW means: record it, do not trade it. A and E are recorded each evening by `papertrade/shadow.py` (cloud evening job, no Telegram, not in the paper book); `python -m papertrade.shadow report` settles them.
 
 ## Next step (needs your approval)
 Step 5 (screener) only makes sense with something that passed. Options: keep A and E in shadow (no alerts) and

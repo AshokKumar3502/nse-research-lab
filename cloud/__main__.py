@@ -455,6 +455,8 @@ def evening():
     _step("daily reel (backup)", _reel_backup)
     book = _step("paper trades", lambda: paper_update(db.connect(read_only=True), log=log))
     _step("bulk sells (paper)", lambda: __import__("papertrade.bulk_sell", fromlist=["run"]).run(db.connect(read_only=True), log=log))
+    if q["status"] != "fail":                  # Step 4 SHADOW ideas A and E: recorded only, no Telegram (user's choice, 22 Dec)
+        _step("shadow A/E (no alerts)", lambda: __import__("papertrade.shadow", fromlist=["run"]).run(db.connect(read_only=True), log=log))
     if book:                                   # EOD: day-wise P&L of every stock-of-the-day swing pick (user's choice, 17 Dec)
         _step("swing status", lambda: __import__("swing.scan", fromlist=["status_alert"]).status_alert(book, str(_sday), log=log))
     _step("site", site_build)
