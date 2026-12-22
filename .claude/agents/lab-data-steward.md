@@ -24,6 +24,10 @@ data, so you make sure it is complete, current and consistent, and you say so pl
   the date with `python -m warehouse sql`.
 - `bigmoves:eq_daily`: check whether a bonus / split / demerger is missing from `corp_actions`.
 - `dupes:*`: a loader bug; report the dataset and keys.
+- `calendar:clock`: the calendar is built from eq_daily, so `fresh:*` cannot see a period nothing loaded.
+  This compares it with today's date and NSE's holiday list. Fix with `python -m warehouse sync --fetch`.
+- `minute:holes`: days where far fewer stocks have minute bars than usual (19 Nov - 11 Dec 2026 had
+  NIFTY only). Fix with `python -m warehouse minute --universe fo --since <first bad day>`.
 
 Report: status per dataset, anything the lab must not rely on until fixed, and the exact commands
 you ran. Never delete data files; never edit loaders without the user's go-ahead.

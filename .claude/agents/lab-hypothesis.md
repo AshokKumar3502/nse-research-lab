@@ -13,7 +13,10 @@ ideas (the t hurdle grows with the number of trials). So propose few, well-reaso
 1. Read `data/lab/leaderboard.md` (what has been tried, what failed and why).
 2. Read `lab/spec.py` (the spec format and the allowed names) and `swing/features.py` (what each
    feature means).
-3. Do NOT run backtests or look at returns of a candidate idea before writing it down. Ideas must
+3. Pre-register every idea in `research/preregistration.md` (idea, market reason, exact rule and
+   thresholds, pass criteria) and add a row to `research/variant_log.csv` BEFORE any run. You may not
+   approve your own idea: only lab-skeptic, lab-risk and the user decide.
+4. Do NOT run backtests or look at returns of a candidate idea before writing it down. Ideas must
    come from a market mechanism, not from mining the data. Write the mechanism in `hypothesis`.
 
 ## Rules for a good idea

@@ -1,0 +1,38 @@
+date_logged,phase,family,variants_tried,count_basis,price_type,period,best_result,verdict,source
+2026-12-21,prior,NIFTY intraday rules (ORB/breakout/expiry-held options),40,estimate from memory note,REAL+MODEL,2017-2026,none survived real prices,no edge,nifty-intraday-no-edge
+2026-12-21,prior,9:45 breakout option buy (model artefact check),6,estimate,MODEL vs REAL,2019-2026,edge vanished on real candles,model artefact,option-model-buyer-bias
+2026-12-21,prior,Pick 2 of 12 ranking,12,memory note,MODEL,2022-2026,wide-range vs normal ranked best,model only,pick-2-of-12
+2026-12-21,prior,Crude breakouts and indicators,20,estimate,REAL,various,slow hourly EMA cross hint,unproven,crude-no-proven-edge
+2026-12-21,prior,Swing 5-day and 10-day selection,15,estimate,REAL,2016-2026,results-day jump; ranker decayed,decayed,swing-5day-selection;swing-10day-quality
+2026-12-21,prior,Intraday stock stops at 9:30,8,estimate,REAL,2022-2026,all lose after charges,no edge,intraday-stock-stops
+2026-12-21,prior,NIFTY straddle selling IV/RV,6,estimate,MODEL,2019-2026,+1843/wk t 2.36,unproven,nifty-straddle-vrp
+2026-12-21,prior,News direction,6,estimate,REAL,2022-2026,none,no edge,news-direction-test
+2026-12-21,prior,3-min confirm entry stops,4,estimate,MODEL,2022-2026,+75/day t 2.64 with option-low stop,model only (now live),breakout-3min-confirm
+2026-12-21,prior,Pick one by volume,4,estimate,MODEL,2022-2026,rvol>=2 beat random,model only,pick-one-rvol
+2026-12-21,prior,Index daily rules (trend/breakout/TOM/RSI2/VIX),15,estimate,REAL,2017-2026,turn-of-month hint,no edge,index-daily-rules
+2026-12-21,prior,FII participant OI,6,estimate,REAL,2017-2026,none,no edge,fii-oi-no-edge
+2026-12-21,prior,Expiry cheap options and 14:15 straddle,4,estimate,REAL/calibrated,2019-2026,both lose,no edge,expiry-cheap-options
+2026-12-21,prior,Option-chain OI (PCR/max pain/walls),8,estimate,REAL,2017-2026,weekly PCR decayed,no edge,option-chain-oi-no-edge
+2026-12-21,prior,Fake breakout other indices,6,estimate,MODEL,2022-2026,random,no edge,fakebo-other-indices
+2026-12-21,prior,Pick NIFTY filter,3,estimate,MODEL,2022-2026,helped 2022-25,adopted (live),pick-nifty-filter
+2026-12-21,prior,F&O 20 strategies DSR,20,memory note,REAL,2019-2026,none passes DSR,no edge,fo-20-strategies-dsr
+2026-12-21,prior,Pre-open imbalance and heavyweight lead,6,estimate,REAL,2018-2024,below costs,no edge,preopen-heavyweight-lead
+2026-12-21,prior,Hedged spreads and swing alpha,6,estimate,MODEL/REAL,2016-2026,decayed,no edge,diagnostics-spreads-swing-alpha
+2026-12-21,prior,FVG retest on the 11,4,estimate,MODEL,2022-2026,coin flip with fill rule,no edge,fvg-no-edge
+2026-12-21,prior,Bulk/block deals and delivery,8,estimate,REAL,2016-2026,bulk-sell contrarian t 2.2 DSR 0.97,borderline (paper-tracked),big-player-deals-delivery
+2026-12-21,prior,Strike choice ITM-1/ATM/OTM-1,3,memory note,MODEL entry REAL exit,2022-2026,same order on coin-flip side,no difference,strike-choice-itm-otm
+2026-12-21,prior,Plain BO small take-profit,6,memory note,MODEL,2022-2026,all lose,no edge,plain-bo-small-target
+2026-12-21,prior,ITM-2 stop cap,5,memory note,MODEL,2022-2026,+6/trade t 0.46,no change,itm2-stop-cap
+2026-12-21,1,Pick diagnosis T2 splits (picks + all entries),94,exact (47 buckets x 2 populations),MODEL,2022-2026,gap-with +1416 t 2.57; rvol 2x+ +1242 t 2.99,diagnostic only - not a tradable variant yet,research/loser_diagnosis.md
+2026-12-21,1,Pick diagnosis T3 ablations,8,exact,MODEL,2022-2026,no 5-min check +758/trade; no T3 +716/trade,suspect model artefact - needs real candles,research/loser_diagnosis.md
+2026-12-21,2,Candidate C: exit rules on REAL option candles (no_early / no_t3 / hold) x 3 populations,9,exact (3 variants x all/near/picks),REAL (MODEL on same trades for comparison),2026-11-16..2026-12-18,no 5-min check +102/trade t 0.2 real (model +1004),no improvement - keep live exits; Phase 1 cause #1 was model artefact,research/realcandles_exits.md
+2026-12-21,2,Institutional alignment (oi/delivery/fii_idx/fii_stk/nifty/crowd + score) on 9:45 share breakouts,7,exact (6 inputs + score; thresholds fixed before run),REAL share prices,2022-01-03..2026-11-19,score 2+ vs -2- gap +0.141% t 2.89 in 2022-24 then +0.007% t 0.12 in 2025-on,NO EDGE SHOWN on all 7 (edge was 2022 only),research/institution.py
+2026-12-21,step1,T-2026-12-21-01 fo_long_buildup with all-expiry futures OI (pre-registered),1,exact (lab trial 26; hurdle 3.10),REAL share prices (lab labels),2017-01-02..2026-11-17,-0.333%/period t -2.11 (control nearest-expiry -0.524% t -3.09),REJECTED - 7 critical checks failed; OI fix changes 36% of buildup signs but no edge,research/oi_allexp.py
+2026-12-21,step4,T-02 A results_jump exactly as specified (re-check vs honest hurdle),1,exact (pre-registered),REAL share prices (lab labels),2017-2026,"+1.88%/20d, t 3.33 < 3.80, DSR 0.65, 6/10 yrs, best 5% = 85% of profit",SHADOW,research/step4_tests.py
+2026-12-21,step4,T-03 B results_jump + deliv_z > 1,1,exact (pre-registered),REAL share prices,2017-2026,"15 trades, t 0.52",TOO LITTLE DATA,research/step4_tests.py
+2026-12-21,step4,T-04 E promoter open-market buying >= Rs 1 cr (SEBI PIT),1,exact (pre-registered),REAL share prices,2018-2026,"+0.85%/20d, t 2.24, DSR 0.24, not better than random (p 0.35), negative without best 5%",SHADOW,research/step4_tests.py
+2026-12-21,step4,T-05 G swing model with all-expiry OI vs current,1,exact (pre-registered),REAL share prices,2019-2026 OOS,"model_top/stop +0.69%/10d t 1.62 vs control +0.66% t 1.58; DSR 0.09; negative without best 5%; 6/8 yrs",REJECTED,research/step4_swing_oi.py
+2026-12-22,sip,T-06 Stocks in Play A (0.1 ATR stop),1,exact (pre-registered),REAL minute bars,2022-2024 dev,"1 trade: cost rule removes 2,665",REJECTED,research/stocks_in_play.py
+2026-12-22,sip,T-07 Stocks in Play B (candle stop),1,exact (pre-registered),REAL minute bars,2022-2024 dev,"2,306 trades -0.055%/trade t -1.89",REJECTED,research/stocks_in_play.py
+2026-12-22,sip,T-08 Stocks in Play C (0.5 ATR stop),1,exact (pre-registered),REAL minute bars,2022-2024 dev,"2,161 trades -0.055% t -1.16",REJECTED,research/stocks_in_play.py
+2026-12-22,sip,T-09 Stocks in Play D (C + NIFTY same way) chosen,1,exact (pre-registered),REAL minute bars,2022-24 dev / 2025-26 holdout,"dev t 0.28; holdout 741 trades +0.012% PF 1.01 t 0.13, loses at 0.10% slip and without best 5 days",REJECTED,research/stocks_in_play.py
