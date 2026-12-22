@@ -2,7 +2,29 @@
  "day": "2026-12-22",
  "index": "DIXON",
  "status": "waiting",
- "updated": "09:40",
+ "updated": "09:50",
  "rule": "DIXON 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
- "note": "The range builds from 9:15 to 9:45"
+ "range_width": 1.3707,
+ "wide_ratio": 0.992,
+ "priority": false,
+ "range_high": 12779.0,
+ "range_low": 12606.0,
+ "step": 100,
+ "index_last": 12619.0,
+ "index_last_at": "09:50",
+ "near": [
+  {
+   "side": "PE",
+   "at": "09:47",
+   "price": 12611.0,
+   "edge": 12606.0,
+   "strike": 12800
+  }
+ ],
+ "poke": {
+  "low": "09:48"
+ },
+ "warn": [],
+ "slots_used": 0,
+ "note": "Watching for a breakout until 13:00"
 }
