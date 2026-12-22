@@ -32,3 +32,7 @@ date_logged,phase,family,variants_tried,count_basis,price_type,period,best_resul
 2026-12-21,step4,T-03 B results_jump + deliv_z > 1,1,exact (pre-registered),REAL share prices,2017-2026,"15 trades, t 0.52",TOO LITTLE DATA,research/step4_tests.py
 2026-12-21,step4,T-04 E promoter open-market buying >= Rs 1 cr (SEBI PIT),1,exact (pre-registered),REAL share prices,2018-2026,"+0.85%/20d, t 2.24, DSR 0.24, not better than random (p 0.35), negative without best 5%",SHADOW,research/step4_tests.py
 2026-12-21,step4,T-05 G swing model with all-expiry OI vs current,1,exact (pre-registered),REAL share prices,2019-2026 OOS,"model_top/stop +0.69%/10d t 1.62 vs control +0.66% t 1.58; DSR 0.09; negative without best 5%; 6/8 yrs",REJECTED,research/step4_swing_oi.py
+2026-12-22,sip,T-06 Stocks in Play A (0.1 ATR stop),1,exact (pre-registered),REAL minute bars,2022-2024 dev,"1 trade: cost rule removes 2,665",REJECTED,research/stocks_in_play.py
+2026-12-22,sip,T-07 Stocks in Play B (candle stop),1,exact (pre-registered),REAL minute bars,2022-2024 dev,"2,306 trades -0.055%/trade t -1.89",REJECTED,research/stocks_in_play.py
+2026-12-22,sip,T-08 Stocks in Play C (0.5 ATR stop),1,exact (pre-registered),REAL minute bars,2022-2024 dev,"2,161 trades -0.055% t -1.16",REJECTED,research/stocks_in_play.py
+2026-12-22,sip,T-09 Stocks in Play D (C + NIFTY same way) chosen,1,exact (pre-registered),REAL minute bars,2022-24 dev / 2025-26 holdout,"dev t 0.28; holdout 741 trades +0.012% PF 1.01 t 0.13, loses at 0.10% slip and without best 5 days",REJECTED,research/stocks_in_play.py
