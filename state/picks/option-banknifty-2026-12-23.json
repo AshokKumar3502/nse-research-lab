@@ -1,8 +1,8 @@
 {
  "day": "2026-12-23",
  "index": "BANKNIFTY",
- "status": "waiting",
- "updated": "10:30",
+ "status": "no trade",
+ "updated": "10:32",
  "rule": "BANKNIFTY 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 0.7758,
  "wide_ratio": 1.181,
@@ -10,8 +10,8 @@
  "range_high": 62801.35,
  "range_low": 62315.2,
  "step": 100,
- "index_last": 62267.7,
- "index_last_at": "10:29",
+ "index_last": 62349.1,
+ "index_last_at": "10:32",
  "near": [
   {
    "side": "CE",
@@ -33,5 +33,7 @@
  "slots_used": 2,
  "signal_at": "2026-12-23 10:26",
  "side": "PE",
- "note": "Breakout: the 3-minute candle is forming"
+ "confirm_high": 62317.2,
+ "confirm_low": 62251.2,
+ "note": "Broke the other end of the 3-minute candle first"
 }
