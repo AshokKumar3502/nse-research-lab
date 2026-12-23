@@ -2,7 +2,7 @@
  "day": "2026-12-23",
  "index": "LAURUSLABS",
  "status": "open",
- "updated": "09:57",
+ "updated": "10:00",
  "rule": "LAURUSLABS 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ITM-2 option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 1.2098,
  "wide_ratio": 0.8,
@@ -10,12 +10,12 @@
  "range_high": 2873.0,
  "range_low": 2838.4,
  "step": 20,
- "index_last": 2874.9,
- "index_last_at": "09:57",
+ "index_last": 2883.5,
+ "index_last_at": "10:00",
  "near": [],
  "poke": {},
  "warn": [],
- "slots_used": 0,
+ "slots_used": 1,
  "signal_at": "2026-12-23 09:48",
  "side": "CE",
  "confirm_high": 2880.9,
@@ -39,25 +39,43 @@
  "pick": false,
  "pick_levels": [],
  "take": true,
- "last": 60.75,
- "last_at": "2026-12-23 09:57",
+ "last": 69.0,
+ "last_at": "2026-12-23 10:00",
  "targets": [
   66.22,
   72.24,
   78.26
  ],
- "target_hits": [],
- "opt_high": 63.0,
- "opt_high_at": "09:56",
- "mfe_pct": 4.65,
+ "target_hits": [
+  {
+   "t": 1,
+   "at": "09:57",
+   "price": 66.22
+  }
+ ],
+ "opt_high": 69.05,
+ "opt_high_at": "09:58",
+ "mfe_pct": 14.7,
  "mae_pct": -0.08,
  "path": [
   [
    "09:56",
    60.75
+  ],
+  [
+   "09:57",
+   65.55
+  ],
+  [
+   "09:58",
+   69.05
+  ],
+  [
+   "09:59",
+   69.0
   ]
  ],
- "gross": 233.75,
+ "gross": 3740.0,
  "charges": 0.0,
- "net": 233.75
+ "net": 3740.0
 }
