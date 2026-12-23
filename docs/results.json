@@ -1,6 +1,6 @@
 {
- "built": "23 Dec 2026, 09:16 IST",
- "last_session": "2026-12-22",
+ "built": "23 Dec 2026, 18:50 IST",
+ "last_session": "2026-12-23",
  "intraday": {
   "created_at": "2026-11-19 21:00",
   "decision_time": "09:30",
@@ -828,7 +828,7 @@
   }
  },
  "monitor": {
-  "built": "2026-12-23 09:16 IST",
+  "built": "2026-12-23 18:47 IST",
   "strategies": [
    {
     "n": 10,
@@ -865,18 +865,18 @@
     "blocked": "HALTED: data checks failed: minute:holes"
    },
    {
-    "n": 13,
-    "live_mean_pct": 2.928,
+    "n": 14,
+    "live_mean_pct": 2.391,
     "bt_mean_pct": 1.031,
-    "live_total_pct": 38.06,
-    "live_win_pct": 76.9,
+    "live_total_pct": 33.48,
+    "live_win_pct": 71.4,
     "live_max_dd_pct": -5.9,
     "status": "GREEN",
     "reasons": [
      "in line with the backtest"
     ],
-    "z": 1.09,
-    "cusum_low": -0.2,
+    "z": 0.81,
+    "cusum_low": -0.4,
     "losing_run": 2,
     "strategy": "swing_model",
     "blocked": "HALTED: data checks failed: minute:holes"
