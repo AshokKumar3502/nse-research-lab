@@ -1,8 +1,8 @@
 {
  "day": "2026-12-24",
  "index": "NIFTY",
- "status": "open",
- "updated": "10:54",
+ "status": "closed",
+ "updated": "10:57",
  "rule": "NIFTY 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ITM-2 option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 0.329,
  "wide_ratio": 0.568,
@@ -10,8 +10,8 @@
  "range_high": 25496.25,
  "range_low": 25412.65,
  "step": 50,
- "index_last": 25313.8,
- "index_last_at": "10:53",
+ "index_last": 25294.45,
+ "index_last_at": "10:57",
  "near": [],
  "poke": {},
  "warn": [],
@@ -32,8 +32,11 @@
  "vol_ratio": 0.84,
  "vol_ok": false,
  "take": false,
- "last": 217.4,
- "last_at": "2026-12-24 10:53",
+ "exit": 231.08,
+ "exit_at": "2026-12-24 10:55",
+ "last": 231.08,
+ "last_at": "2026-12-24 10:55",
+ "why": "Target T3",
  "targets": [
   195.53,
   213.3,
@@ -49,11 +52,16 @@
    "t": 2,
    "at": "10:19",
    "price": 213.3
+  },
+  {
+   "t": 3,
+   "at": "10:55",
+   "price": 231.08
   }
  ],
- "opt_high": 224.3,
- "opt_high_at": "10:36",
- "mfe_pct": 26.19,
+ "opt_high": 233.0,
+ "opt_high_at": "10:55",
+ "mfe_pct": 31.08,
  "mae_pct": -8.86,
  "path": [
   [
@@ -299,9 +307,21 @@
   [
    "10:52",
    217.4
+  ],
+  [
+   "10:53",
+   221.95
+  ],
+  [
+   "10:54",
+   229.4
+  ],
+  [
+   "10:55",
+   228.6
   ]
  ],
- "gross": 2577.25,
- "charges": 0.0,
- "net": 2577.25
+ "gross": 3466.45,
+ "charges": 73.55,
+ "net": 3392.9
 }
