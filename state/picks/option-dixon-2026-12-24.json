@@ -1,17 +1,17 @@
 {
  "day": "2026-12-24",
  "index": "DIXON",
- "status": "waiting",
- "updated": "11:40",
- "rule": "DIXON 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
+ "status": "open",
+ "updated": "11:44",
+ "rule": "DIXON 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ITM-2 option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 1.9562,
  "wide_ratio": 1.415,
  "priority": true,
  "range_high": 12614.0,
  "range_low": 12370.0,
  "step": 100,
- "index_last": 12358.0,
- "index_last_at": "11:40",
+ "index_last": 12350.0,
+ "index_last_at": "11:43",
  "near": [
   {
    "side": "PE",
@@ -26,5 +26,56 @@
  "slots_used": 1,
  "signal_at": "2026-12-24 11:37",
  "side": "PE",
- "note": "Breakout: the 3-minute candle is forming"
+ "confirm_high": 12367.0,
+ "confirm_low": 12355.0,
+ "strike": 12750.0,
+ "expiry": "2026-12-29",
+ "symbol": "DIXON 12750 PE",
+ "lot": 50,
+ "key": "NSE_FO|88010",
+ "entry_at": "2026-12-24 11:42",
+ "entry": 381.05,
+ "sl_index": 12614.0,
+ "sl_option": 249.8,
+ "vol_ratio": 7.11,
+ "vol_ok": null,
+ "or_rvol": 0.675,
+ "flow": 0.087,
+ "pick_ok": false,
+ "nifty_move": 0.596,
+ "early": false,
+ "pick": false,
+ "pick_levels": [],
+ "take": true,
+ "last": 423.15,
+ "last_at": "2026-12-24 11:44",
+ "targets": [
+  419.16,
+  457.26,
+  495.37
+ ],
+ "target_hits": [
+  {
+   "t": 1,
+   "at": "11:43",
+   "price": 419.16
+  }
+ ],
+ "opt_high": 424.5,
+ "opt_high_at": "11:43",
+ "mfe_pct": 11.4,
+ "mae_pct": 0.0,
+ "path": [
+  [
+   "11:42",
+   381.05
+  ],
+  [
+   "11:43",
+   423.15
+  ]
+ ],
+ "gross": 2105.0,
+ "charges": 0.0,
+ "net": 2105.0
 }
