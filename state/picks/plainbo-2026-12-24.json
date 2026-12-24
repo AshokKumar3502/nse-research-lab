@@ -1,0 +1,205 @@
+{
+ "NIFTY": {
+  "side": "PE",
+  "at": "09:45",
+  "price": 25400.75,
+  "range_high": 25496.25,
+  "range_low": 25412.65,
+  "checks": [
+   true,
+   true,
+   true,
+   false,
+   false,
+   false,
+   true,
+   true
+  ],
+  "score": 5,
+  "strike": 25500,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 25271.9,
+   "ret_pct": 0.457,
+   "ret_rangestop_pct": 0.457,
+   "range_stop_at": null
+  }
+ },
+ "SENSEX": {
+  "side": "PE",
+  "at": "09:45",
+  "price": 82607.52,
+  "range_high": 82998.66,
+  "range_low": 82663.71,
+  "checks": [
+   true,
+   true,
+   true,
+   false,
+   false,
+   false,
+   true,
+   true
+  ],
+  "score": 5,
+  "strike": 82800,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 82196.28,
+   "ret_pct": 0.448,
+   "ret_rangestop_pct": 0.448,
+   "range_stop_at": null
+  }
+ },
+ "BANKNIFTY": {
+  "side": "CE",
+  "at": "12:44",
+  "price": 63152.05,
+  "range_high": 63107.05,
+  "range_low": 62666.0,
+  "checks": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   true
+  ],
+  "score": 2,
+  "strike": 63000,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 62978.1,
+   "ret_pct": -0.325,
+   "ret_rangestop_pct": -0.325,
+   "range_stop_at": null
+  }
+ },
+ "GODREJPROP": {
+  "side": "PE",
+  "at": "10:44",
+  "price": 1799.5,
+  "range_high": 1823.0,
+  "range_low": 1800.9,
+  "checks": [
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   true,
+   true
+  ],
+  "score": 4,
+  "strike": 1840,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 1781.5,
+   "ret_pct": 0.95,
+   "ret_rangestop_pct": 0.95,
+   "range_stop_at": null
+  }
+ },
+ "BSE": {
+  "side": "PE",
+  "at": "12:38",
+  "price": 4283.9,
+  "range_high": 4332.7,
+  "range_low": 4286.1,
+  "checks": [
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "score": 2,
+  "strike": 4400,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 4244.9,
+   "ret_pct": 0.86,
+   "ret_rangestop_pct": 0.86,
+   "range_stop_at": null
+  }
+ },
+ "LAURUSLABS": {
+  "side": "CE",
+  "at": "10:25",
+  "price": 2900.3,
+  "range_high": 2895.0,
+  "range_low": 2871.4,
+  "checks": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   true,
+   true
+  ],
+  "score": 3,
+  "strike": 2860,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 2919.1,
+   "ret_pct": 0.598,
+   "ret_rangestop_pct": 0.598,
+   "range_stop_at": null
+  }
+ },
+ "DIXON": {
+  "side": "PE",
+  "at": "11:37",
+  "price": 12365.0,
+  "range_high": 12614.0,
+  "range_low": 12370.0,
+  "checks": [
+   true,
+   true,
+   false,
+   false,
+   true,
+   false,
+   true,
+   true
+  ],
+  "score": 5,
+  "strike": 12600,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 12368.0,
+   "ret_pct": -0.074,
+   "ret_rangestop_pct": -0.074,
+   "range_stop_at": null
+  }
+ }
+}
