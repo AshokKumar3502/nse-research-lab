@@ -1,8 +1,8 @@
 {
  "day": "2026-12-24",
  "index": "GODREJPROP",
- "status": "open",
- "updated": "13:10",
+ "status": "closed",
+ "updated": "13:14",
  "rule": "GODREJPROP 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ITM-2 option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 1.2175,
  "wide_ratio": 0.711,
@@ -10,8 +10,8 @@
  "range_high": 1823.0,
  "range_low": 1800.9,
  "step": 20,
- "index_last": 1789.3,
- "index_last_at": "13:10",
+ "index_last": 1785.9,
+ "index_last_at": "13:13",
  "near": [
   {
    "side": "PE",
@@ -49,8 +49,11 @@
  "pick": false,
  "pick_levels": [],
  "take": true,
- "last": 55.75,
- "last_at": "2026-12-24 13:10",
+ "exit": 56.9,
+ "exit_at": "2026-12-24 13:13",
+ "last": 56.9,
+ "last_at": "2026-12-24 13:13",
+ "why": "Target T3",
  "targets": [
   47.8,
   52.14,
@@ -66,11 +69,16 @@
    "t": 2,
    "at": "12:58",
    "price": 52.14
+  },
+  {
+   "t": 3,
+   "at": "13:13",
+   "price": 56.49
   }
  ],
- "opt_high": 55.75,
- "opt_high_at": "12:58",
- "mfe_pct": 28.31,
+ "opt_high": 56.9,
+ "opt_high_at": "13:13",
+ "mfe_pct": 30.96,
  "mae_pct": -0.92,
  "path": [
   [
@@ -624,9 +632,25 @@
   [
    "13:09",
    55.75
+  ],
+  [
+   "13:10",
+   55.9
+  ],
+  [
+   "13:11",
+   55.9
+  ],
+  [
+   "13:12",
+   55.9
+  ],
+  [
+   "13:13",
+   56.75
   ]
  ],
- "gross": 3997.5,
- "charges": 0.0,
- "net": 3997.5
+ "gross": 4371.25,
+ "charges": 79.6,
+ "net": 4291.65
 }
