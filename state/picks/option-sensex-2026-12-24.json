@@ -1,8 +1,8 @@
 {
  "day": "2026-12-24",
  "index": "SENSEX",
- "status": "open",
- "updated": "09:53",
+ "status": "closed",
+ "updated": "09:56",
  "rule": "SENSEX 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ITM-2 option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 0.4052,
  "wide_ratio": 0.711,
@@ -10,8 +10,8 @@
  "range_high": 82998.66,
  "range_low": 82663.71,
  "step": 100,
- "index_last": 82528.24,
- "index_last_at": "09:52",
+ "index_last": 82612.4,
+ "index_last_at": "09:55",
  "near": [],
  "poke": {},
  "warn": [],
@@ -32,8 +32,11 @@
  "vol_ratio": 0.84,
  "vol_ok": false,
  "take": false,
- "last": 293.05,
- "last_at": "2026-12-24 09:53",
+ "exit": 297.15,
+ "exit_at": "2026-12-24 09:55",
+ "last": 297.15,
+ "last_at": "2026-12-24 09:55",
+ "why": "5-min exit: option below entry",
  "targets": [
   333.96,
   364.32,
@@ -49,7 +52,7 @@
  "opt_high": 340.45,
  "opt_high_at": "09:50",
  "mfe_pct": 12.14,
- "mae_pct": -4.28,
+ "mae_pct": -6.62,
  "path": [
   [
    "09:50",
@@ -62,9 +65,21 @@
   [
    "09:52",
    293.05
+  ],
+  [
+   "09:53",
+   299.0
+  ],
+  [
+   "09:54",
+   288.5
+  ],
+  [
+   "09:55",
+   297.15
   ]
  ],
- "gross": -211.0,
- "charges": 0.0,
- "net": -211.0
+ "gross": -129.0,
+ "charges": 58.29,
+ "net": -187.29
 }
