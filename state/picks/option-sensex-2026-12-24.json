@@ -1,17 +1,17 @@
 {
  "day": "2026-12-24",
  "index": "SENSEX",
- "status": "waiting",
- "updated": "09:50",
- "rule": "SENSEX 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
+ "status": "open",
+ "updated": "09:52",
+ "rule": "SENSEX 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ITM-2 option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 0.4052,
  "wide_ratio": 0.711,
  "priority": false,
  "range_high": 82998.66,
  "range_low": 82663.71,
  "step": 100,
- "index_last": 82586.93,
- "index_last_at": "09:50",
+ "index_last": 82528.24,
+ "index_last_at": "09:52",
  "near": [],
  "poke": {},
  "warn": [],
@@ -20,5 +20,47 @@
  "side": "PE",
  "confirm_high": 82627.03,
  "confirm_low": 82539.14,
- "note": "Breakout: waiting for the 3-minute confirmation"
+ "strike": 82800,
+ "expiry": "2026-12-24",
+ "symbol": "SENSEX 82800 PE",
+ "lot": 20,
+ "key": "BSE_FO|825552",
+ "entry_at": "2026-12-24 09:50",
+ "entry": 303.6,
+ "sl_index": 82998.66,
+ "sl_option": 113.1,
+ "vol_ratio": 0.84,
+ "vol_ok": false,
+ "take": false,
+ "last": 335.85,
+ "last_at": "2026-12-24 09:52",
+ "targets": [
+  333.96,
+  364.32,
+  394.68
+ ],
+ "target_hits": [
+  {
+   "t": 1,
+   "at": "09:50",
+   "price": 333.96
+  }
+ ],
+ "opt_high": 340.45,
+ "opt_high_at": "09:50",
+ "mfe_pct": 12.14,
+ "mae_pct": -1.28,
+ "path": [
+  [
+   "09:50",
+   330.75
+  ],
+  [
+   "09:51",
+   335.85
+  ]
+ ],
+ "gross": 645.0,
+ "charges": 0.0,
+ "net": 645.0
 }
