@@ -36,3 +36,11 @@ date_logged,phase,family,variants_tried,count_basis,price_type,period,best_resul
 2026-12-22,sip,T-07 Stocks in Play B (candle stop),1,exact (pre-registered),REAL minute bars,2022-2024 dev,"2,306 trades -0.055%/trade t -1.89",REJECTED,research/stocks_in_play.py
 2026-12-22,sip,T-08 Stocks in Play C (0.5 ATR stop),1,exact (pre-registered),REAL minute bars,2022-2024 dev,"2,161 trades -0.055% t -1.16",REJECTED,research/stocks_in_play.py
 2026-12-22,sip,T-09 Stocks in Play D (C + NIFTY same way) chosen,1,exact (pre-registered),REAL minute bars,2022-24 dev / 2025-26 holdout,"dev t 0.28; holdout 741 trades +0.012% PF 1.01 t 0.13, loses at 0.10% slip and without best 5 days",REJECTED,research/stocks_in_play.py
+2026-12-25,swing2-5,T-10 Results jump hold 3,1,exact (pre-registered),REAL share prices,2017-2022 dev / 2023-26 holdout,dev 331 trades +0.605% t 1.56; 2023-26 334 trades -0.493% t -1.51,REJECTED,research/swing_2_5.py
+2026-12-25,swing2-5,T-10 Results jump hold 5,1,exact (pre-registered),REAL share prices,2017-2022 dev / 2023-26 holdout,dev 287 trades +0.919% t 1.92; 2023-26 255 trades -0.172% t 0.04,REJECTED,research/swing_2_5.py
+2026-12-25,swing2-5,T-10 Results jump + delivery hold 3,1,exact (pre-registered),REAL share prices,2017-2022 dev / 2023-26 holdout,"not run: 20 signals in 2017-22, 6 in 2023-26",REJECTED,research/swing_2_5.py
+2026-12-25,swing2-5,T-10 Results jump + delivery hold 5,1,exact (pre-registered),REAL share prices,2017-2022 dev / 2023-26 holdout,"not run: 20 signals in 2017-22, 6 in 2023-26",REJECTED,research/swing_2_5.py
+2026-12-25,swing2-5,T-10 Volume breakout hold 3,1,exact (pre-registered),REAL share prices,2017-2022 dev / 2023-26 holdout,dev 1101 trades -0.703% t -4.44,REJECTED,research/swing_2_5.py
+2026-12-25,swing2-5,T-10 Volume breakout hold 5,1,exact (pre-registered),REAL share prices,2017-2022 dev / 2023-26 holdout,dev 774 trades -0.348% t -1.45,REJECTED,research/swing_2_5.py
+2026-12-25,swing2-5,T-10 Bulk/block net buying hold 3,1,exact (pre-registered),REAL share prices,2017-2022 dev / 2023-26 holdout,dev 178 trades -0.575% t -1.49,REJECTED,research/swing_2_5.py
+2026-12-25,swing2-5,T-10 Bulk/block net buying hold 5,1,exact (pre-registered),REAL share prices,2017-2022 dev / 2023-26 holdout,dev 168 trades -0.595% t -0.81,REJECTED,research/swing_2_5.py
