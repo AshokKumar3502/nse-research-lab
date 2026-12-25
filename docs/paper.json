@@ -1,5 +1,5 @@
 {
- "built": "2026-12-25 15:20 IST",
+ "built": "2026-12-25 18:51 IST",
  "stake": 50000.0,
  "last_session": "2026-12-24",
  "summary": {
@@ -11,7 +11,11 @@
    "realised": 23867.6,
    "unrealised": 15049.22,
    "invested_open": 1036682.27,
-   "win_pct": 57.2
+   "win_pct": 57.2,
+   "judge": {
+    "verdict": "AS EXPECTED",
+    "why": "live +1.92% a trade; the backtest expects -2.16% to +4.16% over 15 finished signal days"
+   }
   },
   "intraday": {
    "trades": 100,
@@ -41,7 +45,11 @@
    "realised": 0,
    "unrealised": 0,
    "invested_open": 0,
-   "win_pct": null
+   "win_pct": null,
+   "judge": {
+    "verdict": "TOO EARLY TO JUDGE",
+    "why": "0 of 50 finished trades"
+   }
   },
   "results5": {
    "trades": 0,
@@ -51,7 +59,11 @@
    "realised": 0,
    "unrealised": 0,
    "invested_open": 0,
-   "win_pct": null
+   "win_pct": null,
+   "judge": {
+    "verdict": "TOO EARLY TO JUDGE",
+    "why": "0 of 50 finished trades"
+   }
   },
   "oneaday": {
    "trades": 5,
@@ -61,7 +73,11 @@
    "realised": 5489.05,
    "unrealised": 0,
    "invested_open": 0,
-   "win_pct": 60.0
+   "win_pct": 60.0,
+   "judge": {
+    "verdict": "TOO EARLY TO JUDGE",
+    "why": "5 of 50 finished trades"
+   }
   },
   "momentum": {
    "trades": 20,
@@ -71,7 +87,11 @@
    "realised": 42403.82,
    "unrealised": 3853.07,
    "invested_open": 496303.25,
-   "win_pct": 90.0
+   "win_pct": 90.0,
+   "judge": {
+    "verdict": "TOO EARLY TO JUDGE",
+    "why": "10 of 50 finished trades"
+   }
   },
   "optbuy": {
    "trades": 1,
