@@ -1,0 +1,42 @@
+{
+ "day": "2026-12-24",
+ "index": "LAURUSLABS",
+ "status": "no trade",
+ "updated": "15:15",
+ "rule": "LAURUSLABS 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ITM-2 option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
+ "range_width": 0.8177,
+ "wide_ratio": 0.541,
+ "priority": false,
+ "range_high": 2895.0,
+ "range_low": 2871.4,
+ "step": 20,
+ "index_last": 2919.1,
+ "index_last_at": "15:15",
+ "near": [
+  {
+   "side": "CE",
+   "at": "10:14",
+   "price": 2894.9,
+   "edge": 2895.0,
+   "strike": 2860
+  }
+ ],
+ "poke": {},
+ "warn": [],
+ "slots_used": 1,
+ "signal_at": "2026-12-24 10:25",
+ "side": "CE",
+ "confirm_high": 2905.0,
+ "confirm_low": 2899.4,
+ "nifty_move": -0.616,
+ "skipped": "nifty",
+ "note": "Skipped: NIFTY -0.62% against the CE since 9:15 (filter: more than 0.2% against)",
+ "regret": {
+  "net": -309.07,
+  "why": "Time exit",
+  "exit": 62.45,
+  "exit_at": "15:15",
+  "rule": "NIFTY skip",
+  "better": -309.07
+ }
+}

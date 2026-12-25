@@ -1,0 +1,32 @@
+{
+ "day": "2026-12-23",
+ "index": "ADANIENT",
+ "status": "no trade",
+ "updated": "15:15",
+ "rule": "ADANIENT 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
+ "range_width": 0.9567,
+ "wide_ratio": 0.728,
+ "priority": false,
+ "range_high": 2277.4,
+ "range_low": 2255.7,
+ "step": 50,
+ "index_last": 2250.6,
+ "index_last_at": "15:15",
+ "near": [
+  {
+   "side": "PE",
+   "at": "11:16",
+   "price": 2257.5,
+   "edge": 2255.7,
+   "strike": 2350
+  }
+ ],
+ "poke": {},
+ "warn": [],
+ "slots_used": 2,
+ "signal_at": "2026-12-23 11:39",
+ "side": "PE",
+ "confirm_high": 2256.7,
+ "confirm_low": 2252.2,
+ "note": "Broke the other end of the 3-minute candle first"
+}

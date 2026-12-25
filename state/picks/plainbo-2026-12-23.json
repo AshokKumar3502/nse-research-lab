@@ -1,0 +1,263 @@
+{
+ "NIFTY": {
+  "side": "CE",
+  "at": "09:45",
+  "price": 25451.85,
+  "range_high": 25451.65,
+  "range_low": 25354.6,
+  "checks": [
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   true
+  ],
+  "score": 3,
+  "strike": 25350,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 25432.35,
+   "ret_pct": -0.127,
+   "ret_rangestop_pct": -0.432,
+   "range_stop_at": "10:22"
+  }
+ },
+ "SENSEX": {
+  "side": "CE",
+  "at": "09:46",
+  "price": 82832.7,
+  "range_high": 82806.46,
+  "range_low": 82502.09,
+  "checks": [
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "score": 2,
+  "strike": 82600,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 82778.26,
+   "ret_pct": -0.116,
+   "ret_rangestop_pct": -0.449,
+   "range_stop_at": "10:22"
+  }
+ },
+ "BANKNIFTY": {
+  "side": "PE",
+  "at": "10:26",
+  "price": 62295.25,
+  "range_high": 62801.35,
+  "range_low": 62315.2,
+  "checks": [
+   true,
+   true,
+   false,
+   false,
+   true,
+   false,
+   true,
+   true
+  ],
+  "score": 5,
+  "strike": 62500,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 62790.6,
+   "ret_pct": -0.845,
+   "ret_rangestop_pct": -0.862,
+   "range_stop_at": "12:42"
+  }
+ },
+ "GODREJPROP": {
+  "side": "CE",
+  "at": "09:45",
+  "price": 1813.0,
+  "range_high": 1809.3,
+  "range_low": 1778.6,
+  "checks": [
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   true
+  ],
+  "score": 3,
+  "strike": 1780,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 1802.9,
+   "ret_pct": -0.607,
+   "ret_rangestop_pct": -0.607,
+   "range_stop_at": null
+  }
+ },
+ "RECLTD": {
+  "side": "CE",
+  "at": "09:46",
+  "price": 288.2,
+  "range_high": 287.65,
+  "range_low": 277.05,
+  "checks": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true
+  ],
+  "score": 6,
+  "strike": 280,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 281.2,
+   "ret_pct": -2.479,
+   "ret_rangestop_pct": -2.479,
+   "range_stop_at": null
+  }
+ },
+ "PNB": {
+  "side": "CE",
+  "at": "12:37",
+  "price": 142.64,
+  "range_high": 142.5,
+  "range_low": 140.28,
+  "checks": [
+   false,
+   true,
+   false,
+   false,
+   false,
+   true,
+   false,
+   true
+  ],
+  "score": 3,
+  "strike": 141,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 142.06,
+   "ret_pct": -0.457,
+   "ret_rangestop_pct": -0.457,
+   "range_stop_at": null
+  }
+ },
+ "LAURUSLABS": {
+  "side": "CE",
+  "at": "09:48",
+  "price": 2873.1,
+  "range_high": 2873.0,
+  "range_low": 2838.4,
+  "checks": [
+   false,
+   true,
+   true,
+   false,
+   false,
+   true,
+   true,
+   true
+  ],
+  "score": 5,
+  "strike": 2840,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 2867.6,
+   "ret_pct": -0.241,
+   "ret_rangestop_pct": -1.258,
+   "range_stop_at": "11:20"
+  }
+ },
+ "ADANIENT": {
+  "side": "PE",
+  "at": "11:39",
+  "price": 2253.6,
+  "range_high": 2277.4,
+  "range_low": 2255.7,
+  "checks": [
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   true,
+   true
+  ],
+  "score": 4,
+  "strike": 2350,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 2250.6,
+   "ret_pct": 0.083,
+   "ret_rangestop_pct": 0.083,
+   "range_stop_at": null
+  }
+ },
+ "DIXON": {
+  "side": "PE",
+  "at": "09:53",
+  "price": 12358.0,
+  "range_high": 12695.0,
+  "range_low": 12360.0,
+  "checks": [
+   true,
+   false,
+   true,
+   false,
+   true,
+   true,
+   true,
+   false
+  ],
+  "score": 5,
+  "strike": 12600,
+  "strike_label": "ITM-2",
+  "found_at": "18:47",
+  "pos": null,
+  "pos_tries": 1,
+  "result": {
+   "exit": 12356.0,
+   "ret_pct": -0.034,
+   "ret_rangestop_pct": -0.034,
+   "range_stop_at": null
+  }
+ }
+}
