@@ -313,7 +313,7 @@ def summary(trades):
                 "win_pct": round(len(wins) / len(closed) * 100, 1) if closed else None}
         if kind:
             out["judge"] = scoreboard.judge([(t["signal_date"], t["net"] / (t["entry"] * t["qty"]) * 100) for t in closed if t["entry"] and t["qty"]],
-                                            scoreboard.expected(kind))
+                                            scoreboard.expected(kind), {t["signal_date"] for t in opened})
         return out
     return {"swing": block([t for t in trades if t["kind"] == "swing"], "swing"),
             "intraday": block([t for t in trades if t["kind"] == "intraday"]),

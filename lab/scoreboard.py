@@ -20,17 +20,21 @@ def expected(kind):
         return json.load(fh).get(RULE[kind])
 
 
-def judge(done, exp):
-    """done: [(signal date, net % of the money put in)] of finished trades."""
+def judge(done, exp, open_days=()):
+    """done: [(signal date, net % of the money put in)] of finished trades. A signal day in `open_days` still has open trades
+    and is left out of the average: its losers are stopped out first, so its finished trades alone look too bad."""
     if len(done) < MIN_TRADES:
         return {"verdict": "TOO EARLY TO JUDGE", "why": "%d of %d finished trades" % (len(done), MIN_TRADES)}
     if not exp:
         return {"verdict": "NO BACKTEST", "why": "no expected range on file"}
     days = {}
     for d, r in done:
-        days.setdefault(d, []).append(r)
+        if d not in open_days:
+            days.setdefault(d, []).append(r)
+    if not days:
+        return {"verdict": "TOO EARLY TO JUDGE", "why": "no signal day has finished all its trades"}
     live = sum(sum(v) / len(v) for v in days.values()) / len(days)
     half = 1.96 * exp["day_sd_pct"] / math.sqrt(len(days))
     lo, hi = exp["day_net_pct"] - half, exp["day_net_pct"] + half
     v = "BELOW EXPECTED" if live < lo else "ABOVE EXPECTED" if live > hi else "AS EXPECTED"
-    return {"verdict": v, "why": "live %+.2f%% a trade; the backtest expects %+.2f%% to %+.2f%% over %d signal days" % (live, lo, hi, len(days))}
+    return {"verdict": v, "why": "live %+.2f%% a trade; the backtest expects %+.2f%% to %+.2f%% over %d finished signal days" % (live, lo, hi, len(days))}

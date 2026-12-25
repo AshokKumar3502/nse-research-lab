@@ -20,6 +20,12 @@ def test_against_the_backtest_range():
     assert S.judge(_days(100, 1.0), None)["verdict"] == "NO BACKTEST"
 
 
+def test_half_finished_days_are_not_judged():
+    done = _days(50, 1.0) + [("late", -40.0)]
+    assert "live +1.00%" in S.judge(done, EXP, {"late"})["why"]
+    assert S.judge(done, EXP, {d for d, _ in done})["verdict"] == "TOO EARLY TO JUDGE"
+
+
 def test_every_scored_rule_has_an_expected_range():
     assert all(S.expected(k) for k in S.RULE)
 

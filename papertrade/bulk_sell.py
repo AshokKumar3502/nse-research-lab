@@ -87,7 +87,7 @@ def summary(trades):
     return {"closed": len(done), "open": sum(t.get("status") == "open" for t in trades),
             "pnl": sum(t["pnl"] for t in done), "won": sum(t["ret"] > 0 for t in done),
             "avg_excess": round(sum(ex) / len(ex), 2) if ex else None,
-            "judge": scoreboard.judge([(t["day"], t["ret"]) for t in done], scoreboard.expected("bulksell"))}
+            "judge": scoreboard.judge([(t["day"], t["ret"]) for t in done], scoreboard.expected("bulksell"), {t["day"] for t in trades if t.get("status") == "open"})}
 
 
 def alert(con, sig, log=print):
