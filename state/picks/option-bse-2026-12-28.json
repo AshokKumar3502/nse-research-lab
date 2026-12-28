@@ -2,7 +2,7 @@
  "day": "2026-12-28",
  "index": "BSE",
  "status": "open",
- "updated": "09:56",
+ "updated": "10:00",
  "rule": "BSE 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ITM-2 option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 1.7513,
  "wide_ratio": 1.085,
@@ -10,8 +10,8 @@
  "range_high": 4257.0,
  "range_low": 4183.5,
  "step": 50,
- "index_last": 4156.4,
- "index_last_at": "09:56",
+ "index_last": 4146.6,
+ "index_last_at": "09:59",
  "near": [
   {
    "side": "PE",
@@ -47,8 +47,8 @@
  "pick": false,
  "pick_levels": [],
  "take": true,
- "last": 92.2,
- "last_at": "2026-12-28 09:56",
+ "last": 97.25,
+ "last_at": "2026-12-28 10:00",
  "targets": [
   92.4,
   100.8,
@@ -66,9 +66,9 @@
    "price": 100.8
   }
  ],
- "opt_high": 101.75,
- "opt_high_at": "09:54",
- "mfe_pct": 21.13,
+ "opt_high": 105.0,
+ "opt_high_at": "09:58",
+ "mfe_pct": 25.0,
  "mae_pct": 0.0,
  "path": [
   [
@@ -78,9 +78,25 @@
   [
    "09:55",
    92.2
+  ],
+  [
+   "09:56",
+   97.0
+  ],
+  [
+   "09:57",
+   100.0
+  ],
+  [
+   "09:58",
+   103.0
+  ],
+  [
+   "09:59",
+   97.25
   ]
  ],
- "gross": 1640.0,
+ "gross": 2650.0,
  "charges": 0.0,
- "net": 1640.0
+ "net": 2650.0
 }
