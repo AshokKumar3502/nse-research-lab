@@ -1,6 +1,6 @@
 {
- "built": "28 Dec 2026, 09:26 IST",
- "last_session": "2026-12-24",
+ "built": "28 Dec 2026, 21:52 IST",
+ "last_session": "2026-12-28",
  "intraday": {
   "created_at": "2026-11-19 21:00",
   "decision_time": "09:30",
@@ -828,7 +828,7 @@
   }
  },
  "monitor": {
-  "built": "2026-12-28 09:26 IST",
+  "built": "2026-12-28 21:49 IST",
   "strategies": [
    {
     "n": 10,
@@ -845,7 +845,7 @@
     "cusum_low": -2.43,
     "losing_run": 3,
     "strategy": "intraday_long",
-    "blocked": "HALTED: data checks failed: minute:holes"
+    "blocked": null
    },
    {
     "n": 10,
@@ -862,24 +862,24 @@
     "cusum_low": -0.41,
     "losing_run": 4,
     "strategy": "intraday_short",
-    "blocked": "HALTED: data checks failed: minute:holes"
+    "blocked": null
    },
    {
-    "n": 15,
-    "live_mean_pct": 1.897,
+    "n": 16,
+    "live_mean_pct": 1.326,
     "bt_mean_pct": 1.031,
-    "live_total_pct": 28.46,
-    "live_win_pct": 66.7,
-    "live_max_dd_pct": -9.61,
+    "live_total_pct": 21.22,
+    "live_win_pct": 62.5,
+    "live_max_dd_pct": -16.84,
     "status": "GREEN",
     "reasons": [
      "in line with the backtest"
     ],
-    "z": 0.54,
-    "cusum_low": -0.86,
-    "losing_run": 2,
+    "z": 0.19,
+    "cusum_low": -1.68,
+    "losing_run": 3,
     "strategy": "swing_model",
-    "blocked": "HALTED: data checks failed: minute:holes"
+    "blocked": null
    }
   ]
  }

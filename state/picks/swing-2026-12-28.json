@@ -1,0 +1,142 @@
+{
+ "session": "2026-12-28",
+ "made_at": "2026-12-28 21:49 IST",
+ "status": "VALIDATED",
+ "review": {
+  "verdict": "KEEP",
+  "problems": [],
+  "mean_pct": 0.907,
+  "t_offset0": 2.3
+ },
+ "regime": {
+  "nifty_above_ma200": true,
+  "breadth_ma50_pct": 46.7,
+  "exposure": 0.5
+ },
+ "model_backtest": {
+  "mean_pct": 1.0307,
+  "t": 2.3,
+  "win_days_pct": 57.4,
+  "verdict": "EDGE",
+  "years": {
+   "2019": 0.051,
+   "2020": 2.203,
+   "2021": 2.208,
+   "2022": -0.254,
+   "2023": 1.75,
+   "2024": 1.409,
+   "2025": -0.385,
+   "2026": 1.342
+  }
+ },
+ "tested_rule": "Buy at the next open, sell at the close of the 10th session. The 2-ATR stop is shown for reference only: in the test it lowered results (+0.66% vs +1.03% a period).",
+ "per_capital": 100000.0,
+ "picks": [
+  {
+   "symbol": "WAAREERTL",
+   "industry": "Construction",
+   "score_pct": 2.42,
+   "ref_close": 603.15,
+   "stop": 560.53,
+   "stop_pct": -7.07,
+   "use_stop": false,
+   "shares_per_lakh": 16,
+   "value_per_lakh": 9650,
+   "hold_sessions": 10,
+   "ret_20_pct": -27.0,
+   "rs_industry_20_pct": -21.3,
+   "star": true,
+   "top3": 2,
+   "dist_days": 4,
+   "own_hist": null,
+   "own_n": 0
+  },
+  {
+   "symbol": "CUPID",
+   "industry": "Financial Services",
+   "score_pct": 2.01,
+   "ref_close": 373.65,
+   "stop": 325.19,
+   "stop_pct": -12.97,
+   "use_stop": false,
+   "shares_per_lakh": 26,
+   "value_per_lakh": 9715,
+   "hold_sessions": 10,
+   "ret_20_pct": -4.1,
+   "rs_industry_20_pct": 0.1,
+   "star": true,
+   "top3": 3,
+   "dist_days": 3,
+   "own_hist": 3133.0,
+   "own_n": 130
+  },
+  {
+   "symbol": "STYLEBAAZA",
+   "industry": "Capital Goods",
+   "score_pct": 1.58,
+   "ref_close": 630.4,
+   "stop": 547.19,
+   "stop_pct": -13.2,
+   "use_stop": false,
+   "shares_per_lakh": 15,
+   "value_per_lakh": 9456,
+   "hold_sessions": 10,
+   "ret_20_pct": 23.2,
+   "rs_industry_20_pct": 22.0,
+   "star": false,
+   "top3": null,
+   "dist_days": 2,
+   "own_hist": 2900.0,
+   "own_n": 5
+  },
+  {
+   "symbol": "SYMBIOTEC",
+   "industry": "UNKNOWN",
+   "score_pct": 1.45,
+   "ref_close": 1761.6,
+   "stop": 1593.29,
+   "stop_pct": -9.55,
+   "use_stop": false,
+   "shares_per_lakh": 5,
+   "value_per_lakh": 8808,
+   "hold_sessions": 10,
+   "ret_20_pct": 16.4,
+   "rs_industry_20_pct": null,
+   "star": true,
+   "top3": 1,
+   "dist_days": 3,
+   "own_hist": 4192.0,
+   "own_n": 9
+  },
+  {
+   "symbol": "GREAVESCOT",
+   "industry": "Utilities",
+   "score_pct": 1.41,
+   "ref_close": 365.75,
+   "stop": 324.36,
+   "stop_pct": -11.32,
+   "use_stop": false,
+   "shares_per_lakh": 27,
+   "value_per_lakh": 9875,
+   "hold_sessions": 10,
+   "ret_20_pct": 13.3,
+   "rs_industry_20_pct": 11.6,
+   "star": false,
+   "top3": null,
+   "dist_days": 2,
+   "own_hist": -2157.0,
+   "own_n": 4
+  }
+ ],
+ "rules_today": {
+  "sector_leaders": [
+   "FORCEMOT",
+   "BELRISE",
+   "ENDURANCE",
+   "SWIGGY",
+   "TENNIND"
+  ],
+  "results_jump": []
+ },
+ "universe": 497
+}
