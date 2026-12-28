@@ -57,6 +57,14 @@ def _holes(counts):
         len(bad), len(counts), med), bad[:5])
 
 
+def minute_counts(con):
+    """[(session, stocks with Upstox minute bars)] over the last 90 days."""
+    return _q(con, """SELECT c.date, count(DISTINCT m.symbol) FROM calendar c LEFT JOIN minute_bars m
+                      ON m.date = c.date AND m.source = 'upstox'
+                      WHERE c.date >= (SELECT max(date) FROM calendar) - INTERVAL 90 DAY
+                        AND c.date <= (SELECT max(date) FROM minute_bars) GROUP BY 1 ORDER BY 1""")
+
+
 def check(con):
     out = []
 
@@ -146,11 +154,7 @@ def check(con):
         add("minute:sessions", "ok" if not r[0] or (r[1] or 0) / r[0] < 0.05 else "warn",
             "%d stock-days, %d with fewer than 300 one-minute bars" % (r[0], r[1] or 0))
         # holes: recent sessions where far fewer stocks have bars than usual (19 Nov - 11 Dec 2026 had NIFTY only)
-        cnt = _q(con, """SELECT c.date, count(DISTINCT m.symbol) FROM calendar c LEFT JOIN minute_bars m
-                         ON m.date = c.date AND m.source = 'upstox'
-                         WHERE c.date >= (SELECT max(date) FROM calendar) - INTERVAL 90 DAY
-                           AND c.date <= (SELECT max(date) FROM minute_bars) GROUP BY 1 ORDER BY 1""")
-        add("minute:holes", *_holes(cnt))
+        add("minute:holes", *_holes(minute_counts(con)))
 
     # the calendar itself comes from eq_daily, so it cannot see a month that nothing loaded: compare it with the clock
     add("calendar:clock", *_clock_lag(last, config.today_ist(), datetime.datetime.now(config.IST).hour, _holidays()))

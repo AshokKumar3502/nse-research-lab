@@ -175,9 +175,17 @@ def sync():
     except Exception as e:     # noqa: BLE001
         log("results update: %s" % e)
     results.write_table(log=log)
-    first = (today.replace(day=1) - datetime.timedelta(days=1)).replace(day=1)
+    first = since("minute_bars").replace(day=1)        # quality.py looks for holes over the last 90 days
     syms = [r[0] for r in con.execute("SELECT DISTINCT symbol FROM fo_universe WHERE date >= ?",
                                       [today - datetime.timedelta(days=60)]).fetchall()]
+    if quality._has(con, "minute_bars"):
+        holes = quality._holes(quality.minute_counts(con))[2]
+        if holes:        # ask for those months again, even ones marked as done
+            log("minute holes: %s" % ", ".join(holes))
+            st = store.load_state()
+            for m in {d[:7] for d in holes}:
+                st.get("minute_done", {}).pop(m, None)
+            store.save_state(st)
     con.close()
     minute.load_upstox(list(minute.INDEX_KEYS) + syms, first, log=log)
     # Upstox's history ends yesterday; today's candles come from its intraday endpoint
@@ -529,9 +537,12 @@ def main(argv):
     if cmd == "export":
         export()
         return 0
-    if cmd == "sync":
+    if cmd == "sync":        # refill the data and let the monitor lift (or keep) its own halt; no picks, no paper-book update
+        from monitor.__main__ import run as monitor_run
         prepare()
         sync()
+        _step("monitor", lambda: monitor_run(log=log))
+        persist()
         return 0
     print(__doc__)
     return 2

@@ -19,7 +19,7 @@ on:
       phase:
         description: "Which job"
         type: choice
-        options: [evening, morning, site, intraday-late]
+        options: [evening, morning, site, intraday-late, sync]
         default: evening
       force:
         description: "Run even if already done today (and at weekends)"
