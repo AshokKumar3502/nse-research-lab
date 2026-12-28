@@ -20,5 +20,6 @@ def test_clock_lag_ok_and_timing():
 
 def test_holes():
     s, _, bad = _holes([(D(2026, 11, 18), 291), (D(2026, 11, 19), 1), (D(2026, 11, 20), 1), (D(2026, 12, 14), 224)])
-    assert s == "fail" and bad == ["2026-11-19", "2026-11-20"]
+    assert s == "warn" and bad == ["2026-11-19", "2026-11-20"]
     assert _holes([(1, 200), (2, 210), (3, 205)])[0] == "ok"
+    assert _holes([(1, 0), (2, 0), (3, 210), (4, 205)])[0] == "ok"       # the cloud's window starts at day 3

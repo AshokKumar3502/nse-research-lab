@@ -193,6 +193,9 @@ def sync():
     con = db.build(log=log)
     q = quality.check(con)
     log("sync done in %.0f min, data checks %s" % ((time.time() - t0) / 60, q["status"].upper()))
+    for c in q["checks"]:
+        if c["status"] != "ok":
+            log("  %s %s: %s" % (c["status"].upper(), c["name"], c["detail"]))
     con.close()
     return q
 

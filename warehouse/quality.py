@@ -43,13 +43,17 @@ def _clock_lag(last, today, hour, holidays):
 
 
 def _holes(counts):
-    """(status, detail, sample) for [(date, n_symbols)]: days with under half the median symbol count."""
+    """(status, detail, sample) for [(date, n_symbols)]: days with under half the median symbol count. Days before the
+    first minute bar are not holes (the cloud keeps a short window). Only a warning: a fail would stop the swing picks,
+    which use daily prices."""
+    while counts and not counts[0][1]:
+        counts = counts[1:]
     ns = sorted(n for _, n in counts if n)
     if not ns:
         return "warn", "no recent minute bars", []
     med = ns[len(ns) // 2]
     bad = [str(d) for d, n in counts if n < med / 2]
-    return ("ok" if not bad else "fail", "%d of the last %d sessions have under half the usual %d symbols" % (
+    return ("ok" if not bad else "warn", "%d of the last %d sessions have under half the usual %d symbols" % (
         len(bad), len(counts), med), bad[:5])
 
 
