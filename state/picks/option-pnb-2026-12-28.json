@@ -2,7 +2,7 @@
  "day": "2026-12-28",
  "index": "PNB",
  "status": "open",
- "updated": "10:27",
+ "updated": "10:30",
  "rule": "PNB 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ITM-2 option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 2.5991,
  "wide_ratio": 2.092,
@@ -10,8 +10,8 @@
  "range_high": 143.46,
  "range_low": 139.75,
  "step": 1,
- "index_last": 143.85,
- "index_last_at": "10:27",
+ "index_last": 143.71,
+ "index_last_at": "10:30",
  "near": [
   {
    "side": "CE",
@@ -49,17 +49,17 @@
  "pick": false,
  "pick_levels": [],
  "take": true,
- "last": 2.32,
- "last_at": "2026-12-28 10:27",
+ "last": 2.35,
+ "last_at": "2026-12-28 10:30",
  "targets": [
   2.64,
   2.88,
   3.12
  ],
  "target_hits": [],
- "opt_high": 2.42,
- "opt_high_at": "10:26",
- "mfe_pct": 0.83,
+ "opt_high": 2.5,
+ "opt_high_at": "10:28",
+ "mfe_pct": 4.17,
  "mae_pct": -4.17,
  "path": [
   [
@@ -69,9 +69,21 @@
   [
    "10:26",
    2.32
+  ],
+  [
+   "10:27",
+   2.38
+  ],
+  [
+   "10:28",
+   2.5
+  ],
+  [
+   "10:29",
+   2.35
   ]
  ],
- "gross": -640.0,
+ "gross": -400.0,
  "charges": 0.0,
- "net": -640.0
+ "net": -400.0
 }
