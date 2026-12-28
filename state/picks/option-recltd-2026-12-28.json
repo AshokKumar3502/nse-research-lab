@@ -1,8 +1,8 @@
 {
  "day": "2026-12-28",
  "index": "RECLTD",
- "status": "open",
- "updated": "10:33",
+ "status": "closed",
+ "updated": "10:37",
  "rule": "RECLTD 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ITM-2 option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 1.0228,
  "wide_ratio": 0.807,
@@ -10,8 +10,8 @@
  "range_high": 280.15,
  "range_low": 277.3,
  "step": 5,
- "index_last": 280.8,
- "index_last_at": "10:32",
+ "index_last": 280.25,
+ "index_last_at": "10:36",
  "near": [
   {
    "side": "CE",
@@ -49,8 +49,11 @@
  "pick": false,
  "pick_levels": [],
  "take": true,
- "last": 11.8,
- "last_at": "2026-12-28 10:33",
+ "exit": 10.75,
+ "exit_at": "2026-12-28 10:36",
+ "last": 10.75,
+ "last_at": "2026-12-28 10:36",
+ "why": "5-min exit: option below entry",
  "targets": [
   12.98,
   14.16,
@@ -60,7 +63,7 @@
  "opt_high": 11.8,
  "opt_high_at": "10:31",
  "mfe_pct": 0.0,
- "mae_pct": 0.0,
+ "mae_pct": -8.9,
  "path": [
   [
    "10:31",
@@ -69,9 +72,25 @@
   [
    "10:32",
    11.8
+  ],
+  [
+   "10:33",
+   11.8
+  ],
+  [
+   "10:34",
+   11.8
+  ],
+  [
+   "10:35",
+   10.75
+  ],
+  [
+   "10:36",
+   10.75
   ]
  ],
- "gross": 0.0,
- "charges": 0.0,
- "net": 0.0
+ "gross": -1653.75,
+ "charges": 79.37,
+ "net": -1733.12
 }
