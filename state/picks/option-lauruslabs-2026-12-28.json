@@ -1,8 +1,8 @@
 {
  "day": "2026-12-28",
  "index": "LAURUSLABS",
- "status": "open",
- "updated": "10:50",
+ "status": "closed",
+ "updated": "10:53",
  "rule": "LAURUSLABS 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ITM-2 option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 3.2505,
  "wide_ratio": 2.15,
@@ -10,8 +10,8 @@
  "range_high": 2904.9,
  "range_low": 2813.0,
  "step": 20,
- "index_last": 2812.5,
- "index_last_at": "10:49",
+ "index_last": 2811.7,
+ "index_last_at": "10:52",
  "near": [
   {
    "side": "PE",
@@ -51,8 +51,11 @@
   "1x"
  ],
  "take": false,
- "last": 45.1,
- "last_at": "2026-12-28 10:50",
+ "exit": 42.95,
+ "exit_at": "2026-12-28 10:52",
+ "last": 42.95,
+ "last_at": "2026-12-28 10:52",
+ "why": "5-min exit: option below entry",
  "targets": [
   57.59,
   62.82,
@@ -75,9 +78,21 @@
   [
    "10:49",
    45.1
+  ],
+  [
+   "10:50",
+   45.1
+  ],
+  [
+   "10:51",
+   42.95
+  ],
+  [
+   "10:52",
+   42.95
   ]
  ],
- "gross": -3081.25,
- "charges": 0.0,
- "net": -3081.25
+ "gross": -3995.0,
+ "charges": 82.86,
+ "net": -4077.86
 }
