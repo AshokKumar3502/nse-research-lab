@@ -2,7 +2,7 @@
  "day": "2026-12-28",
  "index": "PNB",
  "status": "waiting",
- "updated": "10:20",
+ "updated": "10:26",
  "rule": "PNB 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
  "range_width": 2.5991,
  "wide_ratio": 2.092,
@@ -10,11 +10,25 @@
  "range_high": 143.46,
  "range_low": 139.75,
  "step": 1,
- "index_last": 143.45,
- "index_last_at": "10:20",
- "near": [],
- "poke": {},
+ "index_last": 143.68,
+ "index_last_at": "10:25",
+ "near": [
+  {
+   "side": "CE",
+   "at": "10:20",
+   "price": 143.45,
+   "edge": 143.46,
+   "strike": 141
+  }
+ ],
+ "poke": {
+  "high": "10:20"
+ },
  "warn": [],
  "slots_used": 1,
- "note": "Watching for a breakout until 13:00"
+ "signal_at": "2026-12-28 10:20",
+ "side": "CE",
+ "confirm_high": 143.61,
+ "confirm_low": 143.15,
+ "note": "Breakout: waiting for the 3-minute confirmation"
 }
