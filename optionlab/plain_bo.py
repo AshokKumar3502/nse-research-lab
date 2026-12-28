@@ -174,9 +174,9 @@ def track(pos, opt, under, side):
         if b[0].time() >= no.EXIT:
             px, why = b[1], "15:15 exit"
         elif b[2] >= t3:
-            px, why = max(b[1], t3), "Target T3"
+            px, why = max(b[1], t3), "Target 1 (+10%)" if pos.get("c3") else "Target T3"
         elif pos["sl"] is not None and b[3] <= pos["sl"]:
-            px, why = min(b[1], pos["sl"]), "SL: option back to its 9:15-9:44 low"
+            px, why = min(b[1], pos["sl"]), "Stop-loss (−20%)" if pos.get("c3") else "SL: option back to its 9:15-9:44 low"
         elif pos["sl"] is None and u is not None and (u[3] <= pos["sl_under"] if up else u[2] >= pos["sl_under"]):
             px, why = b[4], "SL: back across the other side of the range"
         else:
@@ -198,6 +198,14 @@ def pos_lines(p):
 
 
 def pos_text(index, p, head):
+    if p.get("c3"):
+        pl = p["net"] if p["status"] == "closed" else p["gross"]
+        return "\n".join([
+            "%s %s · %s · P&L %s₹%s (1 lot%s)" % ("🔵" if p["status"] == "open" else "✅" if pl > 0 else "🔴", head, p["symbol"], "+" if pl >= 0 else "−",
+                                                format(abs(round(pl)), ","), ", after charges" if p["status"] == "closed" else ""),
+            "Bought ₹%s at %s · now ₹%s at %s" % (format(p["entry"], ",.2f"), p["entry_at"], format(p["last"], ",.2f"), p["last_at"]),
+            "%s at %s" % (p["why"], p["exit_at"]) if p["status"] == "closed" else
+            "SL ₹%s · sell all at Target 1 ₹%s, else 15:15" % (format(p["sl"], ",.2f"), format(p["targets"][0], ",.2f")), C3_FOOT])
     pl = p["net"] if p["status"] == "closed" else p["gross"]
     lines = ["📘 PLAIN BREAKOUT · %s · %s" % (head, p["symbol"]),
              "Entry ₹%s at %s · now ₹%s at %s · P&L %s₹%s (1 lot)" % (
@@ -224,6 +232,148 @@ def send_pos(index, p, head, extra=""):
     return send(cap, pick=True)
 
 
+# ---------------------------------------------------------------- the 3-MINUTE CONFIRM trade (user's choice, 28 Dec 2026):
+# the only strategy on Telegram. A breakout with score 5+, then a break of the high (CE) / low (PE) of the 3 candles after it;
+# buy the ITM-2 option, SL 20% below, sell the whole lot at T1 (+10%), else 15:15. Same rule as T-11b in
+# research/breakout_entry_exit.md: 44 trades 16 Nov - 24 Dec 2026, 68% won, avg +Rs 645, but -Rs 755 in total without the
+# best 2 days: unproven. SENSEX was not in that test, so it is left out.
+C3_SCORE, C3_SL, C3_LATE, C3_SKIP = 5, 0.20, 5, {"SENSEX"}
+C3_FOOT = "Paper, unproven (44 test trades). Not investment advice."
+
+
+def confirm(side, at, bars):
+    """-> (state, detail): "wait", "no" (why) or "entry" (HH:MM of the 1-minute candle that broke the 3-candle high / low)."""
+    i = next((k for k, b in enumerate(bars) if b[0].strftime("%H:%M") == at), None)
+    three = bars[i + 1:i + 4] if i is not None else []
+    if len(three) < 3:
+        return "wait", ""
+    hi, lo = max(b[2] for b in three), min(b[3] for b in three)
+    for b in bars[i + 4:]:
+        if b[0].time() >= no.LAST_ENTRY:
+            return "no", "not confirmed by 13:00"
+        up, dn = b[2] > hi, b[3] < lo
+        if up and dn:
+            return "no", "one candle broke both ends"
+        if up or dn:
+            return ("entry", b[0].strftime("%H:%M")) if up == (side == "CE") else ("no", "the other end broke first")
+    return "wait", ""
+
+
+def _at(day, hm):
+    return dt.datetime.combine(day, dt.datetime.strptime(hm, "%H:%M").time())
+
+
+def c3_open_position(index, s, day, now, live):
+    """The paper buy: live = now at the live price (or the last trade since the break); replay = the open of the option's first
+    traded minute after the break. None: no option trade yet."""
+    at = _at(day, s["c3"]["at"])
+    c = _contract(index, day, s["side"], None, s["price"])       # 2 listed strikes in the money, as tested
+    if c is None:
+        return None
+    if live:
+        px, hm = no.LIVE_PRICE(c["key"]) if no.LIVE_PRICE else None, now.strftime("%H:%M")
+        if px is None:
+            opt = [b for b in _bars(c["key"], day, now) if b[5] > 0 and b[0] >= at]
+            px = opt[-1][4] if opt else None
+    else:
+        b = next((b for b in _bars(c["key"], day, now) if b[5] > 0 and b[0] > at), None)
+        if b is None or b[0] > at + dt.timedelta(minutes=C3_LATE + 1):
+            return None
+        px, hm = b[1], b[0].strftime("%H:%M")
+    if not px:
+        return None
+    px = round(px, 2)
+    return {"c3": True, "symbol": "%s %s %s" % (index, format(c["strike"], "g"), s["side"]), "key": c["key"], "expiry": c["expiry"],
+            "expires_today": c["expiry"] == str(day), "lot": c["lot"], "strike": c["strike"], "entry": px, "entry_at": hm,
+            "sl": round(px * (1 - C3_SL), 2), "targets": [round(px * (1 + T_PCT[0]), 2)], "status": "open", "last": px,
+            "last_at": hm, "gross": 0.0, "net": 0.0, "upd_at": hm}
+
+
+def c3_text(index, s):
+    p = s["c3"]["pos"]
+    r = lambda x: "₹" + format(x, ",.2f")
+    return "\n".join([
+        "🔔 BUY %s at %s · %s" % (p["symbol"], r(p["entry"]), p["entry_at"]),
+        "Exp %s%s · lot %d = ₹%s" % (p["expiry"], " (EXPIRES TODAY)" if p["expires_today"] else "", p["lot"], format(round(p["entry"] * p["lot"]), ",")),
+        "SL %s (−20%%) · SELL ALL at Target 1 %s (+10%%), else 15:15" % (r(p["sl"]), r(p["targets"][0])),
+        "%s broke %s at %s, confirmed at %s · score %d/8" % (index, "up" if s["side"] == "CE" else "down", s["at"], s["c3"]["at"], s["score"]),
+        C3_FOOT])
+
+
+def _c3_send(card, cap):
+    """A card with its text as the caption; the text alone if the picture fails. False: not delivered (tried again next minute)."""
+    from .telegram_alerts import C3, send, send_photo
+    try:
+        if send_photo(card(), cap, pick=C3):
+            return True
+    except Exception:      # noqa: BLE001 - the text still goes out
+        pass
+    return send(cap, pick=C3)
+
+
+def c3_step(index, key, s, day, now, alert, log):
+    """Move one instrument's confirm trade on by this minute; True if its record changed."""
+    from . import pick_cards
+    c = s.setdefault("c3", {"state": "no", "why": "not in the tested list" if index in C3_SKIP else "score under 5"}
+                     if index in C3_SKIP or s["score"] < C3_SCORE else {"state": "wait"})
+    if c["state"] == "wait":
+        bars = _bars(key, day, now)
+        st, d = confirm(s["side"], s["at"], bars)
+        c["seen"] = bars[-1][0].strftime("%H:%M") if bars else ""
+        if st == "wait":
+            return True
+        c.update({"state": st, "at": d} if st == "entry" else {"state": st, "why": d})
+        log("3-min confirm %s: %s %s" % (index, st, d))
+    if c["state"] == "entry" and not c.get("pos"):
+        late = now - _at(day, c["at"]) > dt.timedelta(minutes=C3_LATE + 1)
+        if alert and late:                             # phone was off / no option trade: never buy at a stale signal
+            c.update(state="missed", why="seen or tradable only at %s, over %d minutes late" % (now.strftime("%H:%M"), C3_LATE))
+            from .telegram_alerts import C3, send
+            send("⏭️ MISSED %s %s: confirmed at %s, %s. No paper trade; do not chase it.\n%s" % (index, s["side"], c["at"], c["why"], C3_FOOT), pick=C3)
+            return True
+        c["pos"] = c3_open_position(index, s, day, now, alert)
+        if not c["pos"]:
+            if late:
+                c.update(state="no", why="no option trade within %d minutes" % C3_LATE)
+            return True
+    p = c.get("pos")
+    if not p or c.get("done"):
+        return False
+    if alert and not c.get("sent"):
+        c["sent"] = _c3_send(lambda: pick_cards.c3_buy(index, s), c3_text(index, s))
+        log("3-min confirm BUY %s at %s, sent %s" % (p["symbol"], p["entry"], c["sent"]))
+    if p["status"] == "open":
+        track(p, [b for b in _bars(p["key"], day, now) if b[5] > 0], [], s["side"])
+    c["seen"] = (now - dt.timedelta(minutes=1)).strftime("%H:%M")
+    if not alert:
+        c["done"] = p["status"] == "closed"
+    elif p["status"] == "closed":
+        c["done"] = _c3_send(lambda: pick_cards.plain_pos(index, p, "CLOSED"), pos_text(index, p, "CLOSED"))
+    elif now - _at(day, p["upd_at"]) >= dt.timedelta(minutes=UPDATE_MIN - 0.5):
+        p["upd_at"] = now.strftime("%H:%M")
+        _c3_send(lambda: pick_cards.plain_pos(index, p, "OPEN TRADE"), pos_text(index, p, "OPEN TRADE"))
+    return True
+
+
+def _c3_live(c):
+    return c.get("state") == "wait" or (c.get("state") == "entry" and not c.get("done"))
+
+
+def lagging(doc, now):
+    """True while a waiting confirm has not seen the candle of the minute that just ended (a stock's can come after NIFTY's)."""
+    prev = (now - dt.timedelta(minutes=1)).strftime("%H:%M")
+    return any((s.get("c3") or {}).get("state") == "wait" and s["c3"].get("seen", "") < prev for s in (doc or {}).values())
+
+
+def c3_open(day):
+    """Is a confirm trade open now? (then a feed / internet warning matters)"""
+    try:
+        with open(_path(day), encoding="utf-8") as fh:
+            return any(((s.get("c3") or {}).get("pos") or {}).get("status") == "open" for s in json.load(fh).values())
+    except (OSError, ValueError):
+        return False
+
+
 def _path(day):
     return os.path.join(no.PICKS, "plainbo-%s.json" % day)
 
@@ -232,8 +382,9 @@ def _bars(key, day, now):
     return [b for b in no.candles(key, day) if b[0] + dt.timedelta(minutes=1) <= now]
 
 
-def check(docs=None, day=None, alert=True, log=print, now=None):
-    """docs: this minute's nifty_orb docs (phone). Without docs (cloud, a past day) every instrument is looked at."""
+def check(docs=None, day=None, alert=True, log=print, now=None, fast=False):
+    """docs: this minute's nifty_orb docs (phone). Without docs (cloud, a past day) every instrument is looked at.
+    fast: only the 3-minute confirm trades already known (the phone's first look each minute)."""
     now = now or dt.datetime.now(config.IST).replace(tzinfo=None)
     day = day or now.date()
     if day < now.date():
@@ -244,11 +395,14 @@ def check(docs=None, day=None, alert=True, log=print, now=None):
         with open(p, encoding="utf-8") as fh:
             doc = json.load(fh)
     by = {d.get("index"): d for d in docs or []}
+    from .telegram_alerts import muted
     changed, nbars = False, None
     for index, ix in no.INDEXES.items():
         if day < ix.get("start", day) or day > ix.get("end", day) or day.weekday() >= 5:
             continue
         s = doc.get(index)
+        if fast and s is None:
+            continue
         if s is None:
             d = by.get(index)
             if docs is not None and not (d and (d.get("signal_at") or (d.get("index_last") and d.get("range_high") and not
@@ -270,7 +424,7 @@ def check(docs=None, day=None, alert=True, log=print, now=None):
                 s["pos"] = None
             s["pos_tries"] = 1
             doc[index], changed = s, True
-            if alert:
+            if alert and not muted(True):
                 late = (now - dt.datetime.combine(day, dt.datetime.strptime(s["at"], "%H:%M").time())).total_seconds() > 180
                 cap = text(index, s) + ("\n(sent late: the phone saw it at %s)" % s["found_at"] if late else "")
                 from .telegram_alerts import send, send_photo
@@ -281,13 +435,22 @@ def check(docs=None, day=None, alert=True, log=print, now=None):
                     sent = False
                 s["sent"] = bool(sent or send(cap, pick=True))
                 log("plain breakout %s %s %s score %d" % (index, s["side"], s["at"], s["score"]))
+        c3 = s.get("c3") or {}
+        if not c3 or (_c3_live(c3) and c3.get("seen") != (now - dt.timedelta(minutes=1)).strftime("%H:%M")):
+            try:
+                changed = c3_step(index, ix["key"], s, day, now, alert, log) or changed
+            except Exception as e:     # noqa: BLE001 - one instrument must not stop the rest
+                log("3-min confirm %s: %s" % (index, e))
+                changed = True              # keep what was done (a BUY already sent must not be sent again)
+        if fast:
+            continue
         if s.get("pos") is None and s.get("pos_tries", 0) < 5 and now.time() < no.EXIT:   # no option trade yet: retry
             try:
                 s["pos"] = open_position(index, s, day, now)
             except Exception as e:     # noqa: BLE001
                 log("plain breakout %s position: %s" % (index, e))
             s["pos_tries"], changed = s.get("pos_tries", 0) + 1, True
-            if s.get("pos") and alert:
+            if s.get("pos") and alert and not muted(True):
                 send_pos(index, s["pos"], "BOUGHT", "\n" + pos_lines(s["pos"])[0])
         p_ = s.get("pos")
         if p_ and p_["status"] == "open":
@@ -295,7 +458,7 @@ def check(docs=None, day=None, alert=True, log=print, now=None):
                 under = _bars(ix["key"], day, now) if p_["sl"] is None else []
                 closed = track(p_, _bars(p_["key"], day, now), under, s["side"])
                 changed = True
-                if alert:
+                if alert and not muted(True):
                     since = (now - dt.datetime.combine(day, dt.datetime.strptime(p_["upd_at"], "%H:%M").time())).total_seconds()
                     if closed:
                         send_pos(index, p_, "CLOSED")
@@ -340,8 +503,37 @@ def _selftest():
     assert track(pos, ob, [], "CE") and pos["exit"] == 130.0 and pos["why"] == "Target T3" and pos["net"] < 1500
     pos2 = dict(pos, status="open", sl=80.0, last=100.0)
     assert track(pos2, [(T, 85.0, 86.0, 79.0, 80.0, 1.0)], [], "CE") and pos2["exit"] == 80.0       # SL at the stop
+    B = [(T + dt.timedelta(minutes=k), 100.0, 101.0, 99.0, 100.0, 1.0) for k in range(4)]
+    n4 = lambda h, l, t=T + dt.timedelta(minutes=4): B + [(t, 100.0, h, l, 100.0, 1.0)]
+    assert confirm("CE", "10:00", B[:3])[0] == "wait" and confirm("CE", "10:00", n4(101.0, 99.0))[0] == "wait"
+    assert confirm("CE", "10:00", n4(101.1, 99.5)) == ("entry", "10:04") and confirm("PE", "10:00", n4(100.5, 98.9)) == ("entry", "10:04")
+    assert confirm("CE", "10:00", n4(100.5, 98.9))[0] == confirm("CE", "10:00", n4(102, 98))[0] == "no"
+    assert confirm("CE", "10:00", n4(102, 99.5, T.replace(hour=13)))[0] == "no"
     pos3 = dict(pos, status="open", sl=80.0, last=100.0)
     assert track(pos3, [(T, 75.0, 76.0, 74.0, 75.0, 1.0)], [], "CE") and pos3["exit"] == 75.0       # gap below: the open
 
 
 _selftest()
+
+
+def _sample():
+    """The four messages of the 3-minute confirm trade with made-up numbers (the manual Telegram test job)."""
+    from . import pick_cards
+    p = {"c3": True, "symbol": "BSE 4100 CE", "key": "X", "expiry": "2026-12-30", "expires_today": False, "lot": 375, "strike": 4100,
+         "entry": 142.5, "entry_at": "10:19", "sl": 114.0, "targets": [156.75], "status": "open", "last": 142.5, "last_at": "10:19",
+         "gross": 0.0, "net": 0.0, "upd_at": "10:19"}
+    s = {"side": "CE", "at": "10:11", "price": 4188.8, "range_high": 4184.9, "range_low": 4079.8, "score": 6, "strike_label": "ITM-2",
+         "strike": 4100, "checks": [True, True, False, True, True, True, True, False], "c3": {"state": "entry", "at": "10:18", "pos": p}}
+    t = "TEST (made-up numbers)\n"
+    ok = [_c3_send(lambda: pick_cards.c3_buy("BSE", s), t + c3_text("BSE", s))]
+    p.update(last=151.2, last_at="10:29", gross=3262.5)
+    ok.append(_c3_send(lambda: pick_cards.plain_pos("BSE", p, "OPEN TRADE"), t + pos_text("BSE", p, "OPEN TRADE")))
+    p.update(status="closed", exit=156.75, exit_at="10:34", why="Target 1 (+10%)", last=156.75, last_at="10:34", net=5210.0)
+    ok.append(_c3_send(lambda: pick_cards.plain_pos("BSE", p, "CLOSED"), t + pos_text("BSE", p, "CLOSED")))
+    return all(ok)
+
+
+if __name__ == "__main__":
+    import sys
+    if "--sample" in sys.argv:
+        sys.exit(0 if _sample() else "the sample was not sent")

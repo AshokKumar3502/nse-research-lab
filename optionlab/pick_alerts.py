@@ -51,6 +51,8 @@ def _send(text, silent=False):
 
 def _post(make, caption, text, silent):
     """A picture card with a one-line caption; plain text if it cannot be drawn or sent."""
+    if tg.muted(True):
+        return True          # muted: do not spend time drawing it
     try:
         if tg.send_photo(make(), caption, pick=True, silent=silent):
             return True

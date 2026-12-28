@@ -35,6 +35,9 @@ def _now():
 
 
 def send_phone(text):
+    from optionlab.telegram_alerts import muted
+    if muted(True):
+        return True
     tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
     if not (tok and chat):
         return False

@@ -60,6 +60,10 @@ on:
         description: "Send a sample PLAIN 9:45 BREAKOUT card (sample numbers)"
         type: boolean
         default: false
+      confirm:
+        description: "Send the 3-MINUTE CONFIRM sample cards (BUY, open trade, closed): the only strategy on Telegram"
+        type: boolean
+        default: false
       bulksell:
         description: "Send a sample BIG-PLAYER BULK SELL paper card (sample numbers)"
         type: boolean
@@ -87,6 +91,7 @@ jobs:
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_ALL: "1"        # samples of the muted alerts still go out from this manual job
       GH_TOKEN: ${{ github.token }}
       NSEWH_DATA: ${{ github.workspace }}/cloud-data
       PYTHONIOENCODING: utf-8
@@ -114,13 +119,17 @@ jobs:
       - if: ${{ inputs.plainbo }}
         run: |
           python -c "from optionlab import plain_bo, pick_cards; from optionlab.telegram_alerts import send_photo; s = {'side': 'CE', 'at': '10:11', 'price': 4188.8, 'range_high': 4184.9, 'range_low': 4079.8, 'checks': [True, True, False, True, True, True, True, False], 'score': 6, 'strike': 4100, 'strike_label': 'ITM-2', 'pos': {'symbol': 'BSE 4100 CE', 'key': 'X', 'expiry': '2026-12-30', 'lot': 375, 'strike': 4100, 'entry': 142.5, 'entry_at': '10:12', 'sl': 118.4, 'sl_under': 4079.8, 'targets': [156.75, 171.0, 185.25], 'status': 'open', 'last': 151.2, 'last_at': '10:22', 'gross': 3262.5, 'net': 3262.5, 'upd_at': '10:12'}}; assert send_photo(pick_cards.plain_bo('BSE', s), 'TEST (sample numbers)\n' + plain_bo.text('BSE', s), pick=True); assert send_photo(pick_cards.plain_pos('BSE', s['pos'], 'OPEN TRADE'), 'TEST (sample numbers)\n' + plain_bo.pos_text('BSE', s['pos'], 'OPEN TRADE'), pick=True)"
+      - if: ${{ inputs.confirm }}
+        env:
+          TELEGRAM_ALL: ""       # through the live gate
+        run: python -m optionlab.plain_bo --sample
       - if: ${{ inputs.bulksell }}
         run: |
           python -c "from optionlab import pick_cards; from optionlab.telegram_alerts import send_photo; assert send_photo(pick_cards.bulk_sell({'symbol': 'INDUSINDBK', 'day': '2025-02-28', 'sold_cr': 502.3, 'close': 990.6}, test=True), 'TEST (sample numbers): big-player bulk sell, paper only, not investment advice', pick=True)"
       - if: ${{ inputs.offline }}
         run: |
           python -c "import datetime as dt; from optionlab import phone, pick_alerts; t = dt.datetime(2026, 12, 18, 12, 2); assert pick_alerts._send('TEST (sample)\n' + phone.offline_note(t, t.replace(hour=13, minute=31)))"
-      - if: ${{ !inputs.results && !inputs.pickfeed && !inputs.fakebo && !inputs.swing && !inputs.swingeod && !inputs.plainbo && !inputs.bulksell && !inputs.offline }}
+      - if: ${{ !inputs.results && !inputs.pickfeed && !inputs.fakebo && !inputs.swing && !inputs.swingeod && !inputs.plainbo && !inputs.confirm && !inputs.bulksell && !inputs.offline }}
         run: python -m optionlab.telegram_alerts ${{ inputs.reel_store && '--reel --no-send' || inputs.reel && '--reel --preview' || inputs.pick && '--sample-pick' || inputs.priority && '--sample-priority' || inputs.instant && '--sample-instant' || inputs.board && '--board' || inputs.targets && '--sample-targets' || (inputs.watchlist && '--watchlist' || (inputs.sample && '--sample' || '--test')) }}
       - name: Keep a stored reel in the app list
         if: ${{ inputs.reel || inputs.reel_store }}

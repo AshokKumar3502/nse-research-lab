@@ -49,12 +49,12 @@ def seed(day):
 def shadow():
     """Log what would go to Telegram instead of sending it (the same pick-only filter as tg.send)."""
     def send(text, pick=False, silent=False):
-        if pick or not tg.PICK_ONLY:
+        if not tg.muted(pick):
             log("WOULD SEND: " + text.splitlines()[0])
         return True
 
     def send_photo(png, caption, pick=False, silent=False):
-        if pick or not tg.PICK_ONLY:
+        if not tg.muted(pick):
             log("WOULD SEND card: " + caption.splitlines()[0])
         return True
     tg.send, tg.send_photo = send, send_photo
@@ -80,9 +80,18 @@ def candle_delay(now):
     return dt.datetime.now(config.IST).second
 
 
-def check(now):
-    """One pass: the fake breakout on 5-minute marks (first: it is the one waiting on a new candle), then every
-    instrument's breakout rule and the pick-of-the-day feed."""
+def check(now, follow=lambda docs: None):
+    """One pass: the 3-minute confirm trades first (the only Telegram alerts), then the fake breakout on 5-minute marks, every
+    instrument's breakout rule and the pick-of-the-day feed. follow(docs): point the live feed at the open trades' levels."""
+    def plain(docs, fast):
+        try:
+            return plain_bo.check(docs, log=log, fast=fast)
+        except Exception as e:     # noqa: BLE001
+            log("plain breakout: %s" % e)
+            return {}
+        finally:
+            follow(docs)
+    plain([], True)
     if now.minute % 5 == 0:
         for ix in fake_bo.SET:
             try:
@@ -98,9 +107,11 @@ def check(now):
     publish(docs)
     # 17 Dec: GODREJPROP confirmed at the 9:53 close but its BUY went at 9:56:18 - a stock's own candle (or the option's
     # first trade) can reach Upstox after NIFTY's. Look again every 3 s until second 45 instead of a whole minute later.
+    pdoc = plain(docs, False)
     late = lagging(docs, now)
-    while late and dt.datetime.now(config.IST).second < 45:
+    while (late or plain_bo.lagging(pdoc, now.replace(tzinfo=None))) and dt.datetime.now(config.IST).second < 45:
         time.sleep(3)
+        pdoc = plain(docs, True)
         moved = []
         for i, d in enumerate(docs):
             if d.get("index") in late:
@@ -114,10 +125,8 @@ def check(now):
             log("late candle: %s at :%02d" % (", ".join(moved), dt.datetime.now(config.IST).second))
             publish(docs)
         late = lagging(docs, now)
-    try:                                          # PLAIN 9:45 BREAKOUT cards (no filters, score), after the pick feed
-        plain_bo.check(docs, log=log)
-    except Exception as e:     # noqa: BLE001
-        log("plain breakout: %s" % e)
+        if moved:
+            plain(docs, False)
     return docs
 
 
@@ -262,6 +271,14 @@ class Exits:
                            "🔴 PLAIN BREAKOUT STOP HIT NOW · %s at {px:,.2f} (back past %s) · %s" % (ix, p["sl_under"], p["symbol"])))
             lv.append(("pbt3:" + k, p["key"], "above", p["targets"][-1],
                        "🎯 PLAIN BREAKOUT T3 HIT NOW · %s at ₹{px:.2f} (target ₹%s)" % (p["symbol"], p["targets"][-1])))
+        if tg.muted(True):
+            lv = []                              # those alerts are off: only the 3-minute confirm trade below
+        for ix, sg in pdoc.items():
+            p = (sg.get("c3") or {}).get("pos") or {}
+            if p.get("status") == "open":
+                k = "%s:%s" % (ix, p["entry_at"])
+                lv.append(("c3sl:" + k, p["key"], "below", p["sl"], "🔴 STOP-LOSS HIT NOW · SELL %s at ₹{px:.2f} (stop ₹%s)" % (p["symbol"], p["sl"])))
+                lv.append(("c3t1:" + k, p["key"], "above", p["targets"][0], "🎯 TARGET 1 HIT NOW · SELL ALL %s at ₹{px:.2f} (target ₹%s)" % (p["symbol"], p["targets"][0])))
         with self.lock:
             self.levels = [x for x in lv if x[0] not in self.sent]
             return {x[1] for x in self.levels}
@@ -278,7 +295,8 @@ class Exits:
                 json.dump(sorted(self.sent), fh)
         at = dt.datetime.now(config.IST).strftime("%H:%M:%S")
         for x in hit:
-            pick_alerts._send("%s · %s\nThe CLOSED card follows after the minute.\n%s" % (x[4].format(px=px), at, pick_alerts.FOOT))
+            tg.send("%s · %s\nThe CLOSED card follows after the minute.\n%s" % (x[4].format(px=px), at, pick_alerts.FOOT),
+                    pick=tg.C3 if x[0].startswith("c3") else True)
             log("instant exit alert: %s at %s" % (x[0], px))
 
 
@@ -307,6 +325,18 @@ def main(argv):
         nifty_orb.LIVE_PRICE = feed.ltp          # BUY at the confirm, at the option's live price
     else:
         log("no UPSTOX_ANALYTICS_TOKEN: exit alerts come after the minute")
+    seen = []
+
+    def follow(docs):
+        if docs:
+            seen[:] = docs
+        if feed:
+            keys = exits.update(seen)
+            feed.watch(keys | {nifty_orb.INDEX_KEY} if keys else keys)     # connects only while a trade is open; NIFTY = heartbeat
+
+    def warn(text):                              # feed / internet warnings: on Telegram only while a confirm trade is open
+        tg.send(text, pick=tg.C3 if plain_bo.c3_open(day) else True)
+
     last_alive, delays, misses, alerted, offline_since = None, [], 0, 0.0, None
     while True:
         now = dt.datetime.now(config.IST)
@@ -324,7 +354,7 @@ def main(argv):
             log("back online" + (": sending the offline notice" if note else ""))
             if note:
                 try:
-                    pick_alerts._send(note)
+                    warn(note)
                 except Exception as e:     # noqa: BLE001
                     log("offline notice: %s" % e)
         if now.time() >= dt.time(9, 15) or "--force" in argv:
@@ -332,16 +362,13 @@ def main(argv):
                 delays.append(candle_delay(now))
                 misses = misses + 1 if delays[-1] is None else 0
             t0 = time.time()
-            docs = check(now)
-            if feed:
-                keys = exits.update(docs)
-                feed.watch(keys | {nifty_orb.INDEX_KEY} if keys else keys)     # connects only while a trade is open; NIFTY = heartbeat
+            docs = check(now, follow)
             why = stale_reason(misses, feed.quiet(nifty_orb.INDEX_KEY) if feed else None, time.time() - t0) if now.time() < dt.time(15, 30) else None
             if why and time.time() - alerted >= STALE_COOLDOWN:
                 alerted = time.time()
                 log("FEED STALE: " + why)
                 try:
-                    pick_alerts._send("⚠️ FEED STALE · %s · %s\nAlerts may be late until it recovers.\n%s" % (now.strftime("%H:%M"), why, pick_alerts.FOOT))
+                    warn("⚠️ FEED STALE · %s · %s\nAlerts may be late until it recovers.\n%s" % (now.strftime("%H:%M"), why, pick_alerts.FOOT))
                 except Exception as e:     # noqa: BLE001
                     log("stale alert: %s" % e)
                 if feed and "live feed" in why:

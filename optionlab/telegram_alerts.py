@@ -29,13 +29,24 @@ NEAR = 0.001          # "get ready" when the index is within 0.1% of the range e
 # Every other message (other instruments, the live board, the reel, swing/crude alerts) is muted here and reported as
 # sent, so callers neither retry nor log failures. False brings them back.
 PICK_ONLY = True
+# User's choice (28 Dec 2026): Telegram carries ONLY the 3-minute confirm trade (optionlab/plain_bo.py, pick=C3). Everything
+# else (READY, pick of the day, fake breakout, plain breakout, swing, bulk sell, monitor) is still recorded for the app but
+# muted here. TELEGRAM_ALL=1 (the manual test job) lets the other samples through.
+C3 = "c3"
+C3_ONLY = os.environ.get("TELEGRAM_ALL") != "1"
+
+
+def muted(pick):
+    return pick != C3 and (C3_ONLY or (PICK_ONLY and not pick))
+
+
 # User's choice (17 Dec 2026): every alert rings (updates, waits, summary and review included). False = the quiet ones
 # (open-trade P&L, no pick yet, summary, review, skips) arrive silently again.
 SOUND_ALL = True
 
 
 def send(text, pick=False, silent=False):
-    if PICK_ONLY and not pick:
+    if muted(pick):
         return True
     tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
     if not (tok and chat):
@@ -51,7 +62,7 @@ def send(text, pick=False, silent=False):
 
 def send_video(path, caption, pick=False):
     """Send an mp4 (the daily reel) with a caption. False if it could not be sent."""
-    if PICK_ONLY and not pick:
+    if muted(pick):
         return True
     tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
     if not (tok and chat) or not os.path.exists(path):
@@ -130,7 +141,7 @@ def send_reel(day, docs, log=print, force=False, note=""):
 
 def send_photo(png, caption, pick=False, silent=False):
     """Send a PNG card with a short caption (multipart upload); silent = no sound on the phone. False if not sent."""
-    if PICK_ONLY and not pick:
+    if muted(pick):
         return True
     tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
     if not (tok and chat):

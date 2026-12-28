@@ -373,9 +373,27 @@ def plain_bo(index, s):
     return c.png("No filters · info only · Paper · Not investment advice")
 
 
+def c3_buy(index, s):
+    """BUY card of the 3-minute confirm trade (optionlab/plain_bo.py), the only strategy on Telegram since 28 Dec 2026."""
+    p = s["c3"]["pos"]
+    up = s["side"] == "CE"
+    c = _C(BLUE, "BUY NOW · %s" % ("CALL" if up else "PUT"), p["entry_at"], kicker="9:45 BREAKOUT · 3-MINUTE CONFIRM · SCORE %d / 8" % s["score"])
+    c.title(p["symbol"], "Exp %s · lot %d · cost ₹%s" % (p["expiry"], p["lot"], format(round(p["entry"] * p["lot"]), ",")))
+    c.big("Buy price (%s)" % s.get("strike_label", "ITM-2"), _px(p["entry"]), TEXT)
+    c.boxes([("Stop-loss −20%", _px(p["sl"]), LRED), ("SELL ALL at Target 1 +10%", _px(p["targets"][0]), LGREEN)])
+    c.boxes([("Loss at stop", _rs((p["sl"] - p["entry"]) * p["lot"], True), LRED),
+             ("Gain at Target 1", _rs((p["targets"][0] - p["entry"]) * p["lot"], True), LGREEN)])
+    if p["expires_today"]:
+        c.banner("THIS OPTION EXPIRES TODAY", "Its price can fall very fast; the test had no expiry-day trades.", LAMBER, (69, 26, 3))
+    c.row("%s broke %s its range at %s, confirmed at %s" % (index, "above" if up else "below", s["at"], s["c3"]["at"]), TEXT, 28)
+    c.row("Neither level hit: sell at 15:15", TEXT, 28)
+    return c.png("Paper · unproven, 44 test trades · Not investment advice")
+
+
 def plain_pos(index, p, head):
     """PLAIN BREAKOUT position card (blue, like its breakout card): BOUGHT / OPEN TRADE every 10 min / CLOSED."""
-    k = "PLAIN BREAKOUT · %s" % index
+    k = "%s · %s" % ("3-MINUTE CONFIRM" if p.get("c3") else "PLAIN BREAKOUT", index)
+    foot = "Paper · unproven · 1 lot · Not investment advice" if p.get("c3") else "Plain breakout · paper · 1 lot · Not investment advice"
     sub = "Exp %s · lot %d · bought %s at %s" % (p["expiry"], p["lot"], _px(p["entry"]), p["entry_at"])
     if p["status"] == "closed":
         win = p["net"] > 0
@@ -385,7 +403,7 @@ def plain_pos(index, p, head):
         c.boxes([("Bought · %s" % p["entry_at"], _px(p["entry"]), TEXT),
                  ("Sold · %s" % p["exit_at"], _px(p["exit"]), LGREEN if win else LRED),
                  ("Move", "%+.1f%%" % _pct(p["entry"], p["exit"]), LGREEN if win else LRED)])
-        return c.png("Plain breakout · paper · 1 lot · Not investment advice")
+        return c.png(foot)
     g = (p["last"] - p["entry"]) * p["lot"]
     c = _C(BLUE, head, p["last_at"], kicker=k)
     c.title(p["symbol"], sub)
@@ -393,7 +411,10 @@ def plain_pos(index, p, head):
           LGREEN if g > 0 else LRED if g < 0 else TEXT)
     c.ladder(p["sl"] if p["sl"] is not None else p["entry"] * 0.8, p["entry"], p["last"], p["targets"][-1])
     c.boxes([("T%d" % (i + 1), _px(t), LGREEN if p["last"] >= t else TEXT) for i, t in enumerate(p["targets"])])
+    if p.get("c3"):
+        c.row("SL %s · sell all at Target 1 %s, else 15:15" % (_px(p["sl"]), _px(p["targets"][0])), MUTED, 26)
+        return c.png(foot)
     c.row(("SL %s = the option's 9:15-9:44 low" % _px(p["sl"])) if p["sl"] is not None else
           "SL: the underlying back past %s (no option stop below the entry)" % format(p["sl_under"], ",.2f"), MUTED, 26)
     c.row("Sells the whole lot at T3, else at the SL or 15:15", MUTED, 26)
-    return c.png("Plain breakout · paper · 1 lot · Not investment advice")
+    return c.png(foot)
