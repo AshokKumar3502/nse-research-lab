@@ -1,17 +1,17 @@
 {
  "day": "2026-12-28",
  "index": "BSE",
- "status": "waiting",
- "updated": "09:50",
- "rule": "BSE 9:15-9:45 range breakout, ATM option, SL = the option's own 9:15-9:45 low, exit 15:15",
+ "status": "open",
+ "updated": "09:56",
+ "rule": "BSE 9:15-9:45 range breakout, then a cross of the next 3-minute candle; ITM-2 option; 5-minute check; SL = the option's own 9:15-9:45 low; T3 or 15:15",
  "range_width": 1.7513,
  "wide_ratio": 1.085,
  "priority": true,
  "range_high": 4257.0,
  "range_low": 4183.5,
  "step": 50,
- "index_last": 4175.6,
- "index_last_at": "09:49",
+ "index_last": 4156.4,
+ "index_last_at": "09:56",
  "near": [
   {
    "side": "PE",
@@ -26,5 +26,61 @@
  "slots_used": 0,
  "signal_at": "2026-12-28 09:47",
  "side": "PE",
- "note": "Breakout: the 3-minute candle is forming"
+ "confirm_high": 4185.0,
+ "confirm_low": 4175.0,
+ "strike": 4250,
+ "expiry": "2026-12-29",
+ "symbol": "BSE 4250 PE",
+ "lot": 200,
+ "key": "NSE_FO|78987",
+ "entry_at": "2026-12-28 09:54",
+ "entry": 84.0,
+ "sl_index": 4257.0,
+ "sl_option": 37.0,
+ "vol_ratio": 2.49,
+ "vol_ok": null,
+ "or_rvol": 0.519,
+ "flow": 0.136,
+ "pick_ok": false,
+ "nifty_move": 0.267,
+ "early": true,
+ "pick": false,
+ "pick_levels": [],
+ "take": true,
+ "last": 92.2,
+ "last_at": "2026-12-28 09:56",
+ "targets": [
+  92.4,
+  100.8,
+  109.2
+ ],
+ "target_hits": [
+  {
+   "t": 1,
+   "at": "09:54",
+   "price": 92.4
+  },
+  {
+   "t": 2,
+   "at": "09:54",
+   "price": 100.8
+  }
+ ],
+ "opt_high": 101.75,
+ "opt_high_at": "09:54",
+ "mfe_pct": 21.13,
+ "mae_pct": 0.0,
+ "path": [
+  [
+   "09:54",
+   100.0
+  ],
+  [
+   "09:55",
+   92.2
+  ]
+ ],
+ "gross": 1640.0,
+ "charges": 0.0,
+ "net": 1640.0
 }
