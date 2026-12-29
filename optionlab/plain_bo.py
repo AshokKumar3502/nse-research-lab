@@ -255,8 +255,8 @@ def send_pos(index, p, head, extra=""):
 # best 2 days: unproven. SENSEX was not in that test, so it is left out.
 # Only the FIRST trade of a day is sent (user's choice, 29 Dec 2026: 22 first trades +Rs 28,178, the 22 later ones +Rs 184);
 # later ones are still recorded with "quiet", to check that choice on new days. A missed first trade also uses up the day.
-C3_SCORE, C3_SL, C3_LATE, C3_SKIP = 5, 0.10, 5, {"SENSEX", "DIXON"}      # DIXON: user's choice, 29 Dec 2026
-# 10% stop (was 20%): user's choice, 29 Dec 2026, for smaller losses. Research T-25: one trade a day +37,903 vs +40,641, all 70 trades +43,973 vs +101,229.
+C3_SCORE, C3_SL, C3_LATE, C3_SKIP = 5, 0.20, 5, {"SENSEX", "DIXON"}      # DIXON: user's choice, 29 Dec 2026
+# 20% stop: user's choice, 29 Dec 2026, after trying 10%. Research T-26, 3 months, one trade a day: +78,582 and 14 losers vs +56,762 and 21 losers at 10%.
 C3_FOOT = "Paper, unproven (70 test trades). Not investment advice."
 
 
@@ -634,7 +634,7 @@ def _sample(buy_only=False):
     from . import pick_cards
     from .telegram_alerts import C3, send, send_photo
     p = {"c3": True, "symbol": "BSE 4100 CE", "key": "X", "expiry": "2026-12-30", "expires_today": False, "lot": 375, "strike": 4100,
-         "entry": 142.5, "entry_at": "10:18", "clock": "10:18:07", "sl": 128.25, "targets": [156.75], "status": "open", "last": 142.5, "last_at": "10:19",
+         "entry": 142.5, "entry_at": "10:18", "clock": "10:18:07", "sl": 114.0, "targets": [156.75], "status": "open", "last": 142.5, "last_at": "10:19",
          "gross": 0.0, "net": 0.0, "upd_at": "10:19"}
     s = {"side": "CE", "at": "10:11", "price": 4188.8, "range_high": 4184.9, "range_low": 4079.8, "score": 6, "strike_label": "ITM-2",
          "strike": 4100, "checks": [True, True, False, True, True, True, True, False], "c3": {"state": "entry", "at": "10:18", "pos": p}}
