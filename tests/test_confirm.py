@@ -28,6 +28,8 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(tg, "send", lambda t, pick=False, silent=False: tg.muted(pick) or sent.append(t) or True)
     monkeypatch.setattr(tg, "send_photo", lambda png, t, pick=False, silent=False: tg.muted(pick) or sent.append(t) or True)
     monkeypatch.setattr(tg, "STATE", str(tmp_path))
+    pb._CLAIM.clear()
+    pb._FAST.clear()
     monkeypatch.setattr(no, "PICKS", str(tmp_path))
     monkeypatch.setattr(no, "LIVE_PRICE", lambda key, since=None: 50.0)
     monkeypatch.setattr(no, "INDEXES", {"ABC": {"key": "K", "step": 1}})
@@ -144,3 +146,120 @@ def test_live_price_must_be_a_new_trade():
     monkey = iter([1_000_000, 2_000_000])
     w.last = type("D", (dict,), {"pop": lambda self, *a: msg(next(monkey))})()     # the price arrives right after subscribing
     assert w.ltp("O", wait=0.3, since=1500) is None and w.ltp("O", wait=0.3, since=1500) == 50
+
+
+class Feed:
+    def __init__(self):
+        self.last, self.trade_at = {}, {}
+
+
+@pytest.fixture
+def live(world, monkeypatch):
+    """Entries on a fake feed and clock; its buy runs at once instead of in a thread."""
+    clock = [T0 + dt.timedelta(minutes=34, seconds=12)]
+    feed = Feed()
+    monkeypatch.setattr(phone.Entries, "_now", lambda self: clock[0].replace(tzinfo=phone.config.IST))
+    monkeypatch.setattr(phone.threading, "Thread", lambda target, args, daemon: type("T", (), {"start": lambda self: jobs.append((target, args))})())
+    jobs = []
+
+    def go():
+        while jobs:
+            f, a = jobs.pop(0)
+            f(*a)
+
+    def bought():
+        pb.check([], DAY, log=lambda m: None, now=clock[0], fast=True)
+
+    e = phone.Entries(DAY, feed, bought)
+    return e, feed, clock, go
+
+
+def trade(feed, px):
+    feed.last["O"], feed.trade_at["O"] = px, phone.time.time()
+
+
+def test_instant_buy_inside_the_minute_and_only_once(world, live):
+    e, feed, clock, go = live
+    run(31, 34)                                                                # the 3 candles 9:46-9:48 are in: high 102.2, low 101.5
+    assert e.update() == {"K", "O"} and e.armed
+    trade(feed, 51.0)
+    e.on_price("K", 102.2)                                                     # at the high, not past it
+    go()
+    assert world == []
+    e.on_price("K", 102.25)
+    e.on_price("K", 102.3)
+    e.update()                                                                 # a minute check in between must not arm it again
+    e.on_price("K", 102.4)
+    go()
+    assert len(world) == 1 and world[0].startswith("🔔 BUY ABC 100 CE at ₹51.00 · 09:49:12")
+    c = pb.load(DAY)["ABC"]["c3"]
+    assert c["state"] == "entry" and c["pos"]["entry"] == 51 and c["pos"]["sl"] == 40.8 and phone.Exits(DAY).update([]) == {"O"}
+    c = run(35, 45)["ABC"]["c3"]                                               # the candle check agrees and sends nothing more
+    assert len(world) == 1 or "BUY" not in "".join(world[1:])
+    assert c["at"] == "09:49" and e.update() == set()
+
+
+def test_prices_before_the_levels_were_known_count(world, live):
+    e, feed, clock, go = live
+    run(31, 33)
+    e.update()
+    clock[0] = T0 + dt.timedelta(minutes=34, seconds=3)
+    e.on_price("K", 102.3)                                                     # breaks 3 s into the minute, the last candle is not in yet
+    trade(feed, 50.5)
+    go()
+    assert world == []
+    run(34, 34)
+    clock[0] = T0 + dt.timedelta(minutes=34, seconds=12)
+    e.update()
+    go()
+    assert len(world) == 1 and "₹50.50" in world[0]
+
+
+def test_other_end_first_or_untraded_option_sends_nothing(world, live):
+    e, feed, clock, go = live
+    run(31, 34)
+    e.update()
+    e.on_price("K", 102.3)
+    go()                                                                       # the option has not traded: left to the minute check
+    assert world == [] and DAY not in pb._CLAIM
+    trade(feed, 50)
+    e.ticks.clear()
+    e.update()
+    e.on_price("K", 101.4)                                                     # the low goes first
+    e.on_price("K", 102.5)
+    go()
+    assert world == []
+
+
+def test_another_instrument_cannot_send_a_second_buy(world, live, monkeypatch):
+    e, feed, clock, go = live
+    run(31, 34)
+    e.update()
+    assert pb._claim(DAY, "XYZ")
+    trade(feed, 50)
+    e.on_price("K", 102.3)
+    go()
+    assert world == [] and run(35, 36)["ABC"]["c3"]["quiet"] and world == []
+
+
+def test_a_live_entry_ignores_its_own_minute():
+    p = pb._c3_pos("ABC", "CE", {"key": "O", "strike": 100, "expiry": "x", "lot": 1}, 50, "10:00", DAY)
+    p["live"] = True
+    t = T0 + dt.timedelta(minutes=45)
+    assert not pb.track(p, [(t, 50, 60, 30, 50, 1)], [], "CE") and pb.track(p, [(t + dt.timedelta(minutes=1), 50, 56, 50, 55, 1)], [], "CE")
+
+
+def test_a_refused_instant_buy_is_tried_again_by_the_minute_check(world, live, monkeypatch):
+    e, feed, clock, go = live
+    run(31, 34)
+    e.update()
+    trade(feed, 50)
+    ok, tries = pb._c3_send, []
+    monkeypatch.setattr(pb, "_c3_send", lambda card, cap: tries.append(cap) and False)
+    monkeypatch.setattr(pb, "time", type("T", (), {"sleep": staticmethod(lambda x: pb.check([], DAY, log=lambda *a: None, now=clock[0], fast=True))}))
+    e.on_price("K", 102.3)
+    go()                                                                       # the minute check runs between the tries too
+    assert world == [] and len(tries) >= 3
+    monkeypatch.setattr(pb, "_c3_send", ok)
+    run(35, 36)
+    assert len([t for t in world if "BUY" in t]) == 1

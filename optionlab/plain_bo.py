@@ -12,6 +12,8 @@ calls check(day=..., alert=False) to fill the day for the app. -> data/picks/pla
 import datetime as dt
 import json
 import os
+import threading
+import time
 
 from warehouse import config
 from warehouse.loaders import minute
@@ -168,8 +170,8 @@ def track(pos, opt, under, side):
     ux = {b[0]: b for b in under}
     for b in opt:
         hm = b[0].strftime("%H:%M")
-        if hm < pos["entry_at"] or pos["status"] != "open":
-            continue
+        if hm < pos["entry_at"] or pos["status"] != "open" or (pos.get("live") and hm == pos["entry_at"]):
+            continue                              # live: bought inside this minute, its candle also has the prices before
         u = ux.get(b[0])
         if b[0].time() >= no.EXIT:
             px, why = b[1], "15:15 exit"
@@ -243,13 +245,28 @@ C3_SCORE, C3_SL, C3_LATE, C3_SKIP = 5, 0.20, 5, {"SENSEX"}
 C3_FOOT = "Paper, unproven (44 test trades). Not investment advice."
 
 
+_LOCK = threading.RLock()      # the minute check and the live-feed thread both change the day's file
+_CLAIM, _FAST = {}, {}         # day -> the instrument that has today's one Telegram trade; (day, index) -> an instant BUY to record
+
+
+def _claim(day, index):
+    return _CLAIM.setdefault(day, index) == index
+
+
+def _three(at, bars):
+    """High and low of the 3 candles after the breakout (None: not complete yet)."""
+    i = next((k for k, b in enumerate(bars) if b[0].strftime("%H:%M") == at), None)
+    x = bars[i + 1:i + 4] if i is not None else []
+    return (max(b[2] for b in x), min(b[3] for b in x)) if len(x) == 3 else None
+
+
 def confirm(side, at, bars):
     """-> (state, detail): "wait", "no" (why) or "entry" (HH:MM of the 1-minute candle that broke the 3-candle high / low)."""
-    i = next((k for k, b in enumerate(bars) if b[0].strftime("%H:%M") == at), None)
-    three = bars[i + 1:i + 4] if i is not None else []
-    if len(three) < 3:
+    x = _three(at, bars)
+    if x is None:
         return "wait", ""
-    hi, lo = max(b[2] for b in three), min(b[3] for b in three)
+    hi, lo = x
+    i = next(k for k, b in enumerate(bars) if b[0].strftime("%H:%M") == at)
     for b in bars[i + 4:]:
         if b[0].time() >= no.LAST_ENTRY:
             return "no", "not confirmed by 13:00"
@@ -283,20 +300,43 @@ def c3_open_position(index, s, day, now, live):
         if b is None or b[0] > at + dt.timedelta(minutes=C3_LATE + 1):
             return None
         px, hm = b[1], b[0].strftime("%H:%M")
-    if not px:
-        return None
+    return _c3_pos(index, s["side"], c, px, hm, day) if px else None
+
+
+def _c3_pos(index, side, c, px, hm, day):
     px = round(px, 2)
-    return {"c3": True, "symbol": "%s %s %s" % (index, format(c["strike"], "g"), s["side"]), "key": c["key"], "expiry": c["expiry"],
+    return {"c3": True, "symbol": "%s %s %s" % (index, format(c["strike"], "g"), side), "key": c["key"], "expiry": c["expiry"],
             "expires_today": c["expiry"] == str(day), "lot": c["lot"], "strike": c["strike"], "entry": px, "entry_at": hm,
             "sl": round(px * (1 - C3_SL), 2), "targets": [round(px * (1 + T_PCT[0]), 2)], "status": "open", "last": px,
             "last_at": hm, "gross": 0.0, "net": 0.0, "upd_at": hm}
+
+
+def c3_instant(day, index, s, px, now, log):
+    """The live feed saw the break (now): send the BUY at once at the option's live price; the next check records it.
+    False: another instrument already has today's trade."""
+    from . import pick_cards
+    if not _claim(day, index):
+        return False
+    hm = now.strftime("%H:%M")
+    p = dict(_c3_pos(index, s["side"], s["c3"]["opt"], px, hm, day), live=True, clock=now.strftime("%H:%M:%S"))
+    f = {"state": "entry", "at": hm, "pos": p, "sent": True}
+    _FAST[(day, index)] = f                       # before sending: the minute check must not send it a second time
+    s = dict(s, c3=dict(s["c3"], **f))
+    for k in range(3):
+        if _c3_send(lambda: pick_cards.c3_buy(index, s), c3_text(index, s)):
+            log("INSTANT BUY %s at %s, sent by %s" % (p["symbol"], p["entry"], dt.datetime.now(config.IST).strftime("%H:%M:%S")))
+            return True
+        time.sleep(3)
+    _FAST[(day, index)] = dict(f, sent=False)     # the minute check keeps trying
+    log("INSTANT BUY %s: Telegram did not take it, the minute check tries again" % p["symbol"])
+    return True
 
 
 def c3_text(index, s):
     p = s["c3"]["pos"]
     r = lambda x: "₹" + format(x, ",.2f")
     return "\n".join([
-        "🔔 BUY %s at %s · %s" % (p["symbol"], r(p["entry"]), p["entry_at"]),
+        "🔔 BUY %s at %s · %s" % (p["symbol"], r(p["entry"]), p.get("clock", p["entry_at"])),
         "Exp %s%s · lot %d = ₹%s" % (p["expiry"], " (EXPIRES TODAY)" if p["expires_today"] else "", p["lot"], format(round(p["entry"] * p["lot"]), ",")),
         "SL %s (−20%%) · SELL ALL at Target 1 %s (+10%%), else 15:15" % (r(p["sl"]), r(p["targets"][0])),
         "%s broke %s at %s, confirmed at %s · score %d/8" % (index, "up" if s["side"] == "CE" else "down", s["at"], s["c3"]["at"], s["score"]),
@@ -325,6 +365,11 @@ def c3_step(index, key, s, day, now, alert, log, taken=False):
         st, d = confirm(s["side"], s["at"], bars)
         c["seen"] = bars[-1][0].strftime("%H:%M") if bars else ""
         if st == "wait":
+            x = _three(s["at"], bars)
+            if x:
+                c["hi"], c["lo"] = x                       # the live feed watches these (phone.Entries)
+            if alert and not c.get("opt"):
+                c["opt"] = _contract(index, day, s["side"], None, s["price"])
             return True
         c.update({"state": st, "at": d} if st == "entry" else {"state": st, "why": d})
         log("3-min confirm %s: %s %s" % (index, st, d))
@@ -332,7 +377,7 @@ def c3_step(index, key, s, day, now, alert, log, taken=False):
         late = now - _at(day, c["at"]) > dt.timedelta(minutes=C3_LATE + 1)
         if alert and late and not c.get("tries"):      # the phone was off: never buy at a stale signal
             c.update(state="missed", why="seen only at %s, over %d minutes late" % (now.strftime("%H:%M"), C3_LATE))
-            if taken:
+            if taken or not _claim(day, index):
                 c["quiet"] = True
                 return True
             from .telegram_alerts import C3, send
@@ -344,7 +389,7 @@ def c3_step(index, key, s, day, now, alert, log, taken=False):
             if late:
                 c.update(state="no", why="no option trade within %d minutes" % C3_LATE)
             return True
-        if alert and taken:
+        if alert and (taken or not _claim(day, index)):
             c["quiet"] = True
             log("3-min confirm %s: recorded only, not the first trade today" % index)
     p = c.get("pos")
@@ -401,7 +446,20 @@ def _bars(key, day, now):
     return [b for b in no.candles(key, day) if b[0] + dt.timedelta(minutes=1) <= now]
 
 
-def check(docs=None, day=None, alert=True, log=print, now=None, fast=False):
+def load(day):
+    try:
+        with open(_path(day), encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def check(*a, **k):
+    with _LOCK:
+        return _check(*a, **k)
+
+
+def _check(docs=None, day=None, alert=True, log=print, now=None, fast=False):
     """docs: this minute's nifty_orb docs (phone). Without docs (cloud, a past day) every instrument is looked at.
     fast: only the 3-minute confirm trades already known (the phone's first look each minute)."""
     now = now or dt.datetime.now(config.IST).replace(tzinfo=None)
@@ -416,6 +474,11 @@ def check(docs=None, day=None, alert=True, log=print, now=None, fast=False):
     by = {d.get("index"): d for d in docs or []}
     from .telegram_alerts import muted
     changed, nbars = False, None
+    for index in doc:                             # an instant BUY from the live feed
+        f = _FAST.pop((day, index), None)
+        if f and not (f["sent"] and (doc[index].get("c3") or {}).get("pos")):
+            doc[index]["c3"].update(f)
+            changed = True
     for index, ix in no.INDEXES.items():
         if day < ix.get("start", day) or day > ix.get("end", day) or day.weekday() >= 5:
             continue

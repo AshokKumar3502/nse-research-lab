@@ -301,6 +301,77 @@ class Exits:
             log("instant exit alert: %s at %s" % (x[0], px))
 
 
+class Entries:
+    """Instant BUY (user's choice, 29 Dec 2026): while a 3-minute confirm waits, the live feed follows the instrument, and the first
+    price past the 3 candles' high / low decides at once instead of after the minute. The minute check stays the backup."""
+
+    def __init__(self, day, feed, bought):
+        self.day, self.feed, self.bought = day, feed, bought
+        self.armed, self.keys, self.busy, self.ticks, self.lock = {}, set(), set(), {}, threading.Lock()
+
+    def update(self):
+        """After a minute check: what to follow -> the instrument keys the feed needs."""
+        doc = plain_bo.load(self.day)
+        armed, keys = {}, set()
+        if not plain_bo._c3_taken(doc, None) and self.day not in plain_bo._CLAIM and self._now().time() < nifty_orb.LAST_ENTRY:
+            for ix, s in doc.items():
+                c = s.get("c3") or {}
+                if c.get("state") == "wait" and c.get("opt") and ix in nifty_orb.INDEXES:
+                    k = nifty_orb.INDEXES[ix]["key"]
+                    keys |= {k, c["opt"]["key"]}
+                    if "hi" in c:
+                        armed[k] = (ix, s)
+        with self.lock:
+            self.armed, self.keys = {k: v for k, v in armed.items() if v[0] not in self.busy}, keys
+            for k, (ix, s) in list(self.armed.items()):      # prices since the last candle seen, before the levels were known
+                since = plain_bo._at(self.day, s["c3"]["seen"]).replace(tzinfo=config.IST).timestamp() + 60
+                for t, px in self.ticks.get(k, []):
+                    if t >= since and self._price(k, px):
+                        break
+        return keys
+
+    def _now(self):
+        return dt.datetime.now(config.IST)
+
+    def on_price(self, key, px):
+        with self.lock:
+            if key not in self.keys:
+                return
+            t = self._now().timestamp()
+            self.ticks[key] = [x for x in self.ticks.get(key, []) if x[0] > t - 150] + [(t, px)]
+            self._price(key, px)
+
+    def _price(self, key, px):
+        if key not in self.armed:
+            return False
+        ix, s = self.armed[key]
+        up, dn = px > s["c3"]["hi"], px < s["c3"]["lo"]
+        if not (up or dn):
+            return False
+        del self.armed[key]                       # re-armed by the next minute check if its candle does not agree
+        if up == (s["side"] == "CE") and self._now().time() < nifty_orb.LAST_ENTRY:
+            self.busy.add(ix)
+            threading.Thread(target=self._buy, args=(ix, s, px), daemon=True).start()      # never block the feed's own thread
+        return True
+
+    def _buy(self, ix, s, px):
+        try:
+            k, t = s["c3"]["opt"]["key"], time.time()
+            while time.time() < t + 2 and self.feed.trade_at.get(k, 0) < t - 1:            # a trade after the break, if one comes
+                time.sleep(0.1)
+            opx = self.feed.last.get(k)
+            if opx is None or time.time() - self.feed.trade_at.get(k, 0) > 60:
+                return log("instant BUY %s: its option has no trade in the last minute, left to the minute check" % ix)
+            log("live break %s at %s" % (ix, px))
+            if plain_bo.c3_instant(self.day, ix, s, opx, self._now(), log):
+                self.bought()
+        except Exception as e:     # noqa: BLE001 - the minute check is the backup
+            log("instant BUY %s: %s" % (ix, e))
+        finally:
+            with self.lock:
+                self.busy.discard(ix)
+
+
 def running_note(now, prices):
     """The one daily "phone is running" message (user's choice, 29 Dec 2026): 9:16, or at a later start. Once a day, also
     after a restart; not delivered = tried again next minute."""
@@ -331,10 +402,15 @@ def main(argv):
         return log("weekend: nothing to do")
     log("phone alerts %sfor %s: getting ready" % ("(SHADOW: nothing is sent) " if is_shadow else "", day))
     seed(day)
-    exits, feed = Exits(day), None
+    exits, feed, entries = Exits(day), None, None
     if os.environ.get("UPSTOX_ANALYTICS_TOKEN"):
         from .live_feed import Watcher
-        feed = Watcher(os.environ["UPSTOX_ANALYTICS_TOKEN"], exits.on_price, log)
+        feed = Watcher(os.environ["UPSTOX_ANALYTICS_TOKEN"], lambda k, px: (exits.on_price(k, px), entries.on_price(k, px)), log)
+
+        def bought():                            # record the instant BUY, then follow its stop and target
+            plain_bo.check([], log=log, fast=True)
+            follow([])
+        entries = Entries(day, feed, bought)
         feed.start()
         nifty_orb.LIVE_PRICE = feed.ltp          # BUY at the confirm, at the option's live price
     else:
@@ -345,7 +421,7 @@ def main(argv):
         if docs:
             seen[:] = docs
         if feed:
-            keys = exits.update(seen)
+            keys = exits.update(seen) | entries.update()
             feed.watch(keys | {nifty_orb.INDEX_KEY} if keys else keys)     # connects only while a trade is open; NIFTY = heartbeat
 
     def warn(text):                              # feed / internet warnings: on Telegram only while a confirm trade is open
