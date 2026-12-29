@@ -22,7 +22,7 @@ import time
 
 from warehouse import config
 
-from . import fake_bo, nifty_orb, pick_alerts, plain_bo, telegram_alerts as tg
+from . import extra_checks, fake_bo, nifty_orb, pick_alerts, plain_bo, telegram_alerts as tg
 
 STOP = dt.time(15, 21)
 
@@ -49,6 +49,8 @@ def seed(day):
 
 def warm(day):
     """In the background: the extra stocks' contract lists and every Telegram stock's 3-month history, so a breakout does not wait for them."""
+    extra_checks.warm(day, {ix: c["key"] for ix, c in {**nifty_orb.C3_EXTRA, **nifty_orb.INDEXES}.items()
+                            if ix not in plain_bo.C3_SKIP and "end" not in c}, log)
     for ix, c in {**nifty_orb.C3_EXTRA, **nifty_orb.INDEXES}.items():
         try:
             if ix in nifty_orb.C3_EXTRA:
@@ -333,7 +335,7 @@ class Entries:
         if not plain_bo._c3_taken(doc, None) and self.day not in plain_bo._CLAIM and self._now().time() < nifty_orb.LAST_ENTRY:
             for ix, s in doc.items():
                 c = s.get("c3") or {}
-                if c.get("state") == "wait" and c.get("opt") and ix in ixs:
+                if c.get("state") == "wait" and c.get("opt") and not c.get("quiet") and ix in ixs:
                     k = ixs[ix]["key"]
                     keys |= {k, c["opt"]["key"]}
                     if "hi" in c:

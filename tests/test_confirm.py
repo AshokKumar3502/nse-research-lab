@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from optionlab import nifty_orb as no, phone, pick_alerts, plain_bo as pb, telegram_alerts as tg
+from optionlab import extra_checks as xc, nifty_orb as no, phone, pick_alerts, plain_bo as pb, telegram_alerts as tg
 
 DAY = dt.date(2027, 1, 5)
 T0 = dt.datetime.combine(DAY, dt.time(9, 15))
@@ -37,6 +37,8 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(no, "candles", lambda key, day: OPT if key == "O" else STOCK)
     monkeypatch.setattr(pb, "history", lambda key, day: [])
     monkeypatch.setattr(pb, "_contract", lambda *a: {"key": "O", "strike": 100, "expiry": "2027-01-26", "lot": 100, "type": "CE"})
+    monkeypatch.setattr(xc, "run", lambda *a: {"skip": None, "unknown": []})
+    monkeypatch.setattr(xc, "spread", lambda key, log=None: 0.8)
     real = pb.score
     monkeypatch.setattr(pb, "score", lambda *a: (lambda s: s and dict(s, score=6))(real(*a)))
     return sent
@@ -350,3 +352,68 @@ def test_nifty_confirm_buys_the_monthly_option(monkeypatch):
     pick = lambda m, d, strike=None: pb._contract("NIFTY", dt.date(2027, m, d) if m < 12 else dt.date(2026, m, d), "CE", strike, 25270)
     assert [pick(12, 30)["expiry"], pick(1, 25)["expiry"], pick(1, 27)["expiry"]] == ["2027-01-25", "2027-01-25", "2027-02-23"]
     assert pick(12, 30)["strike"] == 25150 and pick(12, 30, 25150)["expiry"] == "2027-01-05"      # the muted old card keeps the weekly
+
+
+def test_a_skipped_trade_is_recorded_not_sent_and_leaves_the_day_free(world, live, monkeypatch):
+    e, feed, clock, go = live
+    monkeypatch.setattr(xc, "run", lambda *a: {"skip": "results on 05 Jan", "unknown": []})
+    run(31, 34)
+    assert e.update() == set() and not e.armed                                 # the live feed does not follow it either
+    c = run(35, 50)["ABC"]["c3"]
+    assert world == [] and c["quiet"] and c["skip"] == "results on 05 Jan" and c["done"] and DAY not in pb._CLAIM
+
+
+def test_a_wide_gap_stops_the_instant_buy_and_the_minute_check_decides(world, live, monkeypatch):
+    e, feed, clock, go = live
+    monkeypatch.setattr(xc, "spread", lambda key, log=None: 3.1)
+    run(31, 34)
+    e.update()
+    trade(feed, 51)
+    e.on_price("K", 102.3)
+    go()
+    assert world == [] and DAY not in pb._CLAIM
+    c = run(35, 36)["ABC"]["c3"]
+    assert world == [] and "3.1%" in c["skip"] and DAY not in pb._CLAIM
+
+
+def test_no_data_does_not_block_and_is_named(world, monkeypatch):
+    monkeypatch.setattr(xc, "run", lambda *a: {"skip": None, "unknown": ["sector"]})
+    monkeypatch.setattr(xc, "spread", lambda key, log=None: None)
+    run(31, 35)
+    assert len(world) == 1 and "Not checked (no data): sector, buy-sell gap" in world[0]
+
+
+def test_the_extra_checks(monkeypatch):
+    day, at = DAY, T0 + dt.timedelta(minutes=30)
+    opt = {"key": "O", "strike": 100.0, "expiry": "2027-01-26"}
+    px = lambda v, t: xc._price(100.0, 100.0, xc._years(t, opt["expiry"]), v, True)
+    past = [day - dt.timedelta(days=n) for n in range(10, 0, -1)]
+    monkeypatch.setattr(xc, "daily", lambda k, d: [(p, px(0.3, dt.datetime.combine(p, dt.time(15, 30))) if k == "O" else 100.0, 5.0) for p in past])
+    now = {"O": px(0.45, at), "K": 100.0, "NSE_INDEX|Nifty PSU Bank": 101.0}
+    monkeypatch.setattr(no, "candles", lambda k, d: [(at, 0, 0, 0, now[k], 0.0 if k.startswith("NSE") else 9.0)])
+    monkeypatch.setattr(xc, "_RESULTS", {day: {}})
+    go = lambda side="CE": xc.run("PNB", "K", side, "09:45", day, None, opt, lambda m: None)
+    assert "volatility 45% vs its usual 30%" in go()["skip"]
+    now["O"] = px(0.35, at)
+    assert go() == {"skip": None, "unknown": []}
+    assert "against the PE" in go("PE")["skip"]
+    for d, hit in ((day, True), (past[-1], True), (past[-2], False), (day + dt.timedelta(days=1), False)):
+        xc._RESULTS[day] = {"PNB": [d]}
+        assert bool(go()["skip"]) == hit
+    xc._RESULTS.clear()
+    assert go() == {"skip": None, "unknown": ["results date"]}
+    monkeypatch.delenv("UPSTOX_ANALYTICS_TOKEN", raising=False)
+    assert xc.spread("O") is None and xc.wide(None) is None and xc.wide(2.0) is None and xc.wide(2.1)
+
+
+def test_the_spread_reads_upstox_depth(monkeypatch):
+    monkeypatch.setenv("UPSTOX_ANALYTICS_TOKEN", "t")
+    book = lambda b, a: json.dumps({"data": {"NSE_FO:X": {"depth": {"buy": [{"price": b}], "sell": [{"price": a}]}}}}).encode()
+    for b, a, want in ((99, 101, 2.0), (99, 0, 100.0)):
+        monkeypatch.setattr(xc.net, "get", lambda *x, **k: book(b, a))
+        assert xc.spread("K") == want
+
+
+def test_every_telegram_stock_has_a_sector():
+    on = {x for x, c in {**no.INDEXES, **no.C3_EXTRA}.items() if "end" not in c and x not in pb.C3_SKIP}
+    assert on - set(xc.SECTOR) == {"NIFTY", "BANKNIFTY"}

@@ -18,7 +18,7 @@ import time
 from warehouse import config
 from warehouse.loaders import minute
 
-from . import nifty_orb as no
+from . import extra_checks, nifty_orb as no
 
 BANDS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "plainbo_bands.json"), encoding="utf-8"))
 CHECKS = ["NIFTY vs previous close", "NIFTY vs its 9:15 open", "Breakout before 10:00", "Opening volume >= 1.5x normal",
@@ -330,11 +330,14 @@ def c3_instant(day, index, s, px, now, log):
     """The live feed saw the break (now): send the BUY at once at the option's live price; the next check records it.
     The text alone, a card takes seconds to draw and upload (c3_card follows). None: another instrument already has today's trade."""
     from .telegram_alerts import C3, send
+    sp = extra_checks.spread(s["c3"]["opt"]["key"], log)
+    if extra_checks.wide(sp):
+        return log("instant BUY %s: %s, left to the minute check" % (index, extra_checks.wide(sp)))
     if not _claim(day, index):
         return None
     hm = now.strftime("%H:%M")
     p = dict(_c3_pos(index, s["side"], s["c3"]["opt"], px, hm, day), live=True, clock=now.strftime("%H:%M:%S"))
-    f = {"state": "entry", "at": hm, "pos": p, "sent": True}
+    f = {"state": "entry", "at": hm, "pos": p, "sent": True, "spread": sp}
     _FAST[(day, index)] = f                       # before sending: the minute check must not send it a second time
     s = dict(s, c3=dict(s["c3"], **f))
     for k in range(3):
@@ -357,6 +360,8 @@ def c3_card(index, s, f):
 def c3_text(index, s):
     p = s["c3"]["pos"]
     r = lambda x: "₹" + format(x, ",.2f")
+    sp = s["c3"].get("spread")
+    unknown = (s["c3"].get("extra") or {}).get("unknown", []) + (["buy-sell gap"] if sp is None else [])
     return "\n".join([
         "🔔 BUY %s at %s · %s" % (p["symbol"], r(p["entry"]), p.get("clock", p["entry_at"])),
         "", "🔵 ENTRY: %s" % r(p["entry"]),                      # Telegram text has no colours, the dots stand in
@@ -365,6 +370,7 @@ def c3_text(index, s):
         "🟡 TIME EXIT: 15:15, if neither is hit", "",
         "Exp %s%s · lot %d = ₹%s" % (p["expiry"], " (EXPIRES TODAY)" if p["expires_today"] else "", p["lot"], format(round(p["entry"] * p["lot"]), ",")),
         "%s broke %s at %s, confirmed at %s · score %d/8" % (index, "up" if s["side"] == "CE" else "down", s["at"], s["c3"]["at"], s["score"]),
+        ("⚠️ Not checked (no data): " + ", ".join(unknown)) if unknown else "✅ Extra checks passed · buy-sell gap %.1f%%" % sp,
         C3_FOOT])
 
 
@@ -377,6 +383,20 @@ def _c3_send(card, cap):
     except Exception:      # noqa: BLE001 - the text still goes out
         pass
     return send(cap, pick=C3)
+
+
+def _skip(index, c, why, log):
+    if why:                                       # recorded, not sent, and the day's one trade stays free for another instrument
+        c.update(quiet=True, skip=why)
+        log("3-min confirm %s: SKIPPED, %s" % (index, why))
+
+
+def _extra(index, key, s, day, now, log):
+    """The extra checks of the breakout, once."""
+    c = s["c3"]
+    if "extra" not in c:
+        c["extra"] = extra_checks.run(index, key, s["side"], s["at"], day, now, c.get("opt") or c.get("pos"), log)
+        _skip(index, c, c["extra"]["skip"], log)
 
 
 def c3_step(index, key, s, day, now, alert, log, taken=False):
@@ -397,6 +417,7 @@ def c3_step(index, key, s, day, now, alert, log, taken=False):
                 c["two"] = _three(s["at"], bars, 2)        # the feed follows the third candle itself
             if alert and not c.get("opt"):
                 c["opt"] = _contract(index, day, s["side"], None, s["price"])
+            _extra(index, key, s, day, now, log)
             return True
         c.update({"state": st, "at": d} if st == "entry" else {"state": st, "why": d})
         log("3-min confirm %s: %s %s" % (index, st, d))
@@ -404,7 +425,7 @@ def c3_step(index, key, s, day, now, alert, log, taken=False):
         late = now - _at(day, c["at"]) > dt.timedelta(minutes=C3_LATE + 1)
         if alert and late and not c.get("tries"):      # the phone was off: never buy at a stale signal
             c.update(state="missed", why="seen only at %s, over %d minutes late" % (now.strftime("%H:%M"), C3_LATE))
-            if taken or not _claim(day, index):
+            if c.get("quiet") or taken or not _claim(day, index):
                 c["quiet"] = True
                 return True
             from .telegram_alerts import C3, send
@@ -416,7 +437,11 @@ def c3_step(index, key, s, day, now, alert, log, taken=False):
             if late:
                 c.update(state="no", why="no option trade within %d minutes" % C3_LATE)
             return True
-        if alert and (taken or not _claim(day, index)):
+        _extra(index, key, s, day, now, log)
+        if alert and not c.get("quiet") and not taken:
+            c["spread"] = extra_checks.spread(c["pos"]["key"], log)
+            _skip(index, c, extra_checks.wide(c["spread"]), log)
+        if alert and not c.get("quiet") and (taken or not _claim(day, index)):
             c["quiet"] = True
             log("3-min confirm %s: recorded only, not the first trade today" % index)
     p = c.get("pos")
@@ -637,7 +662,7 @@ def _sample(buy_only=False):
          "entry": 142.5, "entry_at": "10:18", "clock": "10:18:07", "sl": 114.0, "targets": [156.75], "status": "open", "last": 142.5, "last_at": "10:19",
          "gross": 0.0, "net": 0.0, "upd_at": "10:19"}
     s = {"side": "CE", "at": "10:11", "price": 4188.8, "range_high": 4184.9, "range_low": 4079.8, "score": 6, "strike_label": "ITM-2",
-         "strike": 4100, "checks": [True, True, False, True, True, True, True, False], "c3": {"state": "entry", "at": "10:18", "pos": p}}
+         "strike": 4100, "checks": [True, True, False, True, True, True, True, False], "c3": {"state": "entry", "at": "10:18", "pos": p, "spread": 0.8}}
     t = "TEST (made-up numbers)\n"
     ok = [send(t + c3_text("BSE", s), pick=C3),            # the text first, then its card, like the instant BUY
           send_photo(pick_cards.c3_buy("BSE", s), t + "Card of the BUY above: BSE 4100 CE", pick=C3)]
