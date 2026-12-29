@@ -607,16 +607,20 @@ def _selftest():
 _selftest()
 
 
-def _sample():
-    """The four messages of the 3-minute confirm trade with made-up numbers (the manual Telegram test job)."""
+def _sample(buy_only=False):
+    """The messages of the 3-minute confirm trade with made-up numbers (the manual Telegram test job)."""
     from . import pick_cards
+    from .telegram_alerts import C3, send, send_photo
     p = {"c3": True, "symbol": "BSE 4100 CE", "key": "X", "expiry": "2026-12-30", "expires_today": False, "lot": 375, "strike": 4100,
-         "entry": 142.5, "entry_at": "10:19", "sl": 114.0, "targets": [156.75], "status": "open", "last": 142.5, "last_at": "10:19",
+         "entry": 142.5, "entry_at": "10:18", "clock": "10:18:07", "sl": 114.0, "targets": [156.75], "status": "open", "last": 142.5, "last_at": "10:19",
          "gross": 0.0, "net": 0.0, "upd_at": "10:19"}
     s = {"side": "CE", "at": "10:11", "price": 4188.8, "range_high": 4184.9, "range_low": 4079.8, "score": 6, "strike_label": "ITM-2",
          "strike": 4100, "checks": [True, True, False, True, True, True, True, False], "c3": {"state": "entry", "at": "10:18", "pos": p}}
     t = "TEST (made-up numbers)\n"
-    ok = [_c3_send(lambda: pick_cards.c3_buy("BSE", s), t + c3_text("BSE", s))]
+    ok = [send(t + c3_text("BSE", s), pick=C3),            # the text first, then its card, like the instant BUY
+          send_photo(pick_cards.c3_buy("BSE", s), t + "Card of the BUY above: BSE 4100 CE", pick=C3)]
+    if buy_only:
+        return all(ok)
     p.update(last=151.2, last_at="10:29", gross=3262.5)
     ok.append(_c3_send(lambda: pick_cards.plain_pos("BSE", p, "OPEN TRADE"), t + pos_text("BSE", p, "OPEN TRADE")))
     p.update(status="closed", exit=156.75, exit_at="10:34", why="Target 1 (+10%)", last=156.75, last_at="10:34", net=5210.0)
@@ -627,4 +631,4 @@ def _sample():
 if __name__ == "__main__":
     import sys
     if "--sample" in sys.argv:
-        sys.exit(0 if _sample() else "the sample was not sent")
+        sys.exit(0 if _sample("--buy" in sys.argv) else "the sample was not sent")

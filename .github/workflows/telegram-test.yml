@@ -33,7 +33,7 @@ on:
         type: boolean
         default: false
       pickbuy:
-        description: "With pickfeed: send only the sample BUY card (with and without the NIFTY-against warning)"
+        description: "With pickfeed or confirm: send only the sample BUY"
         type: boolean
         default: false
       fakebo:
@@ -122,7 +122,7 @@ jobs:
       - if: ${{ inputs.confirm }}
         env:
           TELEGRAM_ALL: ""       # through the live gate
-        run: python -m optionlab.plain_bo --sample
+        run: python -m optionlab.plain_bo --sample ${{ inputs.pickbuy && '--buy' || '' }}
       - if: ${{ inputs.bulksell }}
         run: |
           python -c "from optionlab import pick_cards; from optionlab.telegram_alerts import send_photo; assert send_photo(pick_cards.bulk_sell({'symbol': 'INDUSINDBK', 'day': '2025-02-28', 'sold_cr': 502.3, 'close': 990.6}, test=True), 'TEST (sample numbers): big-player bulk sell, paper only, not investment advice', pick=True)"
