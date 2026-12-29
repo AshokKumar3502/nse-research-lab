@@ -191,11 +191,11 @@ def test_instant_buy_inside_the_minute_and_only_once(world, live):
     e.update()                                                                 # a minute check in between must not arm it again
     e.on_price("K", 102.4)
     go()
-    assert len(world) == 1 and world[0].startswith("🔔 BUY ABC 100 CE at ₹51.00 · 09:49:12")
+    assert len(world) == 2 and world[0].startswith("🔔 BUY ABC 100 CE at ₹51.00 · 09:49:12") and world[1].startswith("Card of")
     c = pb.load(DAY)["ABC"]["c3"]
     assert c["state"] == "entry" and c["pos"]["entry"] == 51 and c["pos"]["sl"] == 40.8 and phone.Exits(DAY).update([]) == {"O"}
     c = run(35, 45)["ABC"]["c3"]                                               # the candle check agrees and sends nothing more
-    assert len(world) == 1 or "BUY" not in "".join(world[1:])
+    assert "BUY" not in "".join(world[2:])
     assert c["at"] == "09:49" and e.update() == set()
 
 
@@ -212,7 +212,7 @@ def test_prices_before_the_levels_were_known_count(world, live):
     clock[0] = T0 + dt.timedelta(minutes=34, seconds=12)
     e.update()
     go()
-    assert len(world) == 1 and "₹50.50" in world[0]
+    assert len([t for t in world if "🔔" in t]) == 1 and "₹50.50" in world[0]
 
 
 def test_other_end_first_or_untraded_option_sends_nothing(world, live):
@@ -254,12 +254,67 @@ def test_a_refused_instant_buy_is_tried_again_by_the_minute_check(world, live, m
     run(31, 34)
     e.update()
     trade(feed, 50)
-    ok, tries = pb._c3_send, []
-    monkeypatch.setattr(pb, "_c3_send", lambda card, cap: tries.append(cap) and False)
+    ok, tries = (tg.send, tg.send_photo), []
+    monkeypatch.setattr(tg, "send", lambda t, pick=False, silent=False: tries.append(t) and False)
+    monkeypatch.setattr(tg, "send_photo", lambda png, t, pick=False, silent=False: False)
     monkeypatch.setattr(pb, "time", type("T", (), {"sleep": staticmethod(lambda x: pb.check([], DAY, log=lambda *a: None, now=clock[0], fast=True))}))
     e.on_price("K", 102.3)
     go()                                                                       # the minute check runs between the tries too
     assert world == [] and len(tries) >= 3
-    monkeypatch.setattr(pb, "_c3_send", ok)
+    monkeypatch.setattr(tg, "send", ok[0])
+    monkeypatch.setattr(tg, "send_photo", ok[1])
     run(35, 36)
     assert len([t for t in world if "BUY" in t]) == 1
+
+
+def third(e, clock, prices, gap=5):
+    """Only 9:46 and 9:47 are in; the feed follows the 9:48 candle itself, with a price every `gap` seconds."""
+    run(31, 32)
+    clock[0] = T0 + dt.timedelta(minutes=32, seconds=55)
+    assert e.update() == {"K", "O"} and not e.armed
+    e.on_price("K", 102.0)
+    run(33, 33)
+    e.update()
+    assert e.soon and not e.armed
+    for k in range(0, 60, gap):
+        clock[0] = T0 + dt.timedelta(minutes=33, seconds=k)
+        e.on_price("K", prices[k // gap % len(prices)])
+
+
+def test_buy_before_the_third_candle_is_published(world, live):
+    e, feed, clock, go = live
+    third(e, clock, [102.0, 102.3, 101.8])                                     # 102.3 is above the first two candles' 102.2
+    trade(feed, 51)
+    clock[0] = T0 + dt.timedelta(minutes=34, seconds=1)
+    e.on_price("K", 102.31)                                                    # past 102.3, but inside the safety margin
+    go()
+    e.update()                                                                 # the candle is still missing: the level stays armed
+    assert world == [] and e.armed["K"][1]["c3"]["hi"] > 102.3
+    clock[0] += dt.timedelta(seconds=1)
+    e.on_price("K", 102.4)
+    go()
+    assert "· 09:49:02" in world[0] and [("BUY" in t) for t in world] == [True, True] and world[1].startswith("Card of")
+    run(34, 36)
+    assert len([t for t in world if "🔔 BUY" in t]) == 1
+
+
+def test_third_candle_with_a_hole_or_decided_the_other_way_waits(world, live):
+    e, feed, clock, go = live
+    third(e, clock, [102.0], gap=20)
+    trade(feed, 51)
+    clock[0] = T0 + dt.timedelta(minutes=34, seconds=1)
+    e.on_price("K", 102.6)
+    go()
+    assert world == [] and not e.armed                                         # prices missing: wait for the published candle
+
+
+def test_the_other_end_first_is_final_while_the_candle_is_missing(world, live):
+    e, feed, clock, go = live
+    third(e, clock, [102.0])
+    trade(feed, 51)
+    clock[0] = T0 + dt.timedelta(minutes=34, seconds=1)
+    e.on_price("K", 101.0)
+    e.update()
+    e.on_price("K", 102.6)
+    go()
+    assert world == [] and not e.armed

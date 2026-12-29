@@ -303,16 +303,19 @@ class Exits:
 
 class Entries:
     """Instant BUY (user's choice, 29 Dec 2026): while a 3-minute confirm waits, the live feed follows the instrument, and the first
-    price past the 3 candles' high / low decides at once instead of after the minute. The minute check stays the backup."""
+    price past the 3 candles' high / low decides at once instead of after the minute. The third candle is followed from the live
+    prices, Upstox publishes it 5-30 s late. The minute check stays the backup."""
+    GAP, MARGIN = 10, 0.0002       # own third candle: no silence over GAP s; price must pass its level by MARGIN (a tick can be missed)
 
     def __init__(self, day, feed, bought):
         self.day, self.feed, self.bought = day, feed, bought
+        self.soon, self.own = {}, set()      # key -> (index, record) with 2 of the 3 candles in; keys whose third was judged here
         self.armed, self.keys, self.busy, self.ticks, self.lock = {}, set(), set(), {}, threading.Lock()
 
     def update(self):
         """After a minute check: what to follow -> the instrument keys the feed needs."""
         doc = plain_bo.load(self.day)
-        armed, keys = {}, set()
+        armed, soon, keys = {}, {}, set()
         if not plain_bo._c3_taken(doc, None) and self.day not in plain_bo._CLAIM and self._now().time() < nifty_orb.LAST_ENTRY:
             for ix, s in doc.items():
                 c = s.get("c3") or {}
@@ -321,9 +324,13 @@ class Entries:
                     keys |= {k, c["opt"]["key"]}
                     if "hi" in c:
                         armed[k] = (ix, s)
+                    elif "two" in c and ix not in self.busy:
+                        soon[k] = (ix, s)
         with self.lock:
+            armed.update({k: self.armed[k] for k in soon if k in self.own and k in self.armed})     # its candle is still not published
+            self.soon = {k: v for k, v in soon.items() if k not in self.own}
             self.armed, self.keys = {k: v for k, v in armed.items() if v[0] not in self.busy}, keys
-            for k, (ix, s) in list(self.armed.items()):      # prices since the last candle seen, before the levels were known
+            for k, (ix, s) in [x for x in self.armed.items() if x[0] not in soon]:      # prices since the last candle seen, before the levels were known
                 since = plain_bo._at(self.day, s["c3"]["seen"]).replace(tzinfo=config.IST).timestamp() + 60
                 for t, px in self.ticks.get(k, []):
                     if t >= since and self._price(k, px):
@@ -337,9 +344,28 @@ class Entries:
         with self.lock:
             if key not in self.keys:
                 return
-            t = self._now().timestamp()
+            t, traded = self._now().timestamp(), self.feed.trade_at.get(key, 0)
+            t = traded if 0 <= t - traded < 5 else t          # the exchange's own time decides which candle a price belongs to
             self.ticks[key] = [x for x in self.ticks.get(key, []) if x[0] > t - 150] + [(t, px)]
+            if key in self.soon:
+                self._third(key, t)
             self._price(key, px)
+
+    def _third(self, key, t):
+        """The third candle has ended but is not published yet: its high / low from the live prices, if none can be missing."""
+        ix, s = self.soon[key]
+        a = plain_bo._at(self.day, s["at"]).replace(tzinfo=config.IST).timestamp() + 180
+        if t < a + 60:
+            return
+        del self.soon[key]
+        self.own.add(key)
+        x = self.ticks[key]
+        ts = [a] + [u for u, _ in x if a < u < a + 60] + [a + 60]
+        px = [p for u, p in x if a <= u < a + 60]
+        if not px or x[0][0] > a or max(v - u for u, v in zip(ts, ts[1:])) > self.GAP:
+            return                                # not followed without a break: wait for the candle
+        hi, lo = max(px + [s["c3"]["two"][0]]), min(px + [s["c3"]["two"][1]])
+        self.armed[key] = (ix, dict(s, c3=dict(s["c3"], hi=hi * (1 + self.MARGIN), lo=lo * (1 - self.MARGIN))))
 
     def _price(self, key, px):
         if key not in self.armed:
@@ -363,8 +389,11 @@ class Entries:
             if opx is None or time.time() - self.feed.trade_at.get(k, 0) > 60:
                 return log("instant BUY %s: its option has no trade in the last minute, left to the minute check" % ix)
             log("live break %s at %s" % (ix, px))
-            if plain_bo.c3_instant(self.day, ix, s, opx, self._now(), log):
+            f = plain_bo.c3_instant(self.day, ix, s, opx, self._now(), log)
+            if f:
                 self.bought()
+                if f["sent"]:
+                    plain_bo.c3_card(ix, s, f)
         except Exception as e:     # noqa: BLE001 - the minute check is the backup
             log("instant BUY %s: %s" % (ix, e))
         finally:

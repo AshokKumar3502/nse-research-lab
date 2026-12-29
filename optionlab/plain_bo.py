@@ -253,11 +253,11 @@ def _claim(day, index):
     return _CLAIM.setdefault(day, index) == index
 
 
-def _three(at, bars):
-    """High and low of the 3 candles after the breakout (None: not complete yet)."""
+def _three(at, bars, n=3):
+    """High and low of the 3 (n) candles after the breakout (None: not complete yet)."""
     i = next((k for k, b in enumerate(bars) if b[0].strftime("%H:%M") == at), None)
-    x = bars[i + 1:i + 4] if i is not None else []
-    return (max(b[2] for b in x), min(b[3] for b in x)) if len(x) == 3 else None
+    x = bars[i + 1:i + 1 + n] if i is not None else []
+    return (max(b[2] for b in x), min(b[3] for b in x)) if len(x) == n else None
 
 
 def confirm(side, at, bars):
@@ -313,23 +313,30 @@ def _c3_pos(index, side, c, px, hm, day):
 
 def c3_instant(day, index, s, px, now, log):
     """The live feed saw the break (now): send the BUY at once at the option's live price; the next check records it.
-    False: another instrument already has today's trade."""
-    from . import pick_cards
+    The text alone, a card takes seconds to draw and upload (c3_card follows). None: another instrument already has today's trade."""
+    from .telegram_alerts import C3, send
     if not _claim(day, index):
-        return False
+        return None
     hm = now.strftime("%H:%M")
     p = dict(_c3_pos(index, s["side"], s["c3"]["opt"], px, hm, day), live=True, clock=now.strftime("%H:%M:%S"))
     f = {"state": "entry", "at": hm, "pos": p, "sent": True}
     _FAST[(day, index)] = f                       # before sending: the minute check must not send it a second time
     s = dict(s, c3=dict(s["c3"], **f))
     for k in range(3):
-        if _c3_send(lambda: pick_cards.c3_buy(index, s), c3_text(index, s)):
+        if send(c3_text(index, s), pick=C3):
             log("INSTANT BUY %s at %s, sent by %s" % (p["symbol"], p["entry"], dt.datetime.now(config.IST).strftime("%H:%M:%S")))
-            return True
+            return f
         time.sleep(3)
-    _FAST[(day, index)] = dict(f, sent=False)     # the minute check keeps trying
+    f = _FAST[(day, index)] = dict(f, sent=False)     # the minute check keeps trying
     log("INSTANT BUY %s: Telegram did not take it, the minute check tries again" % p["symbol"])
-    return True
+    return f
+
+
+def c3_card(index, s, f):
+    """The picture of an instant BUY whose text is already out."""
+    from . import pick_cards
+    from .telegram_alerts import C3, send_photo
+    send_photo(pick_cards.c3_buy(index, dict(s, c3=dict(s["c3"], **f))), "Card of the BUY above: %s" % f["pos"]["symbol"], pick=C3)
 
 
 def c3_text(index, s):
@@ -368,6 +375,8 @@ def c3_step(index, key, s, day, now, alert, log, taken=False):
             x = _three(s["at"], bars)
             if x:
                 c["hi"], c["lo"] = x                       # the live feed watches these (phone.Entries)
+            elif _three(s["at"], bars, 2):
+                c["two"] = _three(s["at"], bars, 2)        # the feed follows the third candle itself
             if alert and not c.get("opt"):
                 c["opt"] = _contract(index, day, s["side"], None, s["price"])
             return True
