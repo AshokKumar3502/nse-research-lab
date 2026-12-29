@@ -44,6 +44,20 @@ def seed(day):
             nifty_orb.contracts(day, ix)
         except Exception as e:     # noqa: BLE001
             log("contracts %s: %s" % (ix, e))
+    threading.Thread(target=warm, args=(day,), daemon=True).start()
+
+
+def warm(day):
+    """In the background: the extra stocks' contract lists and every Telegram stock's 3-month history, so a breakout does not wait for them."""
+    for ix, c in {**nifty_orb.C3_EXTRA, **nifty_orb.INDEXES}.items():
+        try:
+            if ix in nifty_orb.C3_EXTRA:
+                nifty_orb.contracts(day, ix)
+            if ix not in plain_bo.C3_SKIP and "end" not in c and len(plain_bo.history(c["key"], day)) < 40:
+                plain_bo._HIST.pop((c["key"], day), None)          # a call failed: load it again at the breakout
+        except Exception as e:     # noqa: BLE001
+            log("warm-up %s: %s" % (ix, e))
+    log("warm-up done")
 
 
 def shadow():
@@ -315,12 +329,12 @@ class Entries:
     def update(self):
         """After a minute check: what to follow -> the instrument keys the feed needs."""
         doc = plain_bo.load(self.day)
-        armed, soon, keys = {}, {}, set()
+        armed, soon, keys, ixs = {}, {}, set(), {**nifty_orb.C3_EXTRA, **nifty_orb.INDEXES}
         if not plain_bo._c3_taken(doc, None) and self.day not in plain_bo._CLAIM and self._now().time() < nifty_orb.LAST_ENTRY:
             for ix, s in doc.items():
                 c = s.get("c3") or {}
-                if c.get("state") == "wait" and c.get("opt") and ix in nifty_orb.INDEXES:
-                    k = nifty_orb.INDEXES[ix]["key"]
+                if c.get("state") == "wait" and c.get("opt") and ix in ixs:
+                    k = ixs[ix]["key"]
                     keys |= {k, c["opt"]["key"]}
                     if "hi" in c:
                         armed[k] = (ix, s)

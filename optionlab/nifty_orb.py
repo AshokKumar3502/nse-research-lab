@@ -129,6 +129,17 @@ INDEXES = {
 }
 
 
+# Only for the 3-minute confirm trade on Telegram (plain_bo.py), from 30 Dec 2026 (user's choice); the muted strategies do not
+# follow them. Chosen as liquid + volatile in the same weeks they were tested (research T-17): unproven.
+C3_EXTRA = {s: {"key": "NSE_EQ|" + isin, "step": step, "segment": "NSE_FO", "name": name, "file": s.lower(),
+                "start": dt.date(2026, 12, 30), "list": minute.INSTRUMENTS_URL}
+            for s, isin, step, name in (
+                ("SWIGGY", "INE00H001014", 5, "SWIGGY LIMITED"), ("POLICYBZR", "INE417T01026", 20, "PB FINTECH LIMITED"),
+                ("TATAELXSI", "INE670A01012", 50, "TATA ELXSI LIMITED"), ("DATAPATTNS", "INE0IX101010", 50, "DATA PATTERNS INDIA LTD"),
+                ("KALYANKJIL", "INE303R01014", 10, "KALYAN JEWELLERS IND LTD"), ("ANGELONE", "INE732I01021", 5, "ANGEL ONE LIMITED"),
+                ("MCX", "INE745G01043", 50, "MULTI COMMODITY EXCHANGE"), ("APLAPOLLO", "INE702C01027", 20, "APL APOLLO TUBES LTD"))}
+
+
 # CAUTION days (backtest 2023-25, RBI policy at 10:00: 75 trades, win 51% vs 57%, avg +Rs 10 vs +Rs 308, t -0.65; on
 # 4 Dec 2026 all 5 entries at 10:02-10:04 lost). A warning on the cards only, not a SKIP rule. Add new MPC dates here.
 EVENTS = {"2026-12-04": "RBI policy day (10:00)", "2027-02-05": "RBI policy day (10:00)"}
@@ -377,7 +388,7 @@ def candles(key, day):
 
 def contracts(day, index="NIFTY"):
     """Today's NIFTY (or SENSEX) options from Upstox's instrument list (cached for the day). index: a name or an INDEXES-style dict."""
-    ix = INDEXES[index] if isinstance(index, str) else index
+    ix = {**C3_EXTRA, **INDEXES}[index] if isinstance(index, str) else index
     p = os.path.join(config.DATA, "options", "%s-contracts-%s.json" % (ix["file"], day))
     if os.path.exists(p):
         with open(p, encoding="utf-8") as fh:

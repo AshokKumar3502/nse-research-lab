@@ -57,6 +57,15 @@ def history(key, day):
     return _HIST[(key, day)]
 
 
+def no_break(bars):
+    """No close outside the 9:15-9:44 range yet (no need for the slow history download)."""
+    rng = [b for b in bars if b[0].time() < no.RANGE_END]
+    if not rng:
+        return True
+    hi, lo = max(b[2] for b in rng), min(b[3] for b in rng)
+    return all(lo <= b[4] <= hi for b in bars if b[0].time() >= no.RANGE_END)
+
+
 def _med(xs):
     s = sorted(xs)
     return (s[(len(s) - 1) // 2] + s[len(s) // 2]) / 2 if s else None
@@ -241,8 +250,8 @@ def send_pos(index, p, head, extra=""):
 # best 2 days: unproven. SENSEX was not in that test, so it is left out.
 # Only the FIRST trade of a day is sent (user's choice, 29 Dec 2026: 22 first trades +Rs 28,178, the 22 later ones +Rs 184);
 # later ones are still recorded with "quiet", to check that choice on new days. A missed first trade also uses up the day.
-C3_SCORE, C3_SL, C3_LATE, C3_SKIP = 5, 0.20, 5, {"SENSEX"}
-C3_FOOT = "Paper, unproven (44 test trades). Not investment advice."
+C3_SCORE, C3_SL, C3_LATE, C3_SKIP = 5, 0.20, 5, {"SENSEX", "DIXON"}      # DIXON: user's choice, 29 Dec 2026
+C3_FOOT = "Paper, unproven (70 test trades). Not investment advice."
 
 
 _LOCK = threading.RLock()      # the minute check and the live-feed thread both change the day's file
@@ -368,7 +377,7 @@ def c3_step(index, key, s, day, now, alert, log, taken=False):
     """Move one instrument's confirm trade on by this minute; True if its record changed. taken: today's one Telegram trade is
     another instrument's, so this one is only recorded."""
     from . import pick_cards
-    c = s.setdefault("c3", {"state": "no", "why": "not in the tested list" if index in C3_SKIP else "score under 5"}
+    c = s.setdefault("c3", {"state": "no", "why": "not on the Telegram list" if index in C3_SKIP else "score under 5"}
                      if index in C3_SKIP or s["score"] < C3_SCORE else {"state": "wait"})
     if c["state"] == "wait":
         bars = _bars(key, day, now)
@@ -491,18 +500,22 @@ def _check(docs=None, day=None, alert=True, log=print, now=None, fast=False):
         if f and not (f["sent"] and (doc[index].get("c3") or {}).get("pos")):
             doc[index]["c3"].update(f)
             changed = True
-    for index, ix in no.INDEXES.items():
+    for index, ix in {**no.INDEXES, **no.C3_EXTRA}.items():
         if day < ix.get("start", day) or day > ix.get("end", day) or day.weekday() >= 5:
             continue
         s = doc.get(index)
         if fast and s is None:
             continue
         if s is None:
-            d = by.get(index)
-            if docs is not None and not (d and (d.get("signal_at") or (d.get("index_last") and d.get("range_high") and not
+            d, extra = by.get(index), index in no.C3_EXTRA
+            if extra and now.time() < no.RANGE_END:
+                continue
+            if docs is not None and not extra and not (d and (d.get("signal_at") or (d.get("index_last") and d.get("range_high") and not
                                                  d["range_low"] <= d["index_last"] <= d["range_high"]))):
                 continue                                   # no close outside the range yet: no extra candle fetch
             bars = _bars(ix["key"], day, now)
+            if extra and no_break(bars):                    # no other rule looks at it, so no doc says so
+                continue
             if nbars is None:
                 nbars = bars if index == "NIFTY" else _bars(no.INDEX_KEY, day, now)
             s = score(bars, nbars, history(ix["key"], day), history(no.INDEX_KEY, day))
@@ -512,11 +525,11 @@ def _check(docs=None, day=None, alert=True, log=print, now=None, fast=False):
             s["strike_label"] = no.strike_label(day)
             s["found_at"] = now.strftime("%H:%M")
             try:                                           # the paper position on the card's option (BUY now)
-                s["pos"] = open_position(index, s, day, now) if now.time() < no.EXIT else None
+                s["pos"] = open_position(index, s, day, now) if now.time() < no.EXIT and not extra else None
             except Exception as e:     # noqa: BLE001 - the card still goes out
                 log("plain breakout %s position: %s" % (index, e))
                 s["pos"] = None
-            s["pos_tries"] = 1
+            s["pos_tries"] = 5 if extra else 1             # an extra stock has only its confirm trade
             doc[index], changed = s, True
             if alert and not muted(True):
                 late = (now - dt.datetime.combine(day, dt.datetime.strptime(s["at"], "%H:%M").time())).total_seconds() > 180

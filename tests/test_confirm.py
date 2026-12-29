@@ -33,6 +33,7 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(no, "PICKS", str(tmp_path))
     monkeypatch.setattr(no, "LIVE_PRICE", lambda key, since=None: 50.0)
     monkeypatch.setattr(no, "INDEXES", {"ABC": {"key": "K", "step": 1}})
+    monkeypatch.setattr(no, "C3_EXTRA", {})
     monkeypatch.setattr(no, "candles", lambda key, day: OPT if key == "O" else STOCK)
     monkeypatch.setattr(pb, "history", lambda key, day: [])
     monkeypatch.setattr(pb, "_contract", lambda *a: {"key": "O", "strike": 100, "expiry": "2027-01-26", "lot": 100, "type": "CE"})
@@ -318,3 +319,25 @@ def test_the_other_end_first_is_final_while_the_candle_is_missing(world, live):
     e.on_price("K", 102.6)
     go()
     assert world == [] and not e.armed
+
+
+def test_an_extra_stock_gets_its_confirm_trade_without_a_doc(world, live, monkeypatch):
+    e, feed, clock, go = live
+    monkeypatch.setattr(no, "INDEXES", {})
+    monkeypatch.setattr(no, "C3_EXTRA", {"NEW": {"key": "K", "step": 1}})
+    slow = []
+    monkeypatch.setattr(pb, "history", lambda key, day: slow.append(key) or [])
+    for k in range(29, 31):                                                    # the phone's full check, which has no doc for it
+        assert pb.check([], DAY, log=lambda m: None, now=T0 + dt.timedelta(minutes=k, seconds=4)) == {} and not slow
+    for k in range(31, 35):
+        doc = pb.check([], DAY, log=lambda m: None, now=T0 + dt.timedelta(minutes=k, seconds=4))
+    assert doc["NEW"]["c3"]["state"] == "wait" and doc["NEW"]["pos"] is None and e.update() == {"K", "O"}
+    trade(feed, 50)
+    e.on_price("K", 102.3)
+    go()
+    assert world[0].startswith("🔔 BUY NEW 100 CE")
+
+
+def test_the_telegram_list():
+    on = [x for x, c in {**no.INDEXES, **no.C3_EXTRA}.items() if "end" not in c and x not in pb.C3_SKIP]
+    assert len(on) == 17 and "DIXON" not in on and "SENSEX" not in on and {"SWIGGY", "MCX", "ANGELONE"} <= set(on)

@@ -387,7 +387,7 @@ def c3_buy(index, s):
         c.banner("THIS OPTION EXPIRES TODAY", "Its price can fall very fast; the test had no expiry-day trades.", LAMBER, (69, 26, 3))
     c.row("%s broke %s its range at %s, confirmed at %s" % (index, "above" if up else "below", s["at"], s["c3"]["at"]), TEXT, 28)
     c.row("Neither level hit: sell at 15:15", TEXT, 28)
-    return c.png("Paper · unproven, 44 test trades · Not investment advice")
+    return c.png("Paper · unproven, 70 test trades · Not investment advice")
 
 
 def plain_pos(index, p, head):
