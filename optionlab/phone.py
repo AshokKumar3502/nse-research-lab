@@ -274,8 +274,9 @@ class Exits:
         if tg.muted(True):
             lv = []                              # those alerts are off: only the 3-minute confirm trade below
         for ix, sg in pdoc.items():
-            p = (sg.get("c3") or {}).get("pos") or {}
-            if p.get("status") == "open":
+            c = sg.get("c3") or {}
+            p = c.get("pos") or {}
+            if p.get("status") == "open" and not c.get("quiet"):
                 k = "%s:%s" % (ix, p["entry_at"])
                 lv.append(("c3sl:" + k, p["key"], "below", p["sl"], "🔴 STOP-LOSS HIT NOW · SELL %s at ₹{px:.2f} (stop ₹%s)" % (p["symbol"], p["sl"])))
                 lv.append(("c3t1:" + k, p["key"], "above", p["targets"][0], "🎯 TARGET 1 HIT NOW · SELL ALL %s at ₹{px:.2f} (target ₹%s)" % (p["symbol"], p["targets"][0])))
@@ -308,7 +309,7 @@ def running_note(now, prices):
         return
     text = ("✅ PHONE IS RUNNING · %s · prices arriving\n" if prices else
             "⚠️ PHONE IS RUNNING · %s · but no new prices yet (holiday, internet or Upstox)\n") % now.strftime("%H:%M")
-    if tg.send(text + "A BUY alert comes only if the strategy triggers, 9:50 to about 13:00. No alert = no trade.", pick=tg.C3):
+    if tg.send(text + "One BUY alert a day at most, only if the strategy triggers, 9:50 to about 13:00. No alert = no trade.", pick=tg.C3):
         os.makedirs(tg.STATE, exist_ok=True)
         open(p, "w").close()
 

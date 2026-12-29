@@ -29,7 +29,7 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(tg, "send_photo", lambda png, t, pick=False, silent=False: tg.muted(pick) or sent.append(t) or True)
     monkeypatch.setattr(tg, "STATE", str(tmp_path))
     monkeypatch.setattr(no, "PICKS", str(tmp_path))
-    monkeypatch.setattr(no, "LIVE_PRICE", None)
+    monkeypatch.setattr(no, "LIVE_PRICE", lambda key, since=None: 50.0)
     monkeypatch.setattr(no, "INDEXES", {"ABC": {"key": "K", "step": 1}})
     monkeypatch.setattr(no, "candles", lambda key, day: OPT if key == "O" else STOCK)
     monkeypatch.setattr(pb, "history", lambda key, day: [])
@@ -108,3 +108,39 @@ def test_running_message_once_a_day_and_retried(world, monkeypatch):
     assert len(world) == 1 and "PHONE IS RUNNING · 09:16 · prices arriving" in world[0]
     phone.running_note(now + dt.timedelta(days=1), False)
     assert len(world) == 2 and "no new prices" in world[1]
+
+
+def test_only_the_first_trade_of_the_day_is_sent(world, monkeypatch):
+    monkeypatch.setattr(no, "INDEXES", {"ABC": {"key": "K", "step": 1}, "XYZ": {"key": "K2", "step": 1}})
+    later = STOCK[:34] + [bar(34, 102, 102.1, 101.9, 102)] + [bar(35, 102, 102.5, 101.9, 102.4)] + STOCK[36:]   # confirms a minute later
+    monkeypatch.setattr(no, "candles", lambda key, day: OPT if key == "O" else later if key == "K" else STOCK)
+    doc = run(31, 37)
+    assert doc["XYZ"]["c3"]["pos"] and "quiet" not in doc["XYZ"]["c3"]
+    assert doc["ABC"]["c3"]["quiet"] and doc["ABC"]["c3"]["pos"]["entry"] == 50        # recorded, not sent
+    assert len(world) == 1 and world[0].startswith("🔔 BUY XYZ")
+    assert {x[0].split(":")[1] for x in (lambda e: (e.update([]), e.levels)[1])(phone.Exits(DAY))} == {"XYZ"}
+    doc = run(38, 59)
+    assert doc["ABC"]["c3"]["done"] and len(world) == 2 and "CLOSED" in world[1]
+
+
+def test_a_missed_first_trade_uses_up_the_day(world, monkeypatch):
+    monkeypatch.setattr(no, "INDEXES", {"ABC": {"key": "K", "step": 1}, "XYZ": {"key": "K2", "step": 1}})
+    run(50, 52)
+    assert len(world) == 1 and "MISSED ABC" in world[0]
+
+
+def test_an_option_nobody_trades_is_no_trade_and_no_message(world, monkeypatch):
+    monkeypatch.setattr(no, "LIVE_PRICE", None)
+    quiet = OPT[:35]                                                          # its last trade is in the confirming minute
+    monkeypatch.setattr(no, "candles", lambda key, day: quiet if key == "O" else STOCK)
+    c = run(31, 45)["ABC"]["c3"]
+    assert c["state"] == "no" and "no option trade" in c["why"] and not c["pos"] and world == []
+
+
+def test_live_price_must_be_a_new_trade():
+    from optionlab.live_feed import Watcher
+    w = Watcher("t", lambda k, p: None)
+    msg = lambda ltt: w._message({"feeds": {"O": {"ltpc": {"ltp": 50, "ltt": str(ltt)}}}})
+    monkey = iter([1_000_000, 2_000_000])
+    w.last = type("D", (dict,), {"pop": lambda self, *a: msg(next(monkey))})()     # the price arrives right after subscribing
+    assert w.ltp("O", wait=0.3, since=1500) is None and w.ltp("O", wait=0.3, since=1500) == 50

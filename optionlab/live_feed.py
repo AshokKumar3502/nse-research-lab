@@ -18,6 +18,7 @@ class Watcher(threading.Thread):
         self.token, self.on_price, self.log = token, on_price, log
         self.want, self.extra, self.last, self.lock = set(), set(), {}, threading.Lock()
         self.tick_at, self.opened_at, self.reset = {}, None, False
+        self.trade_at = {}                       # key -> time of its last trade (a new subscription first sends an old price)
 
     def watch(self, keys):
         with self.lock:
@@ -33,15 +34,16 @@ class Watcher(threading.Thread):
         """Close and reopen the connection on the next loop (the stale-feed watchdog)."""
         self.reset = True
 
-    def ltp(self, key, wait=8.0):
-        """A fresh last traded price of one instrument, subscribing to it for the moment (None: no tick within `wait` s)."""
+    def ltp(self, key, wait=8.0, since=None):
+        """A fresh last traded price of one instrument, subscribing to it for the moment (None: no tick within `wait` s).
+        since (epoch seconds): only a price whose trade is not older than this."""
         with self.lock:
             self.last.pop(key, None)
             self.extra.add(key)
         try:
             end = time.time() + wait
             while time.time() < end:
-                if key in self.last:
+                if key in self.last and (since is None or self.trade_at.get(key, 0) >= since):
                     return self.last[key]
                 time.sleep(0.2)
             return None
@@ -51,8 +53,10 @@ class Watcher(threading.Thread):
 
     def _message(self, m):
         for k, v in ((m or {}).get("feeds") or {}).items():
-            ltp = ((v or {}).get("ltpc") or {}).get("ltp")
+            c = (v or {}).get("ltpc") or {}
+            ltp = c.get("ltp")
             if ltp is not None:
+                self.trade_at[k] = float(c.get("ltt") or 0) / 1000
                 self.last[k], self.tick_at[k] = float(ltp), time.time()
                 self.on_price(k, float(ltp))
 
