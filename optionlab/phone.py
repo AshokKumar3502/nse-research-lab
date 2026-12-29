@@ -300,6 +300,19 @@ class Exits:
             log("instant exit alert: %s at %s" % (x[0], px))
 
 
+def running_note(now, prices):
+    """The one daily "phone is running" message (user's choice, 29 Dec 2026): 9:16, or at a later start. Once a day, also
+    after a restart; not delivered = tried again next minute."""
+    p = os.path.join(tg.STATE, "telegram-running-%s" % now.date())
+    if os.path.exists(p):
+        return
+    text = ("✅ PHONE IS RUNNING · %s · prices arriving\n" if prices else
+            "⚠️ PHONE IS RUNNING · %s · but no new prices yet (holiday, internet or Upstox)\n") % now.strftime("%H:%M")
+    if tg.send(text + "A BUY alert comes only if the strategy triggers, 9:50 to about 13:00. No alert = no trade.", pick=tg.C3):
+        os.makedirs(tg.STATE, exist_ok=True)
+        open(p, "w").close()
+
+
 def main(argv):
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
@@ -361,6 +374,10 @@ def main(argv):
             if now.time() >= dt.time(9, 16):          # wait (up to second 30) for Upstox to publish the minute that just ended
                 delays.append(candle_delay(now))
                 misses = misses + 1 if delays[-1] is None else 0
+                try:
+                    running_note(now, delays[-1] is not None)
+                except Exception as e:     # noqa: BLE001 - never stop the loop for this message
+                    log("running note: %s" % e)
             t0 = time.time()
             docs = check(now, follow)
             why = stale_reason(misses, feed.quiet(nifty_orb.INDEX_KEY) if feed else None, time.time() - t0) if now.time() < dt.time(15, 30) else None

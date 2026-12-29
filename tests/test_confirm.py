@@ -96,3 +96,15 @@ def test_phone_check_runs_confirm_first(world, monkeypatch):
     monkeypatch.setattr(phone, "publish", lambda docs: order.append("publish"))
     phone.check(T0 + dt.timedelta(minutes=36), lambda docs: order.append("follow"))
     assert order == [("plain", True), "follow", "ABC", "publish", ("plain", False), "follow"]
+
+
+def test_running_message_once_a_day_and_retried(world, monkeypatch):
+    send, now = tg.send, T0 + dt.timedelta(minutes=1)
+    monkeypatch.setattr(tg, "send", lambda *a, **k: False)
+    phone.running_note(now, True)
+    monkeypatch.setattr(tg, "send", send)
+    phone.running_note(now, True)
+    phone.running_note(now, True)
+    assert len(world) == 1 and "PHONE IS RUNNING · 09:16 · prices arriving" in world[0]
+    phone.running_note(now + dt.timedelta(days=1), False)
+    assert len(world) == 2 and "no new prices" in world[1]
