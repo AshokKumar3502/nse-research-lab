@@ -192,7 +192,7 @@ def track(pos, opt, under, side):
         elif b[2] >= t3:
             px, why = max(b[1], t3), "Target 1 (+10%)" if pos.get("c3") else "Target T3"
         elif pos["sl"] is not None and b[3] <= pos["sl"]:
-            px, why = min(b[1], pos["sl"]), "Stop-loss (−20%)" if pos.get("c3") else "SL: option back to its 9:15-9:44 low"
+            px, why = min(b[1], pos["sl"]), "Stop-loss (−%d%%)" % round(100 * C3_SL) if pos.get("c3") else "SL: option back to its 9:15-9:44 low"
         elif pos["sl"] is None and u is not None and (u[3] <= pos["sl_under"] if up else u[2] >= pos["sl_under"]):
             px, why = b[4], "SL: back across the other side of the range"
         else:
@@ -255,7 +255,8 @@ def send_pos(index, p, head, extra=""):
 # best 2 days: unproven. SENSEX was not in that test, so it is left out.
 # Only the FIRST trade of a day is sent (user's choice, 29 Dec 2026: 22 first trades +Rs 28,178, the 22 later ones +Rs 184);
 # later ones are still recorded with "quiet", to check that choice on new days. A missed first trade also uses up the day.
-C3_SCORE, C3_SL, C3_LATE, C3_SKIP = 5, 0.20, 5, {"SENSEX", "DIXON"}      # DIXON: user's choice, 29 Dec 2026
+C3_SCORE, C3_SL, C3_LATE, C3_SKIP = 5, 0.10, 5, {"SENSEX", "DIXON"}      # DIXON: user's choice, 29 Dec 2026
+# 10% stop (was 20%): user's choice, 29 Dec 2026, for smaller losses. Research T-25: one trade a day +37,903 vs +40,641, all 70 trades +43,973 vs +101,229.
 C3_FOOT = "Paper, unproven (70 test trades). Not investment advice."
 
 
@@ -360,7 +361,7 @@ def c3_text(index, s):
         "🔔 BUY %s at %s · %s" % (p["symbol"], r(p["entry"]), p.get("clock", p["entry_at"])),
         "", "🔵 ENTRY: %s" % r(p["entry"]),                      # Telegram text has no colours, the dots stand in
         "🟢 TARGET: %s (+10%%) · sell all" % r(p["targets"][0]),
-        "🔴 STOP LOSS: %s (−20%%)" % r(p["sl"]),
+        "🔴 STOP LOSS: %s (−%d%%)" % (r(p["sl"]), round(100 * C3_SL)),
         "🟡 TIME EXIT: 15:15, if neither is hit", "",
         "Exp %s%s · lot %d = ₹%s" % (p["expiry"], " (EXPIRES TODAY)" if p["expires_today"] else "", p["lot"], format(round(p["entry"] * p["lot"]), ",")),
         "%s broke %s at %s, confirmed at %s · score %d/8" % (index, "up" if s["side"] == "CE" else "down", s["at"], s["c3"]["at"], s["score"]),
@@ -633,7 +634,7 @@ def _sample(buy_only=False):
     from . import pick_cards
     from .telegram_alerts import C3, send, send_photo
     p = {"c3": True, "symbol": "BSE 4100 CE", "key": "X", "expiry": "2026-12-30", "expires_today": False, "lot": 375, "strike": 4100,
-         "entry": 142.5, "entry_at": "10:18", "clock": "10:18:07", "sl": 114.0, "targets": [156.75], "status": "open", "last": 142.5, "last_at": "10:19",
+         "entry": 142.5, "entry_at": "10:18", "clock": "10:18:07", "sl": 128.25, "targets": [156.75], "status": "open", "last": 142.5, "last_at": "10:19",
          "gross": 0.0, "net": 0.0, "upd_at": "10:19"}
     s = {"side": "CE", "at": "10:11", "price": 4188.8, "range_high": 4184.9, "range_low": 4079.8, "score": 6, "strike_label": "ITM-2",
          "strike": 4100, "checks": [True, True, False, True, True, True, True, False], "c3": {"state": "entry", "at": "10:18", "pos": p}}

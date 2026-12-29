@@ -56,7 +56,7 @@ def test_only_the_confirm_trade_is_sent(world):
     run(31, 34)
     assert world == []                                                        # the breakout itself sends nothing
     c = run(35, 35)["ABC"]["c3"]
-    assert c["at"] == "09:49" and c["pos"]["entry"] == 50 and c["pos"]["sl"] == 40 and c["pos"]["targets"] == [55]
+    assert c["at"] == "09:49" and c["pos"]["entry"] == 50 and c["pos"]["sl"] == 45 and c["pos"]["targets"] == [55]
     assert len(world) == 1 and world[0].startswith("🔔 BUY ABC 100 CE")
     assert pb.c3_open(DAY)
     c = run(36, 50)["ABC"]["c3"]                                               # target in the 9:55 candle
@@ -194,7 +194,7 @@ def test_instant_buy_inside_the_minute_and_only_once(world, live):
     go()
     assert len(world) == 2 and world[0].startswith("🔔 BUY ABC 100 CE at ₹51.00 · 09:49:12") and world[1].startswith("Card of")
     c = pb.load(DAY)["ABC"]["c3"]
-    assert c["state"] == "entry" and c["pos"]["entry"] == 51 and c["pos"]["sl"] == 40.8 and phone.Exits(DAY).update([]) == {"O"}
+    assert c["state"] == "entry" and c["pos"]["entry"] == 51 and c["pos"]["sl"] == 45.9 and phone.Exits(DAY).update([]) == {"O"}
     c = run(35, 45)["ABC"]["c3"]                                               # the candle check agrees and sends nothing more
     assert "BUY" not in "".join(world[2:])
     assert c["at"] == "09:49" and e.update() == set()

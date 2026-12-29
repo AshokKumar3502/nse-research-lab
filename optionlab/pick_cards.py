@@ -375,12 +375,13 @@ def plain_bo(index, s):
 
 def c3_buy(index, s):
     """BUY card of the 3-minute confirm trade (optionlab/plain_bo.py), the only strategy on Telegram since 28 Dec 2026."""
+    from .plain_bo import C3_SL
     p = s["c3"]["pos"]
     up = s["side"] == "CE"
     c = _C(BLUE, "BUY NOW · %s" % ("CALL" if up else "PUT"), p["entry_at"], kicker="9:45 BREAKOUT · 3-MINUTE CONFIRM · SCORE %d / 8" % s["score"])
     c.title(p["symbol"], "Exp %s · lot %d · cost ₹%s" % (p["expiry"], p["lot"], format(round(p["entry"] * p["lot"]), ",")))
     c.big("Buy price (%s)" % s.get("strike_label", "ITM-2"), _px(p["entry"]), TEXT)
-    c.boxes([("Stop-loss −20%", _px(p["sl"]), LRED), ("SELL ALL at Target 1 +10%", _px(p["targets"][0]), LGREEN)])
+    c.boxes([("Stop-loss −%d%%" % round(100 * C3_SL), _px(p["sl"]), LRED), ("SELL ALL at Target 1 +10%", _px(p["targets"][0]), LGREEN)])
     c.boxes([("Loss at stop", _rs((p["sl"] - p["entry"]) * p["lot"], True), LRED),
              ("Gain at Target 1", _rs((p["targets"][0] - p["entry"]) * p["lot"], True), LGREEN)])
     if p["expires_today"]:
