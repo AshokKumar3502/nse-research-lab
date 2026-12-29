@@ -139,6 +139,11 @@ def _contract(index, day, side, strike, price):
     live = [c for c in no.contracts(day, index) if c["type"] == side and c["expiry"] >= str(day)]
     if not live:
         return None
+    if strike is None:                            # the confirm trade buys the monthly, as tested; only NIFTY has weeklies here (user's choice, 29 Dec 2026)
+        last = {}
+        for c in live:
+            last[c["expiry"][:7]] = max(c["expiry"], last.get(c["expiry"][:7], ""))
+        live = [c for c in live if c["expiry"] in last.values()]
     near = [c for c in live if c["expiry"] == min(x["expiry"] for x in live)]
     cs = [c for c in near if c["strike"] == strike]
     if not cs:

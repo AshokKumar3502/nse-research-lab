@@ -341,3 +341,12 @@ def test_an_extra_stock_gets_its_confirm_trade_without_a_doc(world, live, monkey
 def test_the_telegram_list():
     on = [x for x, c in {**no.INDEXES, **no.C3_EXTRA}.items() if "end" not in c and x not in pb.C3_SKIP]
     assert len(on) == 17 and "DIXON" not in on and "SENSEX" not in on and {"SWIGGY", "MCX", "ANGELONE"} <= set(on)
+
+
+def test_nifty_confirm_buys_the_monthly_option(monkeypatch):
+    ex = ["2026-12-29", "2027-01-05", "2027-01-12", "2027-01-19", "2027-01-25", "2027-02-02", "2027-02-23", "2027-03-30"]
+    monkeypatch.setattr(no, "contracts", lambda day, ix: [{"key": e, "strike": float(k), "type": t, "expiry": e, "lot": 65}
+                                                          for e in ex for k in range(25000, 25600, 50) for t in ("CE", "PE")])
+    pick = lambda m, d, strike=None: pb._contract("NIFTY", dt.date(2027, m, d) if m < 12 else dt.date(2026, m, d), "CE", strike, 25270)
+    assert [pick(12, 30)["expiry"], pick(1, 25)["expiry"], pick(1, 27)["expiry"]] == ["2027-01-25", "2027-01-25", "2027-02-23"]
+    assert pick(12, 30)["strike"] == 25150 and pick(12, 30, 25150)["expiry"] == "2027-01-05"      # the muted old card keeps the weekly
