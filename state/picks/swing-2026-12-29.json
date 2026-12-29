@@ -1,0 +1,142 @@
+{
+ "session": "2026-12-29",
+ "made_at": "2026-12-30 02:19 IST",
+ "status": "VALIDATED",
+ "review": {
+  "verdict": "KEEP",
+  "problems": [],
+  "mean_pct": 0.907,
+  "t_offset0": 2.3
+ },
+ "regime": {
+  "nifty_above_ma200": true,
+  "breadth_ma50_pct": 45.3,
+  "exposure": 0.5
+ },
+ "model_backtest": {
+  "mean_pct": 1.0307,
+  "t": 2.3,
+  "win_days_pct": 57.4,
+  "verdict": "EDGE",
+  "years": {
+   "2019": 0.051,
+   "2020": 2.203,
+   "2021": 2.208,
+   "2022": -0.254,
+   "2023": 1.75,
+   "2024": 1.409,
+   "2025": -0.385,
+   "2026": 1.342
+  }
+ },
+ "tested_rule": "Buy at the next open, sell at the close of the 10th session. The 2-ATR stop is shown for reference only: in the test it lowered results (+0.66% vs +1.03% a period).",
+ "per_capital": 100000.0,
+ "picks": [
+  {
+   "symbol": "STYLEBAAZA",
+   "industry": "Capital Goods",
+   "score_pct": 2.47,
+   "ref_close": 567.7,
+   "stop": 476.06,
+   "stop_pct": -16.14,
+   "use_stop": false,
+   "shares_per_lakh": 17,
+   "value_per_lakh": 9651,
+   "hold_sessions": 10,
+   "ret_20_pct": 8.8,
+   "rs_industry_20_pct": 8.3,
+   "star": true,
+   "top3": 1,
+   "dist_days": 3,
+   "own_hist": 2900.0,
+   "own_n": 5
+  },
+  {
+   "symbol": "ATHERENERG",
+   "industry": "Healthcare",
+   "score_pct": 1.61,
+   "ref_close": 2160.0,
+   "stop": 2012.89,
+   "stop_pct": -6.81,
+   "use_stop": false,
+   "shares_per_lakh": 4,
+   "value_per_lakh": 8640,
+   "hold_sessions": 10,
+   "ret_20_pct": 7.8,
+   "rs_industry_20_pct": 1.5,
+   "star": false,
+   "top3": null,
+   "dist_days": 3,
+   "own_hist": -386.0,
+   "own_n": 17
+  },
+  {
+   "symbol": "SAILIFE",
+   "industry": "Healthcare",
+   "score_pct": 1.5,
+   "ref_close": 2240.0,
+   "stop": 2095.8,
+   "stop_pct": -6.44,
+   "use_stop": false,
+   "shares_per_lakh": 4,
+   "value_per_lakh": 8960,
+   "hold_sessions": 10,
+   "ret_20_pct": 22.6,
+   "rs_industry_20_pct": 16.2,
+   "star": true,
+   "top3": 3,
+   "dist_days": 3,
+   "own_hist": 1858.0,
+   "own_n": 25
+  },
+  {
+   "symbol": "WAAREERTL",
+   "industry": "Construction",
+   "score_pct": 1.48,
+   "ref_close": 596.2,
+   "stop": 552.03,
+   "stop_pct": -7.41,
+   "use_stop": false,
+   "shares_per_lakh": 16,
+   "value_per_lakh": 9539,
+   "hold_sessions": 10,
+   "ret_20_pct": -24.9,
+   "rs_industry_20_pct": -18.4,
+   "star": true,
+   "top3": 2,
+   "dist_days": 5,
+   "own_hist": null,
+   "own_n": 0
+  },
+  {
+   "symbol": "GREAVESCOT",
+   "industry": "Utilities",
+   "score_pct": 1.47,
+   "ref_close": 354.45,
+   "stop": 312.59,
+   "stop_pct": -11.81,
+   "use_stop": false,
+   "shares_per_lakh": 28,
+   "value_per_lakh": 9925,
+   "hold_sessions": 10,
+   "ret_20_pct": 6.0,
+   "rs_industry_20_pct": 4.0,
+   "star": false,
+   "top3": null,
+   "dist_days": 2,
+   "own_hist": -1557.0,
+   "own_n": 5
+  }
+ ],
+ "rules_today": {
+  "sector_leaders": [
+   "FORCEMOT",
+   "ENDURANCE",
+   "BELRISE",
+   "SAILIFE",
+   "SWIGGY"
+  ],
+  "results_jump": []
+ },
+ "universe": 497
+}
