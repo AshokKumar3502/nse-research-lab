@@ -279,7 +279,7 @@ class Exits:
             if p.get("status") == "open" and not c.get("quiet"):
                 k = "%s:%s" % (ix, p["entry_at"])
                 lv.append(("c3sl:" + k, p["key"], "below", p["sl"], "🔴 STOP-LOSS HIT NOW · SELL %s at ₹{px:.2f} (stop ₹%s)" % (p["symbol"], p["sl"])))
-                lv.append(("c3t1:" + k, p["key"], "above", p["targets"][0], "🎯 TARGET 1 HIT NOW · SELL ALL %s at ₹{px:.2f} (target ₹%s)" % (p["symbol"], p["targets"][0])))
+                lv.append(("c3t1:" + k, p["key"], "above", p["targets"][0], "🟢 TARGET 1 HIT NOW · SELL ALL %s at ₹{px:.2f} (target ₹%s)" % (p["symbol"], p["targets"][0])))
         with self.lock:
             self.levels = [x for x in lv if x[0] not in self.sent]
             return {x[1] for x in self.levels}

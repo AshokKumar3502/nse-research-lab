@@ -207,7 +207,7 @@ def pos_text(index, p, head):
                                                 format(abs(round(pl)), ","), ", after charges" if p["status"] == "closed" else ""),
             "Bought ₹%s at %s · now ₹%s at %s" % (format(p["entry"], ",.2f"), p["entry_at"], format(p["last"], ",.2f"), p["last_at"]),
             "%s at %s" % (p["why"], p["exit_at"]) if p["status"] == "closed" else
-            "SL ₹%s · sell all at Target 1 ₹%s, else 15:15" % (format(p["sl"], ",.2f"), format(p["targets"][0], ",.2f")), C3_FOOT])
+            "🟢 TARGET: ₹%s · sell all\n🔴 STOP LOSS: ₹%s\n🟡 TIME EXIT: 15:15" % (format(p["targets"][0], ",.2f"), format(p["sl"], ",.2f")), C3_FOOT])
     pl = p["net"] if p["status"] == "closed" else p["gross"]
     lines = ["📘 PLAIN BREAKOUT · %s · %s" % (head, p["symbol"]),
              "Entry ₹%s at %s · now ₹%s at %s · P&L %s₹%s (1 lot)" % (
@@ -344,8 +344,11 @@ def c3_text(index, s):
     r = lambda x: "₹" + format(x, ",.2f")
     return "\n".join([
         "🔔 BUY %s at %s · %s" % (p["symbol"], r(p["entry"]), p.get("clock", p["entry_at"])),
+        "", "🔵 ENTRY: %s" % r(p["entry"]),                      # Telegram text has no colours, the dots stand in
+        "🟢 TARGET: %s (+10%%) · sell all" % r(p["targets"][0]),
+        "🔴 STOP LOSS: %s (−20%%)" % r(p["sl"]),
+        "🟡 TIME EXIT: 15:15, if neither is hit", "",
         "Exp %s%s · lot %d = ₹%s" % (p["expiry"], " (EXPIRES TODAY)" if p["expires_today"] else "", p["lot"], format(round(p["entry"] * p["lot"]), ",")),
-        "SL %s (−20%%) · SELL ALL at Target 1 %s (+10%%), else 15:15" % (r(p["sl"]), r(p["targets"][0])),
         "%s broke %s at %s, confirmed at %s · score %d/8" % (index, "up" if s["side"] == "CE" else "down", s["at"], s["c3"]["at"], s["score"]),
         C3_FOOT])
 
