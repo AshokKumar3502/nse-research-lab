@@ -1,16 +1,20 @@
-"""Four extra SKIP checks on the 3-minute confirm trade (user's choice, 29 Dec 2026, added WITHOUT a backtest: unproven).
+"""Five extra SKIP checks on the 3-minute confirm trade (user's choice, 29 Dec 2026, added WITHOUT a backtest: unproven).
 
   results     the stock's results board meeting is today, or was after the previous session began
   sector      the stock's NSE sector index is not on the breakout's side of its previous close
   option cost the option's implied volatility is over IV_MAX times its own median of the last month
   spread      the option's buy-sell gap is over SPREAD_MAX % (needs the phone's Upstox token), looked at when buying
+  seller      the price at the BUY is not yet past the strike where option sellers held the most open interest at the previous close
+              (user's choice, 30 Dec 2026; tested as T-48, research/live_seller_filter.py: 410 trades in 5 years, about break-even)
 
 A check without data never blocks a trade: it is named on the BUY message instead. Skipped trades are still recorded
 ("quiet", with the reason), so new days show whether the skips help. Standard library only (phone).
 """
+import csv
 import datetime as dt
 import math
 import os
+import time
 import urllib.parse
 
 from warehouse import config, net
@@ -26,7 +30,9 @@ SECTOR = {"BSE": "Nifty Capital Mkt", "ANGELONE": "Nifty Capital Mkt", "MCX": "N
 DAILY = "https://api.upstox.com/v3/historical-candle/%s/days/1/%s/%s"
 QUOTE = "https://api.upstox.com/v2/market-quote/quotes?instrument_key=%s"
 EVENTS = "https://www.nseindia.com/api/event-calendar?index=equities&from_date=%s&to_date=%s"
-_DAILY, _RESULTS = {}, {}
+BHAV = config.ARCH + "content/fo/BhavCopy_NSE_FO_0_0_0_%s_F_0000.csv.zip"      # = warehouse/loaders/fno.py, which needs pandas
+WALL_MAX = 0.08                                # the sellers' strike is looked for within 8% of the previous close
+_DAILY, _RESULTS, _OI = {}, {}, {}
 
 
 def daily(key, day):
@@ -58,6 +64,40 @@ def warm(day, stocks, log=print):
             f(*a)
         except Exception as e:     # noqa: BLE001
             log("extra checks warm-up %s: %s" % (a[0], str(e)[:80]))
+
+
+def load_oi(day, names, log=print, tries=10):
+    """In the background before the first breakout: the previous session's open interest of every strike, one NSE file for all stocks."""
+    for k in range(tries):
+        try:
+            prev = daily(no.INDEX_KEY, day)[-1][0]
+            out = {}
+            for r in csv.DictReader(net.text(net.get(BHAV % prev.strftime("%Y%m%d"))).splitlines()):
+                if r["TckrSymb"] in names and r["OptnTp"] in ("CE", "PE") and float(r["OpnIntrst"] or 0) > 0:
+                    out.setdefault((r["TckrSymb"], r["XpryDt"], r["OptnTp"]), []).append(
+                        (float(r["OpnIntrst"]), float(r["StrkPric"]), float(r["UndrlygPric"])))
+            _OI[day] = out
+            return log("seller strikes: open interest of %s, %d of %d names" % (prev, len({x[0] for x in out}), len(names)))
+        except Exception as e:     # noqa: BLE001
+            log("seller strikes: %s" % str(e)[:80])
+            if k < tries - 1:
+                time.sleep(60)
+
+
+def wall(index, side, px, day, expiry, log=print):
+    """The strike with the most open interest at the previous close on the side the trade goes (calls above, puts below); None = not known."""
+    try:
+        up, rows = 1 if side == "CE" else -1, _OI[day][(index, expiry, side)]
+        if abs(px / rows[0][2] - 1) > 0.15:
+            raise ValueError("price far from the previous close (split or bonus?)")
+        return max((oi, -k * up, k) for oi, k, pc in rows if 0 < (k / pc - 1) * up <= WALL_MAX)[2]
+    except Exception as e:     # noqa: BLE001 - no data never blocks a trade
+        log("extra check %s seller strike: no data (%s %s)" % (index, type(e).__name__, str(e)[:80]))
+        return None
+
+
+def not_past(side, px, k):
+    return None if k is None or (px > k if side == "CE" else px < k) else "price %s is not past the sellers' strike %s" % (format(px, ",.2f"), format(k, ",g"))
 
 
 def _price(S, K, T, v, call, r=0.065):

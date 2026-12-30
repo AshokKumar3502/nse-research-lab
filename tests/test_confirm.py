@@ -8,6 +8,7 @@ from optionlab import extra_checks as xc, nifty_orb as no, phone, pick_alerts, p
 
 DAY = dt.date(2027, 1, 5)
 T0 = dt.datetime.combine(DAY, dt.time(9, 15))
+REAL_WALL = xc.wall
 
 
 def bar(k, o, h, l, c):
@@ -39,6 +40,7 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(pb, "_contract", lambda *a: {"key": "O", "strike": 100, "expiry": "2027-01-26", "lot": 100, "type": "CE"})
     monkeypatch.setattr(xc, "run", lambda *a: {"skip": None, "unknown": []})
     monkeypatch.setattr(xc, "spread", lambda key, log=None: 0.8)
+    monkeypatch.setattr(xc, "wall", lambda *a: 101.0)                          # the sellers' strike, already passed
     real = pb.score
     monkeypatch.setattr(pb, "score", lambda *a: (lambda s: s and dict(s, score=6))(real(*a)))
     return sent
@@ -115,23 +117,23 @@ def test_running_message_once_a_day_and_retried(world, monkeypatch):
     assert len(world) == 2 and "no new prices" in world[1]
 
 
-def test_only_the_first_trade_of_the_day_is_sent(world, monkeypatch):
+def test_every_trade_of_the_day_is_sent(world, monkeypatch):
     monkeypatch.setattr(no, "INDEXES", {"ABC": {"key": "K", "step": 1}, "XYZ": {"key": "K2", "step": 1}})
     later = STOCK[:34] + [bar(34, 102, 102.1, 101.9, 102)] + [bar(35, 102, 102.5, 101.9, 102.4)] + STOCK[36:]   # confirms a minute later
     monkeypatch.setattr(no, "candles", lambda key, day: OPT if key == "O" else later if key == "K" else STOCK)
     doc = run(31, 37)
     assert doc["XYZ"]["c3"]["pos"] and "quiet" not in doc["XYZ"]["c3"]
-    assert doc["ABC"]["c3"]["quiet"] and doc["ABC"]["c3"]["pos"]["entry"] == 50        # recorded, not sent
-    assert len(world) == 1 and world[0].startswith("🔔 BUY XYZ")
-    assert {x[0].split(":")[1] for x in (lambda e: (e.update([]), e.levels)[1])(phone.Exits(DAY))} == {"XYZ"}
+    assert "quiet" not in doc["ABC"]["c3"] and [t[:9] for t in world] == ["🔔 BUY XYZ", "🔔 BUY ABC"]
+    assert {x[0].split(":")[1] for x in (lambda e: (e.update([]), e.levels)[1])(phone.Exits(DAY))} == {"ABC", "XYZ"}
     doc = run(38, 59)
-    assert doc["ABC"]["c3"]["done"] and len(world) == 2 and "CLOSED" in world[1]
+    assert doc["ABC"]["c3"]["done"] and doc["XYZ"]["c3"]["done"] and sum("CLOSED" in t for t in world) == 2
 
 
-def test_a_missed_first_trade_uses_up_the_day(world, monkeypatch):
+def test_a_missed_trade_is_told_only_if_it_passed_the_sellers_strike(world, monkeypatch):
     monkeypatch.setattr(no, "INDEXES", {"ABC": {"key": "K", "step": 1}, "XYZ": {"key": "K2", "step": 1}})
-    run(50, 52)
-    assert len(world) == 1 and "MISSED ABC" in world[0]
+    monkeypatch.setattr(xc, "wall", lambda ix, *a: 101.0 if ix == "ABC" else 103.0)
+    doc = run(50, 52)
+    assert len(world) == 1 and "MISSED ABC" in world[0] and "not past the sellers' strike 103" in doc["XYZ"]["c3"]["skip"]
 
 
 def test_an_option_nobody_trades_is_no_trade_and_no_message(world, monkeypatch):
@@ -224,7 +226,7 @@ def test_other_end_first_or_untraded_option_sends_nothing(world, live):
     e.update()
     e.on_price("K", 102.3)
     go()                                                                       # the option has not traded: left to the minute check
-    assert world == [] and DAY not in pb._CLAIM
+    assert world == [] and not pb._CLAIM
     trade(feed, 50)
     e.ticks.clear()
     e.update()
@@ -234,15 +236,49 @@ def test_other_end_first_or_untraded_option_sends_nothing(world, live):
     assert world == []
 
 
-def test_another_instrument_cannot_send_a_second_buy(world, live, monkeypatch):
+def test_the_feed_and_the_minute_check_never_both_send(world, live):
     e, feed, clock, go = live
     run(31, 34)
     e.update()
-    assert pb._claim(DAY, "XYZ")
+    trade(feed, 50)
+    e.on_price("K", 102.3)                                                     # the live BUY is on its way when the minute check sees the break too
+    s = pb.load(DAY)["ABC"]
+    assert pb._claim(DAY, "ABC")
+    assert run(35, 35)["ABC"]["c3"]["pos"] is None and world == []             # the live BUY has the claim
+    pb._CLAIM.clear()
+    run(36, 36)
+    assert len(world) == 1
+    assert pb.c3_instant(DAY, "ABC", s, 50, 102.3, clock[0], lambda m: None) is None and len(world) == 1      # and the other way round
+
+
+def test_not_past_the_sellers_strike_is_recorded_not_sent(world, live, monkeypatch):
+    e, feed, clock, go = live
+    monkeypatch.setattr(xc, "wall", lambda *a: 102.45)
+    run(31, 34)
+    e.update()
     trade(feed, 50)
     e.on_price("K", 102.3)
     go()
-    assert world == [] and run(35, 36)["ABC"]["c3"]["quiet"] and world == []
+    assert world == []                                                         # not past it yet: the minute check decides, its candle closes at 102.4
+    c = run(35, 50)["ABC"]["c3"]
+    assert world == [] and c["quiet"] and c["done"] and c["skip"] == "price 102.40 is not past the sellers' strike 102.45"
+
+
+def test_the_sellers_strike(monkeypatch):
+    head = "TckrSymb,XpryDt,StrkPric,OptnTp,OpnIntrst,UndrlygPric"
+    rows = ["ABC,2027-01-26,%s,%s,%s,100" % x for x in ((99, "CE", 900), (102, "CE", 50), (105, "CE", 80), (109, "CE", 999), (97, "PE", 70),
+                                                      (95, "PE", 60), (103, "PE", 999))] + ["ABC,2027-02-23,102,CE,500,100", "ZZZ,2027-01-26,102,CE,500,100"]
+    monkeypatch.setattr(xc, "_OI", {})
+    monkeypatch.setattr(xc, "daily", lambda k, d: [(DAY - dt.timedelta(days=1), 100.0, 5.0)])
+    urls = []
+    monkeypatch.setattr(xc.net, "get", lambda u, *a: urls.append(u) or "\n".join([head] + rows).encode())
+    w = lambda side, px=101.0, ix="ABC", ex="2027-01-26": REAL_WALL(ix, side, px, DAY, ex, lambda m: None)
+    assert w("CE") is None                                                     # nothing loaded
+    xc.load_oi(DAY, {"ABC"}, lambda m: None)
+    assert "20270104" in urls[0] and w("CE") == 105 and w("PE") == 97 and w("CE", ex="2027-02-23") == 102
+    assert w("CE", ix="ZZZ") is None and w("CE", px=50.0) is None
+    assert xc.not_past("CE", 105.0, 105) and not xc.not_past("CE", 105.1, 105) and xc.not_past("PE", 98, 97) and not xc.not_past("PE", 96, 97)
+    assert xc.not_past("CE", 1, None) is None
 
 
 def test_a_live_entry_ignores_its_own_minute():
@@ -354,13 +390,13 @@ def test_nifty_confirm_buys_the_monthly_option(monkeypatch):
     assert pick(12, 30)["strike"] == 25150 and pick(12, 30, 25150)["expiry"] == "2027-01-05"      # the muted old card keeps the weekly
 
 
-def test_a_skipped_trade_is_recorded_not_sent_and_leaves_the_day_free(world, live, monkeypatch):
+def test_a_skipped_trade_is_recorded_not_sent(world, live, monkeypatch):
     e, feed, clock, go = live
     monkeypatch.setattr(xc, "run", lambda *a: {"skip": "results on 05 Jan", "unknown": []})
     run(31, 34)
     assert e.update() == set() and not e.armed                                 # the live feed does not follow it either
     c = run(35, 50)["ABC"]["c3"]
-    assert world == [] and c["quiet"] and c["skip"] == "results on 05 Jan" and c["done"] and DAY not in pb._CLAIM
+    assert world == [] and c["quiet"] and c["skip"] == "results on 05 Jan" and c["done"]
 
 
 def test_a_wide_gap_stops_the_instant_buy_and_the_minute_check_decides(world, live, monkeypatch):
@@ -371,9 +407,9 @@ def test_a_wide_gap_stops_the_instant_buy_and_the_minute_check_decides(world, li
     trade(feed, 51)
     e.on_price("K", 102.3)
     go()
-    assert world == [] and DAY not in pb._CLAIM
+    assert world == [] and not pb._CLAIM
     c = run(35, 36)["ABC"]["c3"]
-    assert world == [] and "3.1%" in c["skip"] and DAY not in pb._CLAIM
+    assert world == [] and "3.1%" in c["skip"]
 
 
 def test_no_data_does_not_block_and_is_named(world, monkeypatch):

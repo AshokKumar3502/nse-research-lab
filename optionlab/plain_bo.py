@@ -253,19 +253,23 @@ def send_pos(index, p, head, extra=""):
 # buy the ITM-2 option, SL 20% below, sell the whole lot at T1 (+10%), else 15:15. Same rule as T-11b in
 # research/breakout_entry_exit.md: 44 trades 16 Nov - 24 Dec 2026, 68% won, avg +Rs 645, but -Rs 755 in total without the
 # best 2 days: unproven. SENSEX was not in that test, so it is left out.
-# Only the FIRST trade of a day is sent (user's choice, 29 Dec 2026: 22 first trades +Rs 28,178, the 22 later ones +Rs 184);
-# later ones are still recorded with "quiet", to check that choice on new days. A missed first trade also uses up the day.
+# EVERY trade that passes the extra checks is sent, not only the first of a day (user's choice, 30 Dec 2026, with the sellers' strike
+# check: about 3 a week); a skipped one is still recorded with "quiet".
 C3_SCORE, C3_SL, C3_LATE, C3_SKIP = 5, 0.20, 5, {"SENSEX", "DIXON"}      # DIXON: user's choice, 29 Dec 2026
 # 20% stop: user's choice, 29 Dec 2026, after trying 10%. Research T-26, 3 months, one trade a day: +78,582 and 14 losers vs +56,762 and 21 losers at 10%.
-C3_FOOT = "Paper, unproven (70 test trades). Not investment advice."
+C3_FOOT = "Paper, unproven: about break-even in 5 years of tests. Not investment advice."
 
 
 _LOCK = threading.RLock()      # the minute check and the live-feed thread both change the day's file
-_CLAIM, _FAST = {}, {}         # day -> the instrument that has today's one Telegram trade; (day, index) -> an instant BUY to record
+_CLAIM, _FAST = set(), {}      # (day, index) already decided, by the live feed or the minute check; (day, index) -> an instant BUY to record
 
 
 def _claim(day, index):
-    return _CLAIM.setdefault(day, index) == index
+    """True for the first caller only: the live feed and the minute check must not both send the BUY."""
+    with _LOCK:
+        new = (day, index) not in _CLAIM
+        _CLAIM.add((day, index))
+        return new
 
 
 def _three(at, bars, n=3):
@@ -326,18 +330,20 @@ def _c3_pos(index, side, c, px, hm, day):
             "last_at": hm, "gross": 0.0, "net": 0.0, "upd_at": hm}
 
 
-def c3_instant(day, index, s, px, now, log):
+def c3_instant(day, index, s, px, under, now, log):
     """The live feed saw the break (now): send the BUY at once at the option's live price; the next check records it.
-    The text alone, a card takes seconds to draw and upload (c3_card follows). None: another instrument already has today's trade."""
+    under: the instrument's own price. The text alone, a card takes seconds to draw and upload (c3_card follows). None: left to the minute check."""
     from .telegram_alerts import C3, send
-    sp = extra_checks.spread(s["c3"]["opt"]["key"], log)
-    if extra_checks.wide(sp):
-        return log("instant BUY %s: %s, left to the minute check" % (index, extra_checks.wide(sp)))
+    wall = extra_checks.wall(index, s["side"], under, day, s["c3"]["opt"]["expiry"], log)
+    sp = None if extra_checks.not_past(s["side"], under, wall) else extra_checks.spread(s["c3"]["opt"]["key"], log)
+    why = extra_checks.not_past(s["side"], under, wall) or extra_checks.wide(sp)
+    if why:
+        return log("instant BUY %s: %s, left to the minute check" % (index, why))
     if not _claim(day, index):
         return None
     hm = now.strftime("%H:%M")
     p = dict(_c3_pos(index, s["side"], s["c3"]["opt"], px, hm, day), live=True, clock=now.strftime("%H:%M:%S"))
-    f = {"state": "entry", "at": hm, "pos": p, "sent": True, "spread": sp}
+    f = {"state": "entry", "at": hm, "pos": p, "sent": True, "spread": sp, "wall": wall}
     _FAST[(day, index)] = f                       # before sending: the minute check must not send it a second time
     s = dict(s, c3=dict(s["c3"], **f))
     for k in range(3):
@@ -361,7 +367,7 @@ def c3_text(index, s):
     p = s["c3"]["pos"]
     r = lambda x: "₹" + format(x, ",.2f")
     sp = s["c3"].get("spread")
-    unknown = (s["c3"].get("extra") or {}).get("unknown", []) + (["buy-sell gap"] if sp is None else [])
+    unknown = (s["c3"].get("extra") or {}).get("unknown", []) + (["sellers' strike"] if s["c3"].get("wall") is None else []) + (["buy-sell gap"] if sp is None else [])
     return "\n".join([
         "🔔 BUY %s at %s · %s" % (p["symbol"], r(p["entry"]), p.get("clock", p["entry_at"])),
         "", "🔵 ENTRY: %s" % r(p["entry"]),                      # Telegram text has no colours, the dots stand in
@@ -370,7 +376,8 @@ def c3_text(index, s):
         "🟡 TIME EXIT: 15:15, if neither is hit", "",
         "Exp %s%s · lot %d = ₹%s" % (p["expiry"], " (EXPIRES TODAY)" if p["expires_today"] else "", p["lot"], format(round(p["entry"] * p["lot"]), ",")),
         "%s broke %s at %s, confirmed at %s · score %d/8" % (index, "up" if s["side"] == "CE" else "down", s["at"], s["c3"]["at"], s["score"]),
-        ("⚠️ Not checked (no data): " + ", ".join(unknown)) if unknown else "✅ Extra checks passed · buy-sell gap %.1f%%" % sp,
+        ("⚠️ Not checked (no data): " + ", ".join(unknown)) if unknown else
+        "✅ Extra checks passed · past the sellers' strike %s · buy-sell gap %.1f%%" % (format(s["c3"]["wall"], ",g"), sp),
         C3_FOOT])
 
 
@@ -386,7 +393,7 @@ def _c3_send(card, cap):
 
 
 def _skip(index, c, why, log):
-    if why:                                       # recorded, not sent, and the day's one trade stays free for another instrument
+    if why:                                       # recorded, not sent
         c.update(quiet=True, skip=why)
         log("3-min confirm %s: SKIPPED, %s" % (index, why))
 
@@ -399,9 +406,21 @@ def _extra(index, key, s, day, now, log):
         _skip(index, c, c["extra"]["skip"], log)
 
 
-def c3_step(index, key, s, day, now, alert, log, taken=False):
-    """Move one instrument's confirm trade on by this minute; True if its record changed. taken: today's one Telegram trade is
-    another instrument's, so this one is only recorded."""
+def _seller(index, key, s, day, now, until, log):
+    """The sellers' strike check with the instrument's last price before `until`."""
+    c = s["c3"]
+    try:
+        px = [b for b in _bars(key, day, now) if b[0] < until][-1][4]
+        expiry = (c.get("pos") or c.get("opt") or _contract(index, day, s["side"], None, s["price"]))["expiry"]
+    except Exception as e:     # noqa: BLE001 - no data never blocks a trade
+        c["wall"] = None
+        return log("3-min confirm %s: sellers' strike not checked (%s)" % (index, e))
+    c["wall"] = extra_checks.wall(index, s["side"], px, day, expiry, log)
+    _skip(index, c, extra_checks.not_past(s["side"], px, c["wall"]), log)
+
+
+def c3_step(index, key, s, day, now, alert, log):
+    """Move one instrument's confirm trade on by this minute; True if its record changed."""
     from . import pick_cards
     c = s.setdefault("c3", {"state": "no", "why": "not on the Telegram list" if index in C3_SKIP else "score under 5"}
                      if index in C3_SKIP or s["score"] < C3_SCORE else {"state": "wait"})
@@ -425,8 +444,9 @@ def c3_step(index, key, s, day, now, alert, log, taken=False):
         late = now - _at(day, c["at"]) > dt.timedelta(minutes=C3_LATE + 1)
         if alert and late and not c.get("tries"):      # the phone was off: never buy at a stale signal
             c.update(state="missed", why="seen only at %s, over %d minutes late" % (now.strftime("%H:%M"), C3_LATE))
-            if c.get("quiet") or taken or not _claim(day, index):
-                c["quiet"] = True
+            if not c.get("quiet"):
+                _seller(index, key, s, day, now, _at(day, c["at"]) + dt.timedelta(minutes=1), log)
+            if c.get("quiet"):
                 return True
             from .telegram_alerts import C3, send
             send("⏭️ MISSED %s %s: confirmed at %s, %s. No paper trade; do not chase it.\n%s" % (index, s["side"], c["at"], c["why"], C3_FOOT), pick=C3)
@@ -437,13 +457,15 @@ def c3_step(index, key, s, day, now, alert, log, taken=False):
             if late:
                 c.update(state="no", why="no option trade within %d minutes" % C3_LATE)
             return True
+        if alert and not _claim(day, index):       # the live feed is sending this BUY right now: the next check records its trade
+            c["pos"] = None
+            return True
         _extra(index, key, s, day, now, log)
-        if alert and not c.get("quiet") and not taken:
+        if alert and not c.get("quiet"):
+            _seller(index, key, s, day, now, _at(day, c["pos"]["entry_at"]), log)
+        if alert and not c.get("quiet"):
             c["spread"] = extra_checks.spread(c["pos"]["key"], log)
             _skip(index, c, extra_checks.wide(c["spread"]), log)
-        if alert and not c.get("quiet") and (taken or not _claim(day, index)):
-            c["quiet"] = True
-            log("3-min confirm %s: recorded only, not the first trade today" % index)
     p = c.get("pos")
     if not p or c.get("done"):
         return False
@@ -472,12 +494,6 @@ def lagging(doc, now):
     """True while a waiting confirm has not seen the candle of the minute that just ended (a stock's can come after NIFTY's)."""
     prev = (now - dt.timedelta(minutes=1)).strftime("%H:%M")
     return any((s.get("c3") or {}).get("state") == "wait" and s["c3"].get("seen", "") < prev for s in (doc or {}).values())
-
-
-def _c3_taken(doc, index):
-    """Has another instrument already used today's one Telegram trade (bought or missed)?"""
-    return any(k != index and not c.get("quiet") and (c.get("pos") or c.get("state") == "missed")
-               for k, c in ((k, s.get("c3") or {}) for k, s in doc.items()))
 
 
 def c3_open(day):
@@ -576,7 +592,7 @@ def _check(docs=None, day=None, alert=True, log=print, now=None, fast=False):
         c3 = s.get("c3") or {}
         if not c3 or (_c3_live(c3) and c3.get("seen") != (now - dt.timedelta(minutes=1)).strftime("%H:%M")):
             try:
-                changed = c3_step(index, ix["key"], s, day, now, alert, log, _c3_taken(doc, index)) or changed
+                changed = c3_step(index, ix["key"], s, day, now, alert, log) or changed
             except Exception as e:     # noqa: BLE001 - one instrument must not stop the rest
                 log("3-min confirm %s: %s" % (index, e))
                 changed = True              # keep what was done (a BUY already sent must not be sent again)
@@ -662,7 +678,7 @@ def _sample(buy_only=False):
          "entry": 142.5, "entry_at": "10:18", "clock": "10:18:07", "sl": 114.0, "targets": [156.75], "status": "open", "last": 142.5, "last_at": "10:19",
          "gross": 0.0, "net": 0.0, "upd_at": "10:19"}
     s = {"side": "CE", "at": "10:11", "price": 4188.8, "range_high": 4184.9, "range_low": 4079.8, "score": 6, "strike_label": "ITM-2",
-         "strike": 4100, "checks": [True, True, False, True, True, True, True, False], "c3": {"state": "entry", "at": "10:18", "pos": p, "spread": 0.8}}
+         "strike": 4100, "checks": [True, True, False, True, True, True, True, False], "c3": {"state": "entry", "at": "10:18", "pos": p, "spread": 0.8, "wall": 4150.0}}
     t = "TEST (made-up numbers)\n"
     ok = [send(t + c3_text("BSE", s), pick=C3),            # the text first, then its card, like the instant BUY
           send_photo(pick_cards.c3_buy("BSE", s), t + "Card of the BUY above: BSE 4100 CE", pick=C3)]

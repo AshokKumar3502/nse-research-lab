@@ -45,6 +45,8 @@ def seed(day):
         except Exception as e:     # noqa: BLE001
             log("contracts %s: %s" % (ix, e))
     threading.Thread(target=warm, args=(day,), daemon=True).start()
+    on = {ix for ix, c in {**nifty_orb.C3_EXTRA, **nifty_orb.INDEXES}.items() if ix not in plain_bo.C3_SKIP and "end" not in c}
+    threading.Thread(target=extra_checks.load_oi, args=(day, on, log), daemon=True).start()       # its own thread: it retries for 10 minutes
 
 
 def warm(day):
@@ -332,7 +334,7 @@ class Entries:
         """After a minute check: what to follow -> the instrument keys the feed needs."""
         doc = plain_bo.load(self.day)
         armed, soon, keys, ixs = {}, {}, set(), {**nifty_orb.C3_EXTRA, **nifty_orb.INDEXES}
-        if not plain_bo._c3_taken(doc, None) and self.day not in plain_bo._CLAIM and self._now().time() < nifty_orb.LAST_ENTRY:
+        if self._now().time() < nifty_orb.LAST_ENTRY:
             for ix, s in doc.items():
                 c = s.get("c3") or {}
                 if c.get("state") == "wait" and c.get("opt") and not c.get("quiet") and ix in ixs:
@@ -405,7 +407,7 @@ class Entries:
             if opx is None or time.time() - self.feed.trade_at.get(k, 0) > 60:
                 return log("instant BUY %s: its option has no trade in the last minute, left to the minute check" % ix)
             log("live break %s at %s" % (ix, px))
-            f = plain_bo.c3_instant(self.day, ix, s, opx, self._now(), log)
+            f = plain_bo.c3_instant(self.day, ix, s, opx, px, self._now(), log)
             if f:
                 self.bought()
                 if f["sent"]:
@@ -425,7 +427,7 @@ def running_note(now, prices):
         return
     text = ("✅ PHONE IS RUNNING · %s · prices arriving\n" if prices else
             "⚠️ PHONE IS RUNNING · %s · but no new prices yet (holiday, internet or Upstox)\n") % now.strftime("%H:%M")
-    if tg.send(text + "One BUY alert a day at most, only if the strategy triggers, 9:50 to about 13:00. No alert = no trade.", pick=tg.C3):
+    if tg.send(text + "Every BUY that passes the checks is sent, 9:50 to about 13:00: about 3 a week, some days several. No alert = no trade.", pick=tg.C3):
         os.makedirs(tg.STATE, exist_ok=True)
         open(p, "w").close()
 
