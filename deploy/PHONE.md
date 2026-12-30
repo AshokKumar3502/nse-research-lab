@@ -77,6 +77,13 @@ cd ~/nse-research-lab && set -a && . ~/.nse-phone.env && set +a && python -m opt
 
 It should print `live feed: connected`. The engine only opens the live connection while a trade is open.
 
+## Order flow recorder
+
+With the analytics token set, the phone also records the order book of the 50 NIFTY stocks and the NIFTY future every
+5 seconds, 9:15 to 15:20 (`optionlab/flow_recorder.py`). It is a separate program and starts by itself with the alerts.
+Files: `~/nse-data/flow/<day>.csv.gz`, at most about 22 MB a day; mobile data about 40 MB a day. It does not record with less than 1 GB free.
+Check: `cat ~/nse-data/flow-$(date +%F).log`
+
 ## Check it
 
 - Quick test any time: `NSEWH_DATA=~/nse-data python -m optionlab.phone --shadow --force` (run it inside `~/nse-research-lab`).

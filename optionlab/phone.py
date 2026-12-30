@@ -16,6 +16,7 @@ import json
 import os
 import shutil
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -419,6 +420,16 @@ class Entries:
                 self.busy.discard(ix)
 
 
+def record_flow(day):
+    """Start the order flow recorder (optionlab/flow_recorder.py) as its own process; it never stops or slows the alerts."""
+    try:
+        with open(os.path.join(config.DATA, "flow-%s.log" % day), "a") as fh:
+            subprocess.Popen([sys.executable, "-m", "optionlab.flow_recorder"], stdout=fh, stderr=fh, cwd=config.ROOT)
+        log("order flow recorder started")
+    except Exception as e:     # noqa: BLE001
+        log("order flow recorder: %s" % e)
+
+
 def running_note(now, prices):
     """The one daily "phone is running" message (user's choice, 29 Dec 2026): 9:16, or at a later start. Once a day, also
     after a restart; not delivered = tried again next minute."""
@@ -460,6 +471,8 @@ def main(argv):
         entries = Entries(day, feed, bought)
         feed.start()
         nifty_orb.LIVE_PRICE = feed.ltp          # BUY at the confirm, at the option's live price
+        if not is_shadow and "--force" not in argv:
+            record_flow(day)
     else:
         log("no UPSTOX_ANALYTICS_TOKEN: exit alerts come after the minute")
     seen = []
