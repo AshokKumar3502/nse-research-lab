@@ -1,0 +1,142 @@
+{
+ "session": "2026-12-30",
+ "made_at": "2026-12-31 01:47 IST",
+ "status": "VALIDATED",
+ "review": {
+  "verdict": "KEEP",
+  "problems": [],
+  "mean_pct": 0.907,
+  "t_offset0": 2.3
+ },
+ "regime": {
+  "nifty_above_ma200": true,
+  "breadth_ma50_pct": 39.2,
+  "exposure": 0.5
+ },
+ "model_backtest": {
+  "mean_pct": 1.0307,
+  "t": 2.3,
+  "win_days_pct": 57.4,
+  "verdict": "EDGE",
+  "years": {
+   "2019": 0.051,
+   "2020": 2.203,
+   "2021": 2.208,
+   "2022": -0.254,
+   "2023": 1.75,
+   "2024": 1.409,
+   "2025": -0.385,
+   "2026": 1.342
+  }
+ },
+ "tested_rule": "Buy at the next open, sell at the close of the 10th session. The 2-ATR stop is shown for reference only: in the test it lowered results (+0.66% vs +1.03% a period).",
+ "per_capital": 100000.0,
+ "picks": [
+  {
+   "symbol": "STYLEBAAZA",
+   "industry": "Capital Goods",
+   "score_pct": 2.85,
+   "ref_close": 510.95,
+   "stop": 415.5,
+   "stop_pct": -18.68,
+   "use_stop": false,
+   "shares_per_lakh": 19,
+   "value_per_lakh": 9708,
+   "hold_sessions": 10,
+   "ret_20_pct": -4.4,
+   "rs_industry_20_pct": -0.0,
+   "star": true,
+   "top3": 2,
+   "dist_days": 3,
+   "own_hist": 2900.0,
+   "own_n": 5
+  },
+  {
+   "symbol": "AFCONS",
+   "industry": "Construction",
+   "score_pct": 2.59,
+   "ref_close": 169.33,
+   "stop": 156.67,
+   "stop_pct": -7.48,
+   "use_stop": false,
+   "shares_per_lakh": 59,
+   "value_per_lakh": 9990,
+   "hold_sessions": 10,
+   "ret_20_pct": -31.0,
+   "rs_industry_20_pct": -21.6,
+   "star": true,
+   "top3": 1,
+   "dist_days": 7,
+   "own_hist": null,
+   "own_n": 0
+  },
+  {
+   "symbol": "WAAREERTL",
+   "industry": "Construction",
+   "score_pct": 2.54,
+   "ref_close": 564.75,
+   "stop": 515.43,
+   "stop_pct": -8.73,
+   "use_stop": false,
+   "shares_per_lakh": 17,
+   "value_per_lakh": 9601,
+   "hold_sessions": 10,
+   "ret_20_pct": -26.7,
+   "rs_industry_20_pct": -17.4,
+   "star": true,
+   "top3": 3,
+   "dist_days": 6,
+   "own_hist": null,
+   "own_n": 0
+  },
+  {
+   "symbol": "SBC",
+   "industry": "Utilities",
+   "score_pct": 2.08,
+   "ref_close": 65.19,
+   "stop": 56.28,
+   "stop_pct": -13.67,
+   "use_stop": false,
+   "shares_per_lakh": 153,
+   "value_per_lakh": 9974,
+   "hold_sessions": 10,
+   "ret_20_pct": -9.3,
+   "rs_industry_20_pct": -4.2,
+   "star": false,
+   "top3": null,
+   "dist_days": 4,
+   "own_hist": 541.0,
+   "own_n": 8
+  },
+  {
+   "symbol": "ZEEL",
+   "industry": "Media Entertainment & Publication",
+   "score_pct": 1.65,
+   "ref_close": 53.83,
+   "stop": 49.05,
+   "stop_pct": -8.88,
+   "use_stop": false,
+   "shares_per_lakh": 185,
+   "value_per_lakh": 9959,
+   "hold_sessions": 10,
+   "ret_20_pct": -20.5,
+   "rs_industry_20_pct": -15.8,
+   "star": false,
+   "top3": null,
+   "dist_days": 6,
+   "own_hist": -3121.0,
+   "own_n": 7
+  }
+ ],
+ "rules_today": {
+  "sector_leaders": [
+   "FORCEMOT",
+   "ENDURANCE",
+   "TENNIND",
+   "LUMAXTECH",
+   "ETERNAL"
+  ],
+  "results_jump": []
+ },
+ "universe": 497
+}
