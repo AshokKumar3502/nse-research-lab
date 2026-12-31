@@ -1,0 +1,142 @@
+{
+ "session": "2026-12-31",
+ "made_at": "2027-01-01 02:05 IST",
+ "status": "VALIDATED",
+ "review": {
+  "verdict": "KEEP",
+  "problems": [],
+  "mean_pct": 0.907,
+  "t_offset0": 2.3
+ },
+ "regime": {
+  "nifty_above_ma200": true,
+  "breadth_ma50_pct": 43.1,
+  "exposure": 0.5
+ },
+ "model_backtest": {
+  "mean_pct": 1.0307,
+  "t": 2.3,
+  "win_days_pct": 57.4,
+  "verdict": "EDGE",
+  "years": {
+   "2019": 0.051,
+   "2020": 2.203,
+   "2021": 2.208,
+   "2022": -0.254,
+   "2023": 1.75,
+   "2024": 1.409,
+   "2025": -0.385,
+   "2026": 1.342
+  }
+ },
+ "tested_rule": "Buy at the next open, sell at the close of the 10th session. The 2-ATR stop is shown for reference only: in the test it lowered results (+0.66% vs +1.03% a period).",
+ "per_capital": 100000.0,
+ "picks": [
+  {
+   "symbol": "WAAREERTL",
+   "industry": "Construction",
+   "score_pct": 2.46,
+   "ref_close": 545.05,
+   "stop": 493.43,
+   "stop_pct": -9.47,
+   "use_stop": false,
+   "shares_per_lakh": 18,
+   "value_per_lakh": 9811,
+   "hold_sessions": 10,
+   "ret_20_pct": -28.1,
+   "rs_industry_20_pct": -20.9,
+   "star": true,
+   "top3": 1,
+   "dist_days": 7,
+   "own_hist": null,
+   "own_n": 1
+  },
+  {
+   "symbol": "AFCONS",
+   "industry": "Construction",
+   "score_pct": 2.25,
+   "ref_close": 170.89,
+   "stop": 157.84,
+   "stop_pct": -7.64,
+   "use_stop": false,
+   "shares_per_lakh": 58,
+   "value_per_lakh": 9912,
+   "hold_sessions": 10,
+   "ret_20_pct": -27.4,
+   "rs_industry_20_pct": -20.2,
+   "star": true,
+   "top3": 2,
+   "dist_days": 7,
+   "own_hist": null,
+   "own_n": 0
+  },
+  {
+   "symbol": "ZEEL",
+   "industry": "Media Entertainment & Publication",
+   "score_pct": 2.11,
+   "ref_close": 53.96,
+   "stop": 49.17,
+   "stop_pct": -8.87,
+   "use_stop": false,
+   "shares_per_lakh": 185,
+   "value_per_lakh": 9983,
+   "hold_sessions": 10,
+   "ret_20_pct": -19.4,
+   "rs_industry_20_pct": -15.4,
+   "star": false,
+   "top3": null,
+   "dist_days": 6,
+   "own_hist": -3121.0,
+   "own_n": 7
+  },
+  {
+   "symbol": "V2RETAIL",
+   "industry": "Construction",
+   "score_pct": 1.79,
+   "ref_close": 112.0,
+   "stop": 99.44,
+   "stop_pct": -11.22,
+   "use_stop": false,
+   "shares_per_lakh": 89,
+   "value_per_lakh": 9968,
+   "hold_sessions": 10,
+   "ret_20_pct": -24.8,
+   "rs_industry_20_pct": -17.7,
+   "star": true,
+   "top3": 3,
+   "dist_days": 7,
+   "own_hist": null,
+   "own_n": 0
+  },
+  {
+   "symbol": "SYMBIOTEC",
+   "industry": "UNKNOWN",
+   "score_pct": 1.38,
+   "ref_close": 1746.4,
+   "stop": 1578.33,
+   "stop_pct": -9.62,
+   "use_stop": false,
+   "shares_per_lakh": 5,
+   "value_per_lakh": 8732,
+   "hold_sessions": 10,
+   "ret_20_pct": 13.5,
+   "rs_industry_20_pct": null,
+   "star": false,
+   "top3": null,
+   "dist_days": 2,
+   "own_hist": 4192.0,
+   "own_n": 9
+  }
+ ],
+ "rules_today": {
+  "sector_leaders": [
+   "ENDURANCE",
+   "FORCEMOT",
+   "LUMAXTECH",
+   "BELRISE",
+   "SONACOMS"
+  ],
+  "results_jump": []
+ },
+ "universe": 497
+}
