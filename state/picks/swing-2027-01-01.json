@@ -1,0 +1,142 @@
+{
+ "session": "2027-01-01",
+ "made_at": "2027-01-02 02:24 IST",
+ "status": "VALIDATED",
+ "review": {
+  "verdict": "KEEP",
+  "problems": [],
+  "mean_pct": 0.907,
+  "t_offset0": 2.3
+ },
+ "regime": {
+  "nifty_above_ma200": true,
+  "breadth_ma50_pct": 43.9,
+  "exposure": 0.5
+ },
+ "model_backtest": {
+  "mean_pct": 1.0307,
+  "t": 2.3,
+  "win_days_pct": 57.4,
+  "verdict": "EDGE",
+  "years": {
+   "2019": 0.051,
+   "2020": 2.203,
+   "2021": 2.208,
+   "2022": -0.254,
+   "2023": 1.75,
+   "2024": 1.409,
+   "2025": -0.385,
+   "2026": 1.342
+  }
+ },
+ "tested_rule": "Buy at the next open, sell at the close of the 10th session. The 2-ATR stop is shown for reference only: in the test it lowered results (+0.66% vs +1.03% a period).",
+ "per_capital": 100000.0,
+ "picks": [
+  {
+   "symbol": "AFCONS",
+   "industry": "Construction",
+   "score_pct": 1.66,
+   "ref_close": 171.07,
+   "stop": 158.91,
+   "stop_pct": -7.11,
+   "use_stop": false,
+   "shares_per_lakh": 58,
+   "value_per_lakh": 9922,
+   "hold_sessions": 10,
+   "ret_20_pct": -24.1,
+   "rs_industry_20_pct": -15.5,
+   "star": true,
+   "top3": 1,
+   "dist_days": 7,
+   "own_hist": null,
+   "own_n": 0
+  },
+  {
+   "symbol": "SAILIFE",
+   "industry": "Healthcare",
+   "score_pct": 1.45,
+   "ref_close": 2116.8,
+   "stop": 1944.19,
+   "stop_pct": -8.15,
+   "use_stop": false,
+   "shares_per_lakh": 4,
+   "value_per_lakh": 8467,
+   "hold_sessions": 10,
+   "ret_20_pct": 14.1,
+   "rs_industry_20_pct": 11.0,
+   "star": true,
+   "top3": 3,
+   "dist_days": 3,
+   "own_hist": 1858.0,
+   "own_n": 25
+  },
+  {
+   "symbol": "LAURUSLABS",
+   "industry": "Healthcare",
+   "score_pct": 1.27,
+   "ref_close": 2701.9,
+   "stop": 2490.49,
+   "stop_pct": -7.82,
+   "use_stop": false,
+   "shares_per_lakh": 3,
+   "value_per_lakh": 8106,
+   "hold_sessions": 10,
+   "ret_20_pct": 5.8,
+   "rs_industry_20_pct": 2.7,
+   "star": false,
+   "top3": null,
+   "dist_days": 3,
+   "own_hist": 1589.0,
+   "own_n": 86
+  },
+  {
+   "symbol": "AARTIPHARM",
+   "industry": "Healthcare",
+   "score_pct": 1.19,
+   "ref_close": 1179.3,
+   "stop": 1081.69,
+   "stop_pct": -8.28,
+   "use_stop": false,
+   "shares_per_lakh": 8,
+   "value_per_lakh": 9434,
+   "hold_sessions": 10,
+   "ret_20_pct": 10.1,
+   "rs_industry_20_pct": 7.0,
+   "star": false,
+   "top3": null,
+   "dist_days": 1,
+   "own_hist": 2106.0,
+   "own_n": 6
+  },
+  {
+   "symbol": "SYMBIOTEC",
+   "industry": "UNKNOWN",
+   "score_pct": 1.11,
+   "ref_close": 1826.1,
+   "stop": 1663.51,
+   "stop_pct": -8.9,
+   "use_stop": false,
+   "shares_per_lakh": 5,
+   "value_per_lakh": 9130,
+   "hold_sessions": 10,
+   "ret_20_pct": 17.8,
+   "rs_industry_20_pct": null,
+   "star": true,
+   "top3": 2,
+   "dist_days": 2,
+   "own_hist": 4192.0,
+   "own_n": 9
+  }
+ ],
+ "rules_today": {
+  "sector_leaders": [
+   "ENDURANCE",
+   "LUMAXTECH",
+   "FORCEMOT",
+   "BELRISE",
+   "EICHERMOT"
+  ],
+  "results_jump": []
+ },
+ "universe": 497
+}
