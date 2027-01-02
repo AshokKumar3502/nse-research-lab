@@ -33,11 +33,12 @@ PICK_ONLY = True
 # else (READY, pick of the day, fake breakout, plain breakout, swing, bulk sell, monitor) is still recorded for the app but
 # muted here. TELEGRAM_ALL=1 (the manual test job) lets the other samples through.
 C3 = "c3"
+SP = "sp"             # user's choice (2 Jan 2027): the seller point-of-view trades (optionlab/seller_pov.py) go out too
 C3_ONLY = os.environ.get("TELEGRAM_ALL") != "1"
 
 
 def muted(pick):
-    return pick != C3 and (C3_ONLY or (PICK_ONLY and not pick))
+    return pick not in (C3, SP) and (C3_ONLY or (PICK_ONLY and not pick))
 
 
 # User's choice (17 Dec 2026): every alert rings (updates, waits, summary and review included). False = the quiet ones

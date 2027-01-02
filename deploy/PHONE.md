@@ -5,6 +5,7 @@ on its own internet. It checks 2 seconds after every minute starts, from 9:15 to
 
 - Paper trading only. It never places an order.
 - It sends the same Telegram cards as the cloud: the pick of the day and the fake breakout.
+- From 4 Jan 2027 it also sends the SELLER POV trades on NIFTY and SENSEX, 9:50 to 14:30 (`optionlab/seller_pov.py`).
 - It needs no Upstox token. Upstox's public 1-minute candles are enough.
 
 ## One-time setup (about 15 minutes)

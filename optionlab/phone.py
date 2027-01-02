@@ -23,7 +23,7 @@ import time
 
 from warehouse import config
 
-from . import extra_checks, fake_bo, nifty_orb, pick_alerts, plain_bo, telegram_alerts as tg
+from . import extra_checks, fake_bo, nifty_orb, pick_alerts, plain_bo, seller_pov, telegram_alerts as tg
 
 STOP = dt.time(15, 21)
 
@@ -110,7 +110,18 @@ def check(now, follow=lambda docs: None):
             return {}
         finally:
             follow(docs)
+
+    def seller():                                # the seller point-of-view trades; True: a candle it needs is not in yet
+        try:
+            late = seller_pov.check(dt.datetime.now(config.IST).replace(tzinfo=None), log)
+            if seller_pov.open_now(now.date()):
+                follow([])                       # the live feed watches its stop from now on
+            return late
+        except Exception as e:     # noqa: BLE001
+            log("seller pov: %s" % e)
+            return False
     plain([], True)
+    again = seller()
     if now.minute % 5 == 0:
         for ix in fake_bo.SET:
             try:
@@ -146,6 +157,8 @@ def check(now, follow=lambda docs: None):
         late = lagging(docs, now)
         if moved:
             plain(docs, False)
+    if again:
+        seller()
     return docs
 
 
@@ -299,6 +312,7 @@ class Exits:
                 k = "%s:%s" % (ix, p["entry_at"])
                 lv.append(("c3sl:" + k, p["key"], "below", p["sl"], "🔴 STOP-LOSS HIT NOW · SELL %s at ₹{px:.2f} (stop ₹%s)" % (p["symbol"], p["sl"])))
                 lv.append(("c3t1:" + k, p["key"], "above", p["targets"][0], "🟢 TARGET 1 HIT NOW · SELL ALL %s at ₹{px:.2f} (target ₹%s)" % (p["symbol"], p["targets"][0])))
+        lv += seller_pov.levels(self.day)
         with self.lock:
             self.levels = [x for x in lv if x[0] not in self.sent]
             return {x[1] for x in self.levels}
@@ -316,7 +330,7 @@ class Exits:
         at = dt.datetime.now(config.IST).strftime("%H:%M:%S")
         for x in hit:
             tg.send("%s · %s\nThe CLOSED card follows after the minute.\n%s" % (x[4].format(px=px), at, pick_alerts.FOOT),
-                    pick=tg.C3 if x[0].startswith("c3") else True)
+                    pick=tg.C3 if x[0].startswith("c3") else tg.SP if x[0].startswith("sp:") else True)
             log("instant exit alert: %s at %s" % (x[0], px))
 
 
@@ -438,7 +452,8 @@ def running_note(now, prices):
         return
     text = ("✅ PHONE IS RUNNING · %s · prices arriving\n" if prices else
             "⚠️ PHONE IS RUNNING · %s · but no new prices yet (holiday, internet or Upstox)\n") % now.strftime("%H:%M")
-    if tg.send(text + "Every BUY that passes the checks is sent, 9:50 to about 13:00: about 3 a week, some days several. No alert = no trade.", pick=tg.C3):
+    if tg.send(text + "Every BUY that passes the checks is sent, 9:50 to about 13:00: about 3 a week, some days several.\n"
+               "Also SELLER POV on NIFTY and SENSEX, 9:50 to 14:30, one trade a day each at most. No alert = no trade.", pick=tg.C3):
         os.makedirs(tg.STATE, exist_ok=True)
         open(p, "w").close()
 
@@ -485,7 +500,7 @@ def main(argv):
             feed.watch(keys | {nifty_orb.INDEX_KEY} if keys else keys)     # connects only while a trade is open; NIFTY = heartbeat
 
     def warn(text):                              # feed / internet warnings: on Telegram only while a confirm trade is open
-        tg.send(text, pick=tg.C3 if plain_bo.c3_open(day) else True)
+        tg.send(text, pick=tg.C3 if plain_bo.c3_open(day) or seller_pov.open_now(day) else True)
 
     last_alive, delays, misses, alerted, offline_since = None, [], 0, 0.0, None
     while True:

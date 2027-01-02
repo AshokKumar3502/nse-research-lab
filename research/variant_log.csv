@@ -44,3 +44,5 @@ date_logged,phase,family,variants_tried,count_basis,price_type,period,best_resul
 2026-12-25,swing2-5,T-10 Volume breakout hold 5,1,exact (pre-registered),REAL share prices,2017-2022 dev / 2023-26 holdout,dev 774 trades -0.348% t -1.45,REJECTED,research/swing_2_5.py
 2026-12-25,swing2-5,T-10 Bulk/block net buying hold 3,1,exact (pre-registered),REAL share prices,2017-2022 dev / 2023-26 holdout,dev 178 trades -0.575% t -1.49,REJECTED,research/swing_2_5.py
 2026-12-25,swing2-5,T-10 Bulk/block net buying hold 5,1,exact (pre-registered),REAL share prices,2017-2022 dev / 2023-26 holdout,dev 168 trades -0.595% t -0.81,REJECTED,research/swing_2_5.py
+2027-01-02,seller-pov,Main signal exits (stop / target / break-even / trail / time; 2 strikes or 2% ITM),54,exact,MODEL tied to real daily open/close,2024-Jun 2025 tune / later check,NIFTY 20 pt stop + trail: 369 trades +130054 t 2.49,UNPROVEN - live paper,research/seller_pov.md
+2027-01-02,seller-pov,Extra trade on days without a signal,1512,exact,MODEL tied to real daily open/close,2024-Jun 2025 tune / later check,best tuned lost 74692 later,REJECTED,research/seller_pov.md
